@@ -1,0 +1,326 @@
+{
+  "@@locale": "pt_BR",
+  "appName": "DesVape",
+  "tagline": "Um passo de cada vez, no seu ritmo.",
+  "todayTab": "Hoje",
+  "progressTab": "Progresso",
+  "profileTab": "Perfil",
+  "todayTitle": "Seu espaço para recomeçar",
+  "todaySubtitle": "Pequenos passos também contam. Este espaço está sendo preparado para você.",
+  "previewLabel": "Prévia · em construção",
+  "progressTitle": "Progresso",
+  "progressDescription": "Seu caminho poderá ser acompanhado por aqui.",
+  "goalTitle": "Meta de hoje",
+  "goalDescription": "Um espaço para metas que respeitem seu ritmo.",
+  "timeTitle": "Tempo sem vape",
+  "timeDescription": "Seu tempo será mostrado aqui quando você começar.",
+  "cravingTitle": "Estou com vontade agora",
+  "cravingDescription": "Em breve, pequenas atividades para fazer uma pausa.",
+  "progressPageTitle": "Cada passo tem seu valor",
+  "progressPageDescription": "Seu histórico e suas conquistas terão espaço aqui. Ainda não há registros nesta versão.",
+  "profilePageTitle": "Do seu jeito",
+  "profilePageDescription": "Suas preferências ficarão aqui. Esta versão funciona offline e não precisa de conta.",
+  "adultNotice": "Para pessoas com 18 anos ou mais.",
+  "productNotice": "O DesVape não oferece diagnóstico nem tratamento médico.",
+  "notFoundTitle": "Página não encontrada",
+  "backToToday": "Ir para Hoje",
+  "loadRetry": "Não foi possível abrir seus dados. Tentar novamente",
+  "saveError": "Não foi possível salvar. Seus registros anteriores continuam aqui. Tente novamente.",
+  "saving": "Salvando…",
+  "welcomeTitle": "Seu ritmo. Seu progresso.",
+  "welcomeBody": "Reduza ou pare de vapear acompanhando seu progresso de forma simples.",
+  "startButton": "Começar",
+  "continueButton": "Continuar",
+  "backButton": "Voltar",
+  "goalQuestion": "Qual é seu objetivo agora?",
+  "quitGoal": "Quero parar",
+  "reduceGoal": "Quero reduzir",
+  "quitExplanation": "Acompanhe seu tempo sem vape e suas conquistas.",
+  "reduceExplanation": "Defina metas menores e reduza aos poucos.",
+  "consumptionQuestion": "Como é seu uso hoje?",
+  "estimateHint": "Uma estimativa já é suficiente.",
+  "puffsPerDay": "Puffs aproximados por dia",
+  "spendPerPurchase": "Gasto aproximado por compra ou troca",
+  "purchaseFrequency": "Frequência de compra ou troca",
+  "weekly": "A cada 7 dias",
+  "fortnightly": "A cada 14 dias",
+  "monthly": "A cada 30 dias",
+  "invalidPuffs": "Informe um número inteiro entre 1 e 100.000.",
+  "invalidSpend": "Informe um valor de 0 a 1.000.000,00, sem separador de milhar.",
+  "startQuestion": "Quando você quer começar?",
+  "targetQuestion": "Qual meta inicial parece realista?",
+  "startNow": "Agora",
+  "startNowHint": "O contador começa ao concluir este resumo.",
+  "chooseDate": "Escolher uma data",
+  "futureDateHint": "Escolha um dia futuro para começar.",
+  "targetHint": "Sugerimos cerca de 20% a menos. Ajuste para o que parece possível para você.",
+  "dailyTarget": "Meta máxima de puffs por dia",
+  "invalidTarget": "Escolha uma meta entre 1 e seu consumo inicial.",
+  "summaryTitle": "Seu ponto de partida",
+  "startJourney": "Começar minha jornada",
+  "summaryPuffs": "Consumo inicial: {value} puffs/dia",
+  "summaryTarget": "Meta inicial: {value} puffs/dia",
+  "summarySpend": "Gasto estimado: {amount} · {period}",
+  "summaryDate": "Início: {date}",
+  "onboardingStep": "Etapa {step} de 5",
+  "todayHeading": "Hoje, no seu ritmo",
+  "puffCounter": "{count} / {target} puffs",
+  "remainingPuffs": "{count} puffs restantes para sua meta de hoje.",
+  "overTarget": "Hoje passou da meta. Amanhã você continua.",
+  "baselineComparison": "O registro de hoje equivale a {percent}% do consumo inicial estimado.",
+  "recordPuff": "+ Registrar puff",
+  "undoPuff": "Desfazer último registro ({date})",
+  "confirmDay": "Confirmar registros de hoje",
+  "confirmedDay": "Registros de hoje confirmados. Você ainda pode adicionar puffs.",
+  "zeroHint": "Nenhum puff registrado ainda. Confirme seus registros para distinguir zero consumo de um dia sem informação.",
+  "provisionalHint": "Hoje ainda está em andamento. Dias dentro da meta são contados depois que o dia termina.",
+  "cravingsToday": "Vontades atravessadas hoje: {count}",
+  "personalProgress": "Seu progresso pessoal",
+  "withinDays": "Dias dentro da meta: {count}",
+  "bestStreak": "Melhor sequência: {count} dias",
+  "durationLabel": "{days} dias, {hours} horas e {minutes} minutos",
+  "timeWithoutVape": "Tempo sem vape",
+  "startDateLabel": "Início: {date}",
+  "scheduledStart": "Seu início está marcado para {date}.",
+  "estimatedAvoided": "Valor estimado não gasto",
+  "moneyExplanation": "Estimativa pelo gasto médio informado e pelos períodos sem uso registrados. Não representa economia comprovada.",
+  "nextQuitMilestone": "Próxima conquista: {days} dias",
+  "allMilestones": "Você alcançou os marcos iniciais. Continue no seu ritmo.",
+  "relapseTitle": "Registrar uso de vape?",
+  "relapseBody": "Isso não apaga o progresso que você já fez. Vamos registrar 1 puff e começar uma nova sequência agora, mantendo a anterior.",
+  "relapseConfirm": "Registrar e recomeçar",
+  "cancelButton": "Cancelar",
+  "beforeStartUse": "O uso será registrado sem alterar sua data de início.",
+  "lastSevenDays": "Últimos 7 dias",
+  "noRecord": "Sem informação",
+  "dayRecord": "{count} puffs · meta {target}",
+  "dayInProgress": "Em andamento",
+  "withinTarget": "Dentro da meta",
+  "aboveTarget": "Acima da meta",
+  "noCompletedDays": "A evolução aparecerá após o primeiro dia encerrado com registros.",
+  "evolutionLess": "A média dos dias registrados ficou {percent}% abaixo do consumo inicial estimado.",
+  "evolutionMore": "A média dos dias registrados ficou {percent}% acima do consumo inicial estimado.",
+  "historyHint": "Dias sem informação não contam como dias sem consumo. Uma pausa não apaga suas conquistas.",
+  "totalQuitTime": "Tempo acumulado sem vape",
+  "longestQuitTime": "Maior sequência",
+  "journeyStart": "Início da jornada: {date}",
+  "sessionHistory": "Histórico de sequências",
+  "activeSession": "Sequência atual",
+  "sessionPeriod": "{start} até {end}",
+  "achievementsTitle": "Conquistas pessoais",
+  "noAchievements": "Suas conquistas aparecerão aqui, um passo de cada vez.",
+  "firstRecordAward": "Primeiro registro",
+  "firstDayAward": "Primeiro dia dentro da meta",
+  "threeDaysAward": "3 dias de consistência",
+  "sevenDaysAward": "7 dias de consistência",
+  "firstCravingAward": "Primeira vontade atravessada",
+  "tenCravingsAward": "10 vontades atravessadas",
+  "quitDaysAward": "{days} dias sem vape",
+  "cravingHeading": "Segura só um pouco.",
+  "cravingBody": "Vamos fazer uma pausa de 60 segundos. Se for confortável, acompanhe a respiração no seu ritmo.",
+  "breatheIn": "Inspire suavemente",
+  "breatheOut": "Solte o ar devagar",
+  "breatheOwnPace": "Se preferir, apenas observe o tempo passar. Respire de forma confortável.",
+  "secondsRemaining": "{seconds} segundos",
+  "cravingReady": "A pausa terminou. Como foi para você?",
+  "cravingDone": "Consegui passar por essa vontade",
+  "cravingFeedback": "Você deu espaço a essa pausa. Um passo de cada vez.",
+  "leavePause": "Voltar sem registrar",
+  "profileLocal": "Seu perfil fica neste aparelho. Não há conta nem sincronização.",
+  "notificationsNotEnabled": "Notificações não ativadas. Nenhuma permissão foi solicitada.",
+  "profileGoal": "Objetivo: {goal}",
+  "dailyAverageSpend": "Gasto médio estimado: {amount}/dia",
+  "@summaryPuffs": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@summaryTarget": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@summarySpend": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "@summaryDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@onboardingStep": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      }
+    }
+  },
+  "@puffCounter": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "@remainingPuffs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@baselineComparison": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "@undoPuff": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@cravingsToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@withinDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@bestStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@durationLabel": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@startDateLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@scheduledStart": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@nextQuitMilestone": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@dayRecord": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "@evolutionLess": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "@evolutionMore": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "@journeyStart": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@sessionPeriod": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "@quitDaysAward": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@secondsRemaining": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "@profileGoal": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "@dailyAverageSpend": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
+}
