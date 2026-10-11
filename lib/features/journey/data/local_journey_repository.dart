@@ -30,9 +30,29 @@ class LocalJourneyRepository implements JourneyRepository {
       settings: AppSettings(
         notificationsEnabled: settings.read<int>('notifications_enabled') == 1,
         locale: settings.read<String>('locale'),
+        displayName: settings.read<String>('display_name'),
+        avatarIndex: settings.read<int>('avatar_index'),
+        appearance: AppAppearance.values.byName(
+          settings.read<String>('appearance'),
+        ),
       ),
     );
   });
+
+  @override
+  Future<void> savePersonalDetails(String name, int avatarIndex) async {
+    final clean = AppSettings.validatePersonalDetails(name, avatarIndex);
+    await db.customStatement(
+      'UPDATE app_settings SET display_name = ?, avatar_index = ? WHERE id = 1',
+      [clean, avatarIndex],
+    );
+  }
+
+  @override
+  Future<void> saveAppearance(AppAppearance appearance) => db.customStatement(
+    'UPDATE app_settings SET appearance = ? WHERE id = 1',
+    [appearance.name],
+  );
 
   @override
   Future<void> completeOnboarding(OnboardingInput input, DateTime now) =>

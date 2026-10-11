@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/design/app_tokens.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/journey_view.dart';
-import '../../../shared/widgets/metric_card.dart';
+import '../../../shared/widgets/journey_visuals.dart';
 import '../../journey/domain/models.dart';
 import '../../journey/domain/progress_calculator.dart';
 import '../../journey/presentation/journey_format.dart';
+import 'history_charts.dart';
+import 'progress_summary.dart';
+import 'session_timeline.dart';
+import '../../../shared/widgets/app_sheet.dart';
 
 class ProgressPage extends StatelessWidget {
   const ProgressPage({super.key});
-
   @override
   Widget build(BuildContext context) => JourneyView(
     builder: (context, data, now) {
@@ -21,159 +23,75 @@ class ProgressPage extends StatelessWidget {
       final quit = profile.goalType == GoalType.quit;
       final awards = ProgressCalculator.achievements(data, now);
       final evolution = ProgressCalculator.reductionPercent(data, now);
-      final local = now.toLocal();
       return AppPage(
         children: [
-          Text(
-            s.progressTab,
-            style: Theme.of(context).textTheme.headlineMedium,
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          if (quit) ...[
-            MetricCard(
-              title: s.timeWithoutVape,
-              child: Text(
-                durationText(s, ProgressCalculator.quitTime(data, now)),
-              ),
-            ),
-            MetricCard(
-              title: s.totalQuitTime,
-              child: Text(
-                durationText(s, ProgressCalculator.totalQuitTime(data, now)),
-              ),
-            ),
-            MetricCard(
-              title: s.longestQuitTime,
-              child: Text(
-                durationText(s, ProgressCalculator.longestQuitTime(data, now)),
-              ),
-            ),
-            Text(s.journeyStart(dateText(profile.quitStartDate!))),
-            const SizedBox(height: AppSpacing.lg),
-            MetricCard(
-              title: s.sessionHistory,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final session in data.sessions.reversed)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            session.endedAt == null
-                                ? s.activeSession
-                                : s.sessionPeriod(
-                                    dateText(session.startedAt),
-                                    dateText(session.endedAt!),
-                                  ),
-                          ),
-                          Text(durationText(s, session.durationAt(now))),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ] else
-            MetricCard(
-              title: s.personalProgress,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    s.withinDays(
-                      ProgressCalculator.daysWithinTarget(data, now),
-                    ),
-                  ),
-                  Text(
-                    s.bestStreak(
-                      ProgressCalculator.bestReductionStreak(data, now),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    evolution == null
-                        ? s.noCompletedDays
-                        : evolution >= 0
+          PageHeading(title: s.progressTab),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 24),
+            child: Text(
+              !quit && evolution != null
+                  ? evolution >= 0
                         ? s.evolutionLess(evolution.toStringAsFixed(0))
-                        : s.evolutionMore((-evolution).toStringAsFixed(0)),
+                        : s.evolutionMore((-evolution).toStringAsFixed(0))
+                  : s.progressRecentSummary,
+              style: Theme.of(context).textTheme.bodyLarge,
+            ),
+          ),
+          HistoryCharts(data: data, now: now, showMap: false),
+          ProgressSummary(data: data, now: now),
+          HistoryCharts(data: data, now: now, showWeek: false),
+          if (quit) SessionTimeline(sessions: data.sessions, now: now),
+          if (awards.isNotEmpty)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: ColoredBox(
+                color: Theme.of(context).colorScheme.surface,
+                child: ExpansionTile(
+                  key: const Key('achievements'),
+                  shape: const Border(),
+                  collapsedShape: const Border(),
+                  title: Text(s.achievementsTitle),
+                  subtitle: Text(
+                    '${awards.length}',
+                    style: Theme.of(context).textTheme.labelLarge,
                   ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(s.provisionalHint),
-                ],
+                  childrenPadding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                  children: [
+                    for (final award in awards)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.check_rounded,
+                              color: Theme.of(context).colorScheme.primary,
+                              size: 18,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(child: Text(achievementText(s, award))),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
-          MetricCard(
-            title: s.lastSevenDays,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (var offset = 0; offset < 7; offset++)
-                  _DayLine(
-                    date: DateTime(local.year, local.month, local.day - offset),
-                    data: data,
-                    today: offset == 0,
-                  ),
-                const SizedBox(height: AppSpacing.sm),
-                Text(s.historyHint),
-              ],
+          if (quit)
+            TextButton.icon(
+              onPressed: () => showAppSheet(
+                context,
+                title: s.estimatedAvoided,
+                body: s.moneyExplanation,
+                closeLabel: s.backButton,
+              ),
+              icon: const Icon(Icons.info_outline_rounded, size: 16),
+              label: Text(
+                '${s.estimatedAvoided}: ${moneyText(ProgressCalculator.estimatedAvoided(data, now))}',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             ),
-          ),
-          MetricCard(
-            title: s.achievementsTitle,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (awards.isEmpty) Text(s.noAchievements),
-                for (final award in awards)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                    child: Text(achievementText(s, award)),
-                  ),
-              ],
-            ),
-          ),
         ],
       );
     },
   );
-}
-
-class _DayLine extends StatelessWidget {
-  const _DayLine({required this.date, required this.data, required this.today});
-  final DateTime date;
-  final JourneySnapshot data;
-  final bool today;
-  @override
-  Widget build(BuildContext context) {
-    final s = AppLocalizations.of(context);
-    final day = data.day(date);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            dayText(dayKey(date)),
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          Text(
-            day == null || !day.consumptionRecorded
-                ? s.noRecord
-                : s.dayRecord(day.puffCount, day.target),
-          ),
-          if (day?.consumptionRecorded == true)
-            Text(
-              today
-                  ? s.dayInProgress
-                  : day!.completedGoal
-                  ? s.withinTarget
-                  : s.aboveTarget,
-            ),
-        ],
-      ),
-    );
-  }
 }

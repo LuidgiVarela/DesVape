@@ -12,6 +12,12 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support/fixtures.dart';
 
+import 'package:desvape/features/account/presentation/account_controller.dart';
+import 'package:desvape/features/profile/presentation/account_profile_controller.dart';
+import 'package:desvape/features/craving/presentation/block_fit_round.dart';
+import 'package:desvape/features/account/domain/account_repository.dart';
+import 'package:desvape/features/plans/presentation/subscription_controller.dart';
+
 class Harness {
   Harness(this.container, this.repository, this.now);
   final ProviderContainer container;
@@ -22,6 +28,9 @@ class Harness {
 Future<Harness> startApp(
   WidgetTester tester, {
   OnboardingInput? profile,
+  bool guest = true,
+  bool previewAccess = true,
+  AccountRepository? accountRepository,
 }) async {
   final db = AppDatabase(NativeDatabase.memory());
   final repository = LocalJourneyRepository(db);
@@ -29,17 +38,25 @@ Future<Harness> startApp(
   final container = ProviderContainer(
     overrides: [
       journeyRepositoryProvider.overrideWithValue(repository),
+      localDatabaseProvider.overrideWithValue(db),
+      allowGuestProvider.overrideWithValue(true),
+      accountRepositoryProvider.overrideWithValue(accountRepository),
       clockProvider.overrideWithValue(() => now.value),
       localNotificationsProvider.overrideWith(
         (ref) => throw StateError('Unexpected notification initialization'),
       ),
     ],
   );
+  if (guest) container.read(accountProvider.notifier).enterGuest();
   await tester.runAsync(() async {
     if (profile != null) {
       await repository.completeOnboarding(profile, now.value);
     }
     await container.read(journeyProvider.future);
+    await container.read(accountProfileProvider.future);
+    if (previewAccess) {
+      container.read(subscriptionProvider.notifier).allowDevelopmentPreview();
+    }
   });
   await tester.pumpWidget(
     UncontrolledProviderScope(container: container, child: const DesVapeApp()),
@@ -55,6 +72,9 @@ Future<Harness> startApp(
 }
 
 Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+  if (finder.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(finder, 200);
+  }
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
   await tester.runAsync(() async {
@@ -66,11 +86,179 @@ Future<void> tapVisible(WidgetTester tester, Finder finder) async {
 
 Future<void> fillConsumption(WidgetTester tester) async {
   await tester.enterText(find.byKey(const Key('estimatedPuffs')), '200');
+  await tapVisible(tester, find.byKey(const Key('optionalSpend')));
   await tester.enterText(find.byKey(const Key('estimatedSpend')), '90,50');
   await tapVisible(tester, find.byKey(const Key('onboardingNext')));
 }
 
 void main() {
+  testWidgets('Home plans CTA is visible and returns to Home', (tester) async {
+    await startApp(tester, profile: reduceInput);
+    final cta = find.byKey(const Key('homePlans'));
+    expect(cta.hitTestable(), findsOneWidget);
+    await tapVisible(tester, cta);
+    expect(find.text('Continue sua jornada'), findsOneWidget);
+    await tester.scrollUntilVisible(find.byKey(const Key('backToApp')), 200);
+    await tapVisible(tester, find.byKey(const Key('backToApp')));
+    expect(find.text('Hoje, no seu ritmo'), findsOneWidget);
+  });
+
+  testWidgets('name saves locally; cancelling does not save a draft', (
+    tester,
+  ) async {
+    final h = await startApp(tester, profile: reduceInput);
+    await tapVisible(tester, find.text('Perfil').last);
+    await tapVisible(tester, find.byKey(const Key('editProfile')));
+    await tester.enterText(find.byKey(const Key('profileName')), 'Luísa');
+    await tapVisible(tester, find.byKey(const Key('savePersonal')));
+    expect(h.container.read(accountProfileProvider).requireValue.name, 'Luísa');
+    expect(find.text('Luísa'), findsOneWidget);
+    await tapVisible(tester, find.byKey(const Key('editProfile')));
+    await tester.enterText(find.byKey(const Key('profileName')), 'Rascunho');
+    await tapVisible(tester, find.text('Cancelar'));
+    expect(h.container.read(accountProfileProvider).requireValue.name, 'Luísa');
+  });
+
+  testWidgets(
+    'manual appearance overrides system then automatic follows again',
+    (tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      final h = await startApp(tester, profile: reduceInput);
+      await tapVisible(tester, find.text('Perfil').last);
+      for (final mode in ['light', 'dark', 'system']) {
+        await tester.scrollUntilVisible(
+          find.byKey(const Key('editAppearance')),
+          200,
+        );
+        await tapVisible(tester, find.byKey(const Key('editAppearance')));
+        await tapVisible(tester, find.byKey(Key('theme-$mode')));
+        await tapVisible(tester, find.byKey(const Key('saveAppearance')));
+        expect(
+          h.container
+              .read(journeyProvider)
+              .requireValue
+              .settings
+              .appearance
+              .name,
+          mode,
+        );
+        expect(
+          Theme.of(tester.element(find.byType(Scaffold).first)).brightness,
+          mode == 'light' ? Brightness.light : Brightness.dark,
+        );
+      }
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+      await tester.pumpAndSettle();
+      expect(
+        Theme.of(tester.element(find.byType(Scaffold).first)).brightness,
+        Brightness.light,
+      );
+      expect(h.container.read(journeyProvider).requireValue.days, isEmpty);
+    },
+  );
+
+  testWidgets('solving fitting never records a craving until confirmation', (
+    tester,
+  ) async {
+    final h = await startApp(tester, profile: reduceInput);
+    h.container.read(appRouterProvider).push('/vontade/encaixar');
+    await tester.pumpAndSettle();
+    final game = BlockFitRound();
+    for (var stage = 0; stage < 3; stage++) {
+      for (
+        var piece = 0;
+        piece < game.pieces.length && !game.complete;
+        piece++
+      ) {
+        final anchor = game.pieces[piece].solution;
+        await tapVisible(tester, find.byKey(Key('block-piece-$piece')));
+        await tapVisible(
+          tester,
+          find.byKey(Key('block-cell-${anchor.$1 * 5 + anchor.$2}')),
+        );
+        game.place(piece, anchor);
+      }
+      if (stage < 2) {
+        await tapVisible(tester, find.byKey(const Key('blockNext')));
+        game.next();
+      }
+    }
+    expect(h.container.read(journeyProvider).requireValue.days, isEmpty);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('completeCraving')),
+      200,
+    );
+    await tapVisible(tester, find.byKey(const Key('completeCraving')));
+    expect(
+      h.container
+          .read(journeyProvider)
+          .requireValue
+          .day(start)!
+          .cravingsHandled,
+      1,
+    );
+  });
+
+  testWidgets('dismissing the dark relapse sheet never records use', (
+    tester,
+  ) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    final harness = await startApp(tester, profile: quitInput);
+    final original = harness.container.read(journeyProvider).requireValue;
+    await tester.scrollUntilVisible(find.byKey(const Key('recordPuff')), 200);
+    await tapVisible(tester, find.byKey(const Key('recordPuff')));
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(
+      Theme.of(tester.element(find.byType(BottomSheet))).brightness,
+      Brightness.dark,
+    );
+    await tapVisible(tester, find.text('Cancelar'));
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(
+      harness.container.read(journeyProvider).requireValue,
+      same(original),
+    );
+  });
+
+  testWidgets('app follows system brightness without changing journey data', (
+    tester,
+  ) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    final harness = await startApp(tester, profile: reduceInput);
+    final original = harness.container.read(journeyProvider).requireValue;
+    Brightness brightness() =>
+        Theme.of(tester.element(find.byType(Scaffold).first)).brightness;
+    expect(brightness(), Brightness.dark);
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+    await tester.pumpAndSettle();
+    expect(brightness(), Brightness.light);
+    expect(
+      harness.container.read(journeyProvider).requireValue,
+      same(original),
+    );
+  });
+
+  testWidgets('plans preview opens from Profile and returns without purchase', (
+    tester,
+  ) async {
+    final harness = await startApp(tester, profile: reduceInput);
+    final original = harness.container.read(journeyProvider).requireValue;
+    await tapVisible(tester, find.text('Perfil').last);
+    await tester.scrollUntilVisible(find.byKey(const Key('viewPlans')), 200);
+    await tapVisible(tester, find.byKey(const Key('viewPlans')));
+    expect(find.text('Continue sua jornada'), findsOneWidget);
+    await tester.scrollUntilVisible(find.byKey(const Key('backToApp')), 200);
+    await tapVisible(tester, find.byKey(const Key('backToApp')));
+    expect(find.byKey(const Key('viewPlans')), findsOneWidget);
+    expect(
+      harness.container.read(journeyProvider).requireValue,
+      same(original),
+    );
+  });
+
   testWidgets('completes reduce onboarding and navigates to functional Home', (
     tester,
   ) async {
@@ -88,7 +276,6 @@ void main() {
       '160',
     );
     await tester.enterText(find.byKey(const Key('reduceTarget')), '120');
-    await tapVisible(tester, find.byKey(const Key('onboardingNext')));
     expect(find.text('Seu ponto de partida'), findsOneWidget);
     await tapVisible(tester, find.byKey(const Key('finishOnboarding')));
     expect(find.text('Hoje, no seu ritmo'), findsOneWidget);
@@ -109,7 +296,6 @@ void main() {
       await tapVisible(tester, find.text('Quero parar'));
       await tapVisible(tester, find.byKey(const Key('onboardingNext')));
       await fillConsumption(tester);
-      await tapVisible(tester, find.byKey(const Key('onboardingNext')));
       harness.now.value = start.add(const Duration(minutes: 5));
       await tapVisible(tester, find.byKey(const Key('finishOnboarding')));
       expect(
@@ -181,6 +367,7 @@ void main() {
           matching: find.text(destination.$1),
         ),
       );
+      await tester.scrollUntilVisible(find.text(destination.$2), 200);
       expect(find.text(destination.$2), findsOneWidget);
       expect(
         tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
@@ -200,6 +387,7 @@ void main() {
     final harness = await startApp(tester, profile: reduceInput);
     harness.container.read(appRouterProvider).push('/vontade');
     await tester.pumpAndSettle();
+    await tapVisible(tester, find.byKey(const Key('support-respirar')));
     final done = find.descendant(
       of: find.byKey(const Key('completeCraving')),
       matching: find.byType(FilledButton),
@@ -231,6 +419,7 @@ void main() {
     final harness = await startApp(tester, profile: reduceInput);
     harness.container.read(appRouterProvider).push('/vontade');
     await tester.pumpAndSettle();
+    await tapVisible(tester, find.byKey(const Key('support-respirar')));
     await tapVisible(tester, find.text('Voltar sem registrar'));
     expect(harness.container.read(journeyProvider).requireValue.days, isEmpty);
   });
@@ -246,4 +435,106 @@ void main() {
     await tester.scrollUntilVisible(find.text('Estou com vontade agora'), 200);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'daily guidance follows existing records and undo without a new program',
+    (tester) async {
+      await startApp(tester, profile: reduceInput);
+      final observe = find.text('Observe seu ritmo. Registre sem se julgar.');
+      await tester.scrollUntilVisible(observe, 150);
+      expect(observe, findsOneWidget);
+      await tapVisible(tester, find.byKey(const Key('recordPuff')));
+      await tester.scrollUntilVisible(
+        find.text('Se a vontade vier, escolha uma pausa.'),
+        -150,
+      );
+      await tapVisible(tester, find.byKey(const Key('undoPuff')));
+      await tester.scrollUntilVisible(observe, -150);
+      expect(observe, findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  for (final option in [
+    ('respirar', 60),
+    ('distrair', 120),
+    ('encaixar', 120),
+  ]) {
+    testWidgets(
+      'support ${option.$1}: finishing alone never records; confirmation records once',
+      (tester) async {
+        final harness = await startApp(tester, profile: reduceInput);
+        harness.container.read(appRouterProvider).push('/vontade');
+        await tester.pumpAndSettle();
+        expect(find.text('Vamos passar por isso juntos.'), findsOneWidget);
+        await tapVisible(tester, find.byKey(Key('support-${option.$1}')));
+        final done = find.descendant(
+          of: find.byKey(const Key('completeCraving')),
+          matching: find.byType(FilledButton),
+        );
+        await tester.ensureVisible(done);
+        expect(tester.widget<FilledButton>(done).onPressed, isNull);
+        harness.now.value = start.add(Duration(seconds: option.$2));
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pumpAndSettle();
+        expect(
+          harness.container.read(journeyProvider).requireValue.days,
+          isEmpty,
+        );
+        await tapVisible(tester, done);
+        expect(
+          harness.container
+              .read(journeyProvider)
+              .requireValue
+              .day(harness.now.value)!
+              .cravingsHandled,
+          1,
+        );
+        expect(find.byType(NavigationBar), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  testWidgets(
+    'fitting: not yet returns to hub, another activity starts fresh without recording',
+    (tester) async {
+      final harness = await startApp(tester, profile: reduceInput);
+      harness.container.read(appRouterProvider).push('/vontade');
+      await tester.pumpAndSettle();
+      await tapVisible(tester, find.byKey(const Key('support-encaixar')));
+      harness.now.value = start.add(const Duration(minutes: 5));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      await tapVisible(tester, find.byKey(const Key('backToSupport')));
+      await tapVisible(tester, find.byKey(const Key('support-respirar')));
+      final done = find.descendant(
+        of: find.byKey(const Key('completeCraving')),
+        matching: find.byType(FilledButton),
+      );
+      await tester.ensureVisible(done);
+      expect(tester.widget<FilledButton>(done).onPressed, isNull);
+      expect(
+        harness.container.read(journeyProvider).requireValue.days,
+        isEmpty,
+      );
+    },
+  );
+
+  testWidgets(
+    'leaving memory and fitting early never records a completed craving',
+    (tester) async {
+      final harness = await startApp(tester, profile: reduceInput);
+      for (final option in ['distrair', 'encaixar']) {
+        harness.container.read(appRouterProvider).push('/vontade');
+        await tester.pumpAndSettle();
+        await tapVisible(tester, find.byKey(Key('support-$option')));
+        await tapVisible(tester, find.text('Voltar sem registrar'));
+        expect(
+          harness.container.read(journeyProvider).requireValue.days,
+          isEmpty,
+        );
+      }
+    },
+  );
 }

@@ -43,6 +43,8 @@ class _JourneyViewState extends ConsumerState<JourneyView>
   Widget build(BuildContext context) => ref
       .watch(journeyProvider)
       .when(
+        skipLoadingOnReload: false,
+        skipLoadingOnRefresh: false,
         data: (data) =>
             widget.builder(context, data, ref.read(clockProvider)()),
         loading: () => const Center(child: CircularProgressIndicator()),

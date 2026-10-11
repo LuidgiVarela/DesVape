@@ -8,29 +8,32 @@ O contrato do repositório e os modelos não importam Flutter nem Drift. Cálcul
 
 A abertura do banco ocorre em isolate separado, no diretório de suporte privado da aplicação. O banco é a fonte de verdade. Erros de leitura mostram uma opção de tentar novamente; não são tratados como perfil novo.
 
-O roteador é estável e recebe notificações das mudanças de estado, sem ser recriado a cada puff. Enquanto os dados são carregados, mostra a splash. Perfil ausente leva ao onboarding; perfil concluído leva à Home. As abas preservam seu estado.
+O roteador observa Auth e jornada: splash → entrar/criar conta → onboarding (se necessário) → Home. Recuperação de senha tem rota própria. Cada UID abre seu próprio banco; logout/troca de conta descartam o snapshot anterior. O banco legado fica reservado ao modo local de desenvolvimento. As abas preservam seu estado.
 
-## Modelos e esquema v1
+## Modelos e esquema v3
 
 | Modelo/tabela | Dados e finalidade |
 | --- | --- |
 | `UserProfile / user_profile` | ID local único, objetivo, onboarding concluído, puffs iniciais, gasto em centavos, período, início original ou meta de redução, criação e atualização. |
 | `DailyProgress / daily_progress` | Data civil local, puffs, meta daquele dia, situação da meta, confirmação de consumo, vontades atravessadas, timestamps e dados do último puff para desfazer. |
 | `QuitSession / quit_sessions` | Início e término UTC. Cada término registra a data/hora de retomada do uso. Só uma sequência pode estar aberta. |
-| `AppSettings / app_settings` | Notificações desativadas e locale pt-BR, reservados para evolução. |
+| `AppSettings / app_settings` | Notificações, locale pt-BR, nome opcional, avatar 0–3 e aparência system/light/dark. |
 | `craving_completions` | Recibo técnico por conclusão de pausa. Impede contar duas vezes uma mesma conclusão. |
+| `account_profile_cache` | Nome, caminho da foto privada, bytes da foto e indicação de nome pendente de sincronização. |
 
 O perfil usa o ID `local`: é uma identidade do aparelho, não uma conta remota. Valores monetários são inteiros em centavos. Instantes são persistidos em microssegundos UTC; contadores diários usam `YYYY-MM-DD` no fuso local no momento do registro. Uma mudança de fuso não redistribui registros antigos.
 
 O esquema explícito usa SQL parametrizado e transações do Drift, sem ORM gerado ou dependência de build_runner. SQL está concentrado em `core/database` e `features/journey/data`; a UI não o acessa.
 
-A fundação anterior não possuía banco. Esta é a versão 1, criada no primeiro acesso sem apagar outros arquivos. Evoluções devem incrementar `schemaVersion`, adicionar migração explícita em `MigrationStrategy` e testes de preservação de dados. Nunca recriar o banco para contornar uma migração.
+A versão atual é 3. A criação executa o esquema base, as colunas v2 de `app_settings` e o cache v3. A atualização é aditiva, sem recriar tabelas. Testes abrem um banco v1 real, preservam perfil, sequências, registros, desfazer e recibos idempotentes, salvam preferências e reabrem o arquivo. Nunca recriar o banco para contornar uma migração.
+
+`saveAppearance` altera somente o tema. Os campos legados de nome/avatar permanecem por compatibilidade; a UI usa agora `AccountProfileController → ProfileRepository → cache SQLite / ProfileRemote`. Nome é validado, salvo localmente e marcado pendente antes de sincronizar. Foto exige prévia/confirmação e upload bem-sucedido antes de substituir o cache. Operações capturam o dono da sessão para não publicar dados em outra conta. Objetivo continua definido no onboarding.
 
 ## Onboarding
 
-Cinco etapas com edição/retorno antes de salvar. O resumo é confirmado em uma transação que grava perfil e, no modo parar, a primeira sequência. A ação é idempotente: concluir novamente não sobrescreve um perfil existente.
+Quatro etapas com edição/retorno antes de salvar: apresentação, objetivo, uso e ponto de partida. Gasto/frequência são opcionais, com zero como padrão legado quando omitidos. A meta de reduzir é editável no resumo, sem etapa extra. O resumo é confirmado em uma transação que grava perfil e, no modo parar, a primeira sequência. A ação é idempotente: concluir novamente não sobrescreve um perfil existente. A navegação seguinte passa pelo paywall central.
 
-“Agora” é resolvido no instante da conclusão. Uma data escolhida deve estar no futuro; o seletor começa no dia seguinte. Contadores e estimativas permanecem em zero até o início. Puffs registrados antes do início não antecipam esse compromisso.
+“Agora” é resolvido no instante da conclusão; a nova UI não oferece seleção de data. O domínio mantém compatibilidade com datas futuras já salvas: contadores e estimativas permanecem em zero até o início, e puffs anteriores não antecipam esse compromisso.
 
 A sugestão de redução é aproximadamente 20%; valores muito pequenos respeitam o mínimo de 1 puff. A meta pode ser editada até o consumo inicial. A frequência de compra usa 7, 14 ou 30 dias, sem interpretar “mês” como duração variável.
 
@@ -56,12 +59,16 @@ No modo parar, os marcos de 1, 3, 7, 14 e 30 dias usam a maior sequência regist
 
 ## Pausa de vontade
 
-O contador dura 60 segundos e usa timestamps, portanto continua correto após alternar de app. A respiração sugere 4 segundos para inspirar e 6 para soltar o ar, sem retenção e com orientação para seguir o próprio conforto. Animações respeitam a preferência de movimento reduzido.
+Uma central permite escolher respiração de 60 segundos, memória 4×4 ou Block Fit. A espera de cinco minutos foi retirada. Contadores usam timestamps, portanto continuam corretos após alternar de app. A respiração sugere 4 segundos para inspirar e 6 para soltar o ar, sem retenção e com orientação para seguir o próprio conforto. Animações respeitam a preferência de movimento reduzido.
 
-Só a confirmação explícita após o timer incrementa `cravingsHandled`. Sair antes não grava uma conclusão. Recibos de idempotência e bloqueio durante salvamento evitam duplicidade. Não há alegação de efeito médico.
+Só a confirmação explícita depois da atividade incrementa `cravingsHandled`. Memória termina ao encontrar oito pares. Block Fit usa grade 5×5, peças multicélula e remoção de linhas horizontais; há três etapas com metas de 2/3/4 linhas e avanço explícito. Ambos também terminam após dois minutos. Não têm pontuação, repetição automática ou persistência própria. Block Fit aceita arrastar ou selecionar a peça e tocar na célula de origem. Uma nova rodada explícita cria novo estado e recibo. Sair antes ou escolher outra opção não grava uma conclusão. Não há alegação de efeito médico.
 
 ## Limites mantidos
 
-Não há backend, login, assinatura, ranking, social, IA ou telemetria de produto. Notificações não são inicializadas automaticamente. O contrato do repositório permite acrescentar sincronização depois, mantendo banco local como fonte de leitura; regras de conflito e identidade remota ficam para essa etapa.
+`AppSettings.appearance` escolhe `ThemeMode.system`, `light` ou `dark`. O automático é padrão e acompanha o sistema; escolhas manuais prevalecem e persistem após reabrir. O editor no Perfil salva apenas ao confirmar.
 
-Tema e tokens existentes foram preservados. Textos estão nos ARBs pt-BR e pt, com geração nativa do Flutter. Atualize ambos ao mudar o conteúdo.
+`features/plans` contém configuração de estratégia/trial, `/planos`, contrato `EntitlementSource` e estado Riverpod central. Somente trial/assinatura ativos e verificados concedem acesso pago; o roteador bloqueia as rotas principais sem acesso, preservando conta/Perfil. A fonte de prévia retorna indisponível, não Free ou assinante falso. Em debug, uma ação explícita concede apenas acesso de desenvolvimento em memória, descartado ao reiniciar/trocar de conta. Não há cobrança, timer de trial ou status de assinatura no banco. Veja [subscriptions.md](subscriptions.md).
+
+Supabase é usado somente para Auth, perfil e foto privada. Sessão/PKCE usam armazenamento seguro, sem salvar senha manualmente. RLS restringe perfil e pasta de Storage ao próprio UID. Configuração, migração SQL e limitações estão em [supabase-setup.md](supabase-setup.md). Não há sincronização de progresso, assinatura, ranking, social, IA ou telemetria. Notificações não são inicializadas automaticamente.
+
+Tema e tokens são centralizados e foram refinados na rodada visual, sem alterar regras ou persistência. Textos estão nos ARBs pt-BR e pt, com geração nativa do Flutter. Atualize ambos ao mudar o conteúdo. As projeções de gráficos pertencem à apresentação e não gravam dados; veja [design](design.md).

@@ -23,6 +23,7 @@ migrate_working_dir/
 .env
 .env.*
 !.env.example
+config/local.json
 *.p12
 *.mobileprovision
 *.sqlite

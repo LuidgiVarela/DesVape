@@ -115,8 +115,31 @@ class QuitSession {
   }
 }
 
+enum AppAppearance { system, light, dark }
+
 class AppSettings {
-  const AppSettings({this.notificationsEnabled = false, this.locale = 'pt_BR'});
+  const AppSettings({
+    this.notificationsEnabled = false,
+    this.locale = 'pt_BR',
+    this.displayName = '',
+    this.avatarIndex = 0,
+    this.appearance = AppAppearance.system,
+  });
+  final String displayName;
+  final int avatarIndex;
+  final AppAppearance appearance;
+
+  static String validatePersonalDetails(String name, int avatar) {
+    final trimmed = name.trim();
+    if (trimmed.runes.length > 40 ||
+        RegExp(r'[\x00-\x1F\x7F]').hasMatch(trimmed) ||
+        avatar < 0 ||
+        avatar > 3) {
+      throw ArgumentError('Invalid local profile details');
+    }
+    return trimmed;
+  }
+
   final bool notificationsEnabled;
   final String locale;
 }

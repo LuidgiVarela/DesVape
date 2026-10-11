@@ -6,7 +6,7 @@ class AppDatabase extends GeneratedDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 3;
   @override
   Iterable<TableInfo<Table, Object?>> get allTables => const [];
   @override
@@ -18,11 +18,38 @@ class AppDatabase extends GeneratedDatabase {
       for (final statement in schema) {
         await customStatement(statement);
       }
+      await _addPersonalSettings();
+      await _addAccountProfile();
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) await _addPersonalSettings();
+      if (from < 3) await _addAccountProfile();
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },
   );
+
+  Future<void> _addAccountProfile() =>
+      customStatement('''CREATE TABLE account_profile_cache (
+    id INTEGER PRIMARY KEY CHECK(id = 1),
+    display_name TEXT NOT NULL DEFAULT '',
+    avatar_path TEXT,
+    photo BLOB,
+    pending_name INTEGER NOT NULL DEFAULT 0 CHECK(pending_name IN (0,1))
+  )''');
+
+  Future<void> _addPersonalSettings() async {
+    await customStatement(
+      "ALTER TABLE app_settings ADD COLUMN display_name TEXT NOT NULL DEFAULT ''",
+    );
+    await customStatement(
+      'ALTER TABLE app_settings ADD COLUMN avatar_index INTEGER NOT NULL DEFAULT 0 CHECK(avatar_index BETWEEN 0 AND 3)',
+    );
+    await customStatement(
+      "ALTER TABLE app_settings ADD COLUMN appearance TEXT NOT NULL DEFAULT 'system' CHECK(appearance IN ('system','light','dark'))",
+    );
+  }
 
   static const schema = [
     '''CREATE TABLE user_profile (

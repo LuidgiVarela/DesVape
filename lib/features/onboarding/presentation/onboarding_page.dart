@@ -7,6 +7,8 @@ import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/async_action_button.dart';
 import '../../../shared/widgets/metric_card.dart';
+import '../../../shared/widgets/journey_orbit.dart';
+import '../../../shared/widgets/journey_visuals.dart';
 import '../../journey/domain/models.dart';
 import '../../journey/domain/progress_calculator.dart';
 import '../../journey/presentation/journey_controller.dart';
@@ -21,7 +23,6 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   int _step = 0;
   GoalType? _goal;
   SpendPeriod _period = SpendPeriod.monthly;
-  DateTime? _quitDate;
   final _puffs = TextEditingController();
   final _spend = TextEditingController();
   final _target = TextEditingController();
@@ -36,6 +37,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
 
   int? get _spendCents {
     final value = _spend.text.trim().replaceAll(',', '.');
+    if (value.isEmpty) return 0;
     if (!RegExp(r'^\d{1,7}(\.\d{1,2})?$').hasMatch(value)) return null;
     final parts = value.split('.');
     return int.parse(parts.first) * 100 +
@@ -48,29 +50,16 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     SpendPeriod.monthly => s.monthly,
   };
   void _next() {
-    if ((_step == 2 || (_step == 3 && _goal == GoalType.reduce)) &&
-        !_form.currentState!.validate()) {
+    if (_step == 2 && !_form.currentState!.validate()) {
       return;
     }
-    if (_step == 2 && _target.text.isEmpty) {
+    if (_step == 2 &&
+        (_target.text.isEmpty ||
+            (int.tryParse(_target.text) ?? 0) > int.parse(_puffs.text))) {
       _target.text =
           '${ProgressCalculator.suggestedTarget(int.parse(_puffs.text))}';
     }
     setState(() => _step++);
-  }
-
-  Future<void> _chooseDate() async {
-    final now = ref.read(clockProvider)().toLocal();
-    final tomorrow = DateTime(now.year, now.month, now.day + 1);
-    final date = await showDatePicker(
-      context: context,
-      firstDate: tomorrow,
-      lastDate: DateTime(now.year + 1, now.month, now.day),
-      initialDate: _quitDate != null && !_quitDate!.isBefore(tomorrow)
-          ? _quitDate
-          : tomorrow,
-    );
-    if (date != null && mounted) setState(() => _quitDate = date);
   }
 
   @override
@@ -78,13 +67,10 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     final s = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final goalLabel = _goal == GoalType.quit ? s.quitGoal : s.reduceGoal;
-    final date = DateFormat.yMd('pt_BR')
-        .format((_quitDate ?? ref.read(clockProvider)()).toLocal());
     final titles = [
       s.welcomeTitle,
       s.goalQuestion,
       s.consumptionQuestion,
-      _goal == GoalType.quit ? s.startQuestion : s.targetQuestion,
       s.summaryTitle,
     ];
     final contents = <Widget>[
@@ -96,12 +82,14 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       ],
       if (_step == 1) ...[
         _GoalChoice(
+          icon: Icons.north_east_rounded,
           title: s.quitGoal,
           description: s.quitExplanation,
           selected: _goal == GoalType.quit,
           onTap: () => setState(() => _goal = GoalType.quit),
         ),
         _GoalChoice(
+          icon: Icons.tune_rounded,
           title: s.reduceGoal,
           description: s.reduceExplanation,
           selected: _goal == GoalType.reduce,
@@ -114,7 +102,10 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
         TextFormField(
           key: const Key('estimatedPuffs'),
           controller: _puffs,
-          decoration: InputDecoration(labelText: s.puffsPerDay),
+          decoration: InputDecoration(
+            labelText: s.puffsPerDay,
+            prefixIcon: Icon(Icons.equalizer_rounded),
+          ),
           keyboardType: TextInputType.number,
           validator: (v) {
             final n = int.tryParse(v ?? '');
@@ -122,45 +113,49 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
           },
         ),
         const SizedBox(height: AppSpacing.lg),
-        TextFormField(
-          key: const Key('estimatedSpend'),
-          controller: _spend,
-          decoration: InputDecoration(
-            labelText: s.spendPerPurchase,
-            prefixText: 'R\$ ',
-          ),
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          validator: (_) => _spendCents == null || _spendCents! > 100000000
-              ? s.invalidSpend
-              : null,
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        DropdownButtonFormField<SpendPeriod>(
-          initialValue: _period,
-          decoration: InputDecoration(labelText: s.purchaseFrequency),
-          items: SpendPeriod.values
-              .map(
-                (p) =>
-                    DropdownMenuItem(value: p, child: Text(_periodLabel(s, p))),
-              )
-              .toList(),
-          onChanged: (p) {
-            if (p != null) setState(() => _period = p);
-          },
-        ),
-      ],
-      if (_step == 3 && _goal == GoalType.quit) ...[
-        _GoalChoice(
-          title: s.startNow,
-          description: s.startNowHint,
-          selected: _quitDate == null,
-          onTap: () => setState(() => _quitDate = null),
-        ),
-        _GoalChoice(
-          title: s.chooseDate,
-          description: _quitDate == null ? s.futureDateHint : date,
-          selected: _quitDate != null,
-          onTap: _chooseDate,
+        ExpansionTile(
+          key: const Key('optionalSpend'),
+          title: Text(s.optionalSpend),
+          shape: const Border(),
+          collapsedShape: const Border(),
+          maintainState: true,
+          children: [
+            TextFormField(
+              key: const Key('estimatedSpend'),
+              controller: _spend,
+              decoration: InputDecoration(
+                labelText: s.spendPerPurchase,
+                prefixIcon: Icon(Icons.account_balance_wallet_outlined),
+                prefixText: 'R\$ ',
+              ),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              validator: (_) => _spendCents == null || _spendCents! > 100000000
+                  ? s.invalidSpend
+                  : null,
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            DropdownButtonFormField<SpendPeriod>(
+              initialValue: _period,
+              isExpanded: true,
+              decoration: InputDecoration(
+                labelText: s.purchaseFrequency,
+                prefixIcon: Icon(Icons.calendar_today_outlined),
+              ),
+              items: SpendPeriod.values
+                  .map(
+                    (p) => DropdownMenuItem(
+                      value: p,
+                      child: Text(_periodLabel(s, p)),
+                    ),
+                  )
+                  .toList(),
+              onChanged: (p) {
+                if (p != null) setState(() => _period = p);
+              },
+            ),
+          ],
         ),
       ],
       if (_step == 3 && _goal == GoalType.reduce) ...[
@@ -169,7 +164,11 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
         TextFormField(
           key: const Key('reduceTarget'),
           controller: _target,
-          decoration: InputDecoration(labelText: s.dailyTarget),
+          onChanged: (_) => setState(() {}),
+          decoration: InputDecoration(
+            labelText: s.dailyTarget,
+            prefixIcon: Icon(Icons.track_changes_rounded),
+          ),
           keyboardType: TextInputType.number,
           validator: (v) {
             final n = int.tryParse(v ?? '');
@@ -179,33 +178,36 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
           },
         ),
       ],
-      if (_step == 4)
+      if (_step == 3)
         MetricCard(
           title: goalLabel,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(s.summaryPuffs(_puffs.text)),
-              Text(
-                _goal == GoalType.reduce
-                    ? s.summaryTarget(_target.text)
+              DetailRow(
+                icon: Icons.equalizer_rounded,
+                label: s.summaryPuffs(int.parse(_puffs.text)),
+              ),
+              DetailRow(
+                icon: Icons.track_changes_rounded,
+                label: _goal == GoalType.reduce
+                    ? s.summaryTarget(int.tryParse(_target.text) ?? 0)
                     : s.quitExplanation,
               ),
-              Text(
-                s.summarySpend(
-                  NumberFormat.currency(
-                    locale: 'pt_BR',
-                    symbol: 'R\$',
-                  ).format((_spendCents ?? 0) / 100),
-                  _periodLabel(s, _period),
+              if ((_spendCents ?? 0) > 0)
+                DetailRow(
+                  icon: Icons.account_balance_wallet_outlined,
+                  label: s.summarySpend(
+                    NumberFormat.currency(
+                      locale: 'pt_BR',
+                      symbol: 'R\$',
+                    ).format((_spendCents ?? 0) / 100),
+                    _periodLabel(s, _period),
+                  ),
                 ),
-              ),
-              Text(
-                s.summaryDate(
-                  _goal == GoalType.reduce || _quitDate == null
-                      ? s.startNow
-                      : date,
-                ),
+              DetailRow(
+                icon: Icons.calendar_today_outlined,
+                label: s.summaryDate(s.startNow),
               ),
               const SizedBox(height: AppSpacing.md),
               Text(s.estimateHint),
@@ -223,12 +225,32 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
           children: [
             Text(s.appName, style: text.titleLarge),
             const SizedBox(height: AppSpacing.lg),
-            LinearProgressIndicator(
-              value: (_step + 1) / 5,
-              semanticsLabel: s.onboardingStep(_step + 1),
+            Semantics(
+              label: s.onboardingStep(_step + 1),
+              child: Row(
+                children: List.generate(
+                  4,
+                  (index) => Expanded(
+                    child: Container(
+                      height: 4,
+                      margin: const EdgeInsets.only(right: 6),
+                      decoration: BoxDecoration(
+                        color: index <= _step
+                            ? Theme.of(context).colorScheme.primary
+                            : Theme.of(context).colorScheme.outlineVariant,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
-            const SizedBox(height: AppSpacing.xl),
-            Text(titles[_step], style: text.headlineMedium),
+            const SizedBox(height: AppSpacing.lg),
+            if (_step == 0) ...[
+              Center(child: JourneyOrbit()),
+              const SizedBox(height: AppSpacing.xl),
+            ],
+            Text(titles[_step], style: text.headlineLarge),
             const SizedBox(height: AppSpacing.lg),
             Form(
               key: _form,
@@ -238,30 +260,34 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
               ),
             ),
             const SizedBox(height: AppSpacing.xl),
-            if (_step < 4)
+            if (_step < 3)
               FilledButton(
                 key: const Key('onboardingNext'),
                 onPressed: _step == 1 && _goal == null ? null : _next,
                 child: Text(_step == 0 ? s.startButton : s.continueButton),
               ),
-            if (_step == 4)
+            if (_step == 3)
               AsyncActionButton(
                 key: const Key('finishOnboarding'),
                 label: s.startJourney,
-                action: () => ref
-                    .read(journeyProvider.notifier)
-                    .onboard(
-                      OnboardingInput(
-                        goal: _goal!,
-                        puffs: int.parse(_puffs.text),
-                        spendCents: _spendCents!,
-                        period: _period,
-                        quitDate: _goal == GoalType.quit ? _quitDate : null,
-                        reduceTarget: _goal == GoalType.reduce
-                            ? int.parse(_target.text)
-                            : null,
-                      ),
-                    ),
+                action: () async {
+                  if (!_form.currentState!.validate()) return false;
+                  return ref
+                      .read(journeyProvider.notifier)
+                      .onboard(
+                        OnboardingInput(
+                          goal: _goal!,
+                          puffs: int.parse(_puffs.text),
+                          spendCents: _spendCents!,
+                          period: _period,
+                          // null means the repository resolves "now" atomically.
+                          quitDate: null,
+                          reduceTarget: _goal == GoalType.reduce
+                              ? int.parse(_target.text)
+                              : null,
+                        ),
+                      );
+                },
               ),
             if (_step > 0)
               TextButton(
@@ -281,11 +307,13 @@ class _GoalChoice extends StatelessWidget {
     required this.description,
     required this.selected,
     required this.onTap,
+    required this.icon,
   });
   final String title;
   final String description;
   final bool selected;
   final VoidCallback onTap;
+  final IconData icon;
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: AppSpacing.md),
@@ -294,14 +322,41 @@ class _GoalChoice extends StatelessWidget {
       child: OutlinedButton(
         onPressed: onTap,
         style: OutlinedButton.styleFrom(
+          alignment: Alignment.centerLeft,
+          side: BorderSide(
+            color: selected
+                ? Theme.of(context).colorScheme.primary
+                : Theme.of(context).colorScheme.outlineVariant,
+            width: selected ? 2 : 1,
+          ),
           padding: const EdgeInsets.all(AppSpacing.lg),
           backgroundColor: selected
               ? Theme.of(context).colorScheme.primaryContainer
-              : null,
+              : Theme.of(context).colorScheme.surface,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Row(
+              children: [
+                Icon(
+                  icon,
+                  color: Theme.of(context).colorScheme.primary,
+                  size: 28,
+                ),
+                const Spacer(),
+                Icon(
+                  selected
+                      ? Icons.check_circle_rounded
+                      : Icons.radio_button_unchecked,
+                  color: selected
+                      ? Theme.of(context).colorScheme.primary
+                      : Theme.of(context).colorScheme.onSurfaceVariant,
+                  size: 22,
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
             Text(title, style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: AppSpacing.sm),
             Text(description),

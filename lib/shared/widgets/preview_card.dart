@@ -24,7 +24,9 @@ class PreviewCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: highlighted ? AppColors.accent : theme.colorScheme.surface,
+        color: highlighted
+            ? Theme.of(context).colorScheme.primaryContainer
+            : theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(AppRadii.card),
         border: Border.all(color: theme.colorScheme.outlineVariant),
         boxShadow: AppShadows.subtle,

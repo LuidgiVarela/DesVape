@@ -4,27 +4,33 @@ App brasileiro para adultos que desejam reduzir ou parar o uso de vape/pod. A ex
 
 ## MVP atual
 
-- Onboarding de cinco etapas: boas-vindas, objetivo, estimativas de consumo/gasto, início ou meta e resumo.
+- Onboarding de quatro etapas: boas-vindas, objetivo, uso estimado e ponto de partida. Gasto/frequência opcionais; início automático e meta de redução editável no resumo.
+- Home focada na jornada, tempo compacto, próxima conquista e pill do Plus no topo. O mascote anterior foi removido; `MascotView` fica oculto até existir um asset aprovado.
 - Objetivos **parar** e **reduzir**, com Home específica para cada um.
 - Registro de puffs, persistência imediata e opção de desfazer o último registro, inclusive após reabrir o app.
 - Metas diárias, últimos sete dias, evolução, melhor sequência e conquistas pessoais.
-- Pausa de 60 segundos com respiração guiada opcional e registro explícito da vontade atravessada.
+- Central de apoio com respiração de 60 segundos, memória 4×4 e Block Fit de três etapas (puzzles até dois minutos). Registro de vontade superada somente após confirmação explícita.
 - Registro de retomada de uso: nova sequência sem apagar o histórico anterior.
-- Perfil e preferências locais; notificações seguem inativas, sem pedido automático de permissão.
+- Conta Supabase: cadastro, login, recuperação de senha e sessão em armazenamento seguro. Perfil com nome, foto da galeria com prévia/upload privado e fallback por iniciais; aparência automática/clara/escura persistida localmente.
 
-Não há login, backend remoto, assinatura, paywall, social, ranking, IA, analytics nem Sentry.
+O MVP adota assinatura com trial, sem gratuito permanente. Após o onboarding aparece um paywall único, também acessível pela Home/Perfil. **Ainda não há cobrança ou trial real**: preços são placeholders sem valores; em debug existe uma saída explícita de desenvolvimento para testar o app inteiro. Entitlement e bloqueio de navegação são centralizados. Veja [assinatura, trial e modo de teste](docs/subscriptions.md). Supabase recebe apenas conta e perfil/foto; a jornada continua local. Não há social, ranking, IA, analytics nem Sentry.
+
+**Configuração para contas:** veja [Supabase, SQL, Storage e callbacks](docs/supabase-setup.md). O banco anterior permanece no modo local de desenvolvimento; entrar em uma conta abre um banco separado, sem associar automaticamente os registros antigos. Não desinstale o app para atualizar.
 
 ## Stack
 
-Flutter **3.47.7 stable**, Dart **3.13.5**, Material 3 e tema claro. Riverpod coordena estado/composição; go_router cuida da navegação. ARBs pt-BR/pt centralizam os textos.
+Flutter **3.47.7 stable**, Dart **3.13.5**, Material 3 com componentes refinados e temas claro/escuro seguindo o sistema. Riverpod coordena estado/composição; go_router cuida da navegação. ARBs pt-BR/pt centralizam os textos.
 
 As novas dependências são:
 
 - `drift`: banco SQLite, transações e versionamento de esquema.
 - `path_provider`: diretório privado persistente do aplicativo.
+- `supabase_flutter`: Auth, perfil remoto e Storage privado.
+- `flutter_secure_storage`: sessão e verificador PKCE no armazenamento seguro do sistema.
+- `image_picker`: seleção da foto pela galeria do sistema.
 - `test` (desenvolvimento): executar regras de negócio e repositório sem depender do runner de widgets.
 
-SQLite é empacotado via dependência transitiva `sqlite3` e seus hooks de build. O primeiro build precisa baixar bibliotecas nativas; o app instalado não precisa de conexão. `flutter_local_notifications` permanece preparado e não é inicializado no startup. Não foi necessário adicionar SharedPreferences: as configurações pequenas ficam no mesmo banco.
+SQLite é empacotado via dependência transitiva `sqlite3` e seus hooks de build. O primeiro build precisa baixar bibliotecas nativas; a jornada instalada funciona offline. Conta e sincronização de perfil exigem conexão. `flutter_local_notifications` permanece preparado e não é inicializado no startup. As configurações pequenas ficam no mesmo banco; SharedPreferences pode existir transitivamente pelo SDK, mas não armazena a jornada nem a sessão Auth deste app.
 
 ## Estrutura
 
@@ -32,11 +38,14 @@ SQLite é empacotado via dependência transitiva `sqlite3` e seus hooks de build
 lib/
   app/                         # Composição, splash, roteador e abas
   core/
-    database/                  # Drift, esquema v1 e abertura em isolate
+    database/                  # Drift, esquema v3, migrações e isolate
+    auth/                      # Persistência segura da sessão/PKCE
+    config/                    # Configuração por dart-define
     design/                    # Tema e tokens preservados
     l10n/                      # ARB e código gerado
     notifications/             # Integração futura, sem permissões automáticas
   features/
+    account/                   # Auth: domain, data e presentation
     onboarding/presentation/
     craving/presentation/
     journey/
@@ -45,7 +54,8 @@ lib/
       presentation/            # Controller Riverpod e formatação
     today/presentation/
     progress/presentation/
-    profile/presentation/
+    profile/                   # Cache local, perfil remoto, foto e UI
+    plans/                     # Catálogo, contrato de entitlement e prévia
   shared/widgets/
 test/
   domain/                      # Cálculos e validações
@@ -56,6 +66,10 @@ docs/
 ```
 
 Veja [arquitetura e regras dos dados](docs/architecture.md) e [resultados da validação](docs/validation.md).
+
+A apresentação tem temas claro/escuro, gráficos locais de sete e 28 dias e histórico expansível. Veja [direção visual e leitura dos gráficos](docs/design.md). As regras do MVP e a persistência foram preservadas.
+
+O esquema v3 mantém a migração v1 → v2 e adiciona `account_profile_cache`, sem recriar tabelas nem apagar a jornada. Os antigos campos de avatar permanecem apenas por compatibilidade. Instale o build novo sobre o anterior. Objetivo continua definido no onboarding; trocar reduzir/parar não faz parte desta edição de perfil.
 
 ## Como os números funcionam
 
@@ -69,7 +83,7 @@ No modo parar, o contador usa o início da sequência atual. O histórico preser
 
 ## Preparar o ambiente
 
-Instale Flutter 3.47.7 stable, com o Dart incluído, e coloque `flutter/bin` no PATH. A instalação global antiga 3.22.2 não atende ao projeto.
+Use Flutter 3.47.7 stable, com o Dart incluído, e coloque `flutter/bin` no PATH. Confira a versão efetiva antes de rodar.
 
 ```sh
 flutter --version
@@ -80,7 +94,7 @@ dart format lib test
 flutter devices
 ```
 
-Não há `.env`, chaves de API ou serviços externos para configurar. O `pubspec.lock` é versionado. Não use o SDK temporário desta sessão como instalação permanente.
+Configure `config/local.json` conforme [o guia](docs/supabase-setup.md). Ele está ignorado pelo Git; o exemplo não contém credenciais. Use somente URL e chave publishable no cliente, nunca service_role/secret. O `pubspec.lock` é versionado. Não use o SDK temporário desta sessão como instalação permanente.
 
 ## iOS
 
@@ -90,8 +104,8 @@ Use Xcode com runtime de simulador compatível. O deployment target é iOS 15. S
 sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer
 sudo xcodebuild -runFirstLaunch
 open -a Simulator
-flutter run -d <id-do-simulador>
-flutter build ios --simulator --debug
+flutter run -d <id-do-simulador> --dart-define-from-file=config/local.json
+flutter build ios --simulator --debug --dart-define-from-file=config/local.json
 ```
 
 O projeto usa Swift Package Manager. Para iPhone físico, abra `ios/Runner.xcworkspace` e selecione sua equipe em **Signing & Capabilities**. O bundle ID provisório é `br.com.desvape.desvape`. Não é necessário configurar push remoto.
@@ -104,8 +118,8 @@ Instale Android Studio ou as ferramentas de linha de comando, JDK 17, SDK Platfo
 flutter doctor --android-licenses
 flutter emulators
 flutter emulators --launch <id-do-emulador>
-flutter run -d <id-do-dispositivo>
-flutter build apk --debug
+flutter run -d <id-do-dispositivo> --dart-define-from-file=config/local.json
+flutter build apk --debug --dart-define-from-file=config/local.json
 ```
 
 `android/local.properties` é específico da máquina. Antes de publicar, substitua a assinatura de desenvolvimento e revise os ícones provisórios.
@@ -119,11 +133,11 @@ dart format lib test
 dart format --output=none --set-exit-if-changed lib test
 flutter analyze --fatal-infos
 dart test test/domain test/data
-flutter test test/app_test.dart
-flutter build ios --simulator --debug
-flutter build apk --debug
+flutter test test/app_test.dart test/presentation
+flutter build ios --simulator --debug --dart-define-from-file=config/local.json
+flutter build apk --debug --dart-define-from-file=config/local.json
 ```
 
 A CI executa formatação, análise, testes de domínio/persistência e widgets separadamente. Não publica o aplicativo. As limitações desta sessão estão em [docs/validation.md](docs/validation.md).
 
-O banco é local ao aparelho; não há backup/exportação próprio nem sincronização neste MVP. Desinstalar ou apagar os dados do app pode remover a jornada.
+O banco de progresso é local ao aparelho; não há backup/exportação próprio nem sincronização da jornada. Conta, nome e foto usam rede; registros e cálculos continuam offline. Desinstalar ou apagar os dados do app pode remover a jornada.

@@ -1,6 +1,17 @@
 import 'package:intl/intl.dart';
 
 import '../../../core/l10n/generated/app_localizations.dart';
+import 'duration_parts.dart';
+
+String compactDurationText(AppLocalizations s, Duration duration) {
+  final parts = DurationParts(duration);
+  return parts.days > 0 ? s.shortDays(parts.days) : parts.remainder;
+}
+
+String? durationDetail(Duration duration) {
+  final parts = DurationParts(duration);
+  return parts.days > 0 ? parts.remainder : null;
+}
 
 String durationText(AppLocalizations s, Duration duration) => s.durationLabel(
   duration.inDays,

@@ -1,4 +1,66 @@
-# Validação do MVP — 10/10/2026
+# Validação do DesVape
+
+## Onboarding curto e assinatura — 11/10/2026 (atual)
+
+- Onboarding com quatro etapas, início automático, estimativa financeira opcional e meta de redução editável no resumo. Fluxo após salvar: paywall com ponto de partida personalizado → Home apenas com acesso. Sem alteração do histórico ou migração do banco.
+- Modelo de assinatura central com estados indisponível/inativo/trial/ativo/expirado; gate único no router, respeitando carregamento e mantendo conta acessível. Bypass debug explícito, em memória e separado de entitlement verificado; não concede trial/assinatura e reinicia com troca de conta/processo.
+- Preços anual/mensal nulos (“Preço ainda não definido”). Duração visual central de 3 dias. Fonte de prévia não compra nem restaura; nenhum RevenueCat, pagamento, dado de assinatura remoto ou relógio local de trial.
+- Plurais ICU revisados em pt/pt-BR: dia/hora/minuto/segundo/puff/vontade, meta, marco e conquistas. ARBs regenerados; formatter e análise direta Dart executados, **sem problemas**.
+- **52 testes de domínio/persistência aprovados**. Casos novos cobrem política de assinatura, status verificado versus não verificado, expiração, modo dev separado de trial, estratégia freemium e fonte sem compras/restauração.
+- Testes de interface adicionados/ajustados para onboarding de quatro etapas, gasto omitido, início na conclusão, paywall, gate de rotas diretas, restauração indisponível, dev mode, troca de conta e pluralização. **12 suítes bloqueadas antes de carregar** pelo socket local `127.0.0.1`; não consideradas aprovadas.
+- Build iOS Simulator assinado ad-hoc via Xcode aprovado. Android tentado e bloqueado no download do engine por DNS. Revisão visual e navegação interativa ainda precisam ser feitas no simulador.
+- Para testar app inteiro: no paywall, escolher “Testar o app · modo desenvolvimento”. Isso não inicia trial real. Contas com jornada existente não refazem onboarding; passam pelo novo paywall. Para conferir as quatro etapas, usar uma conta local sem jornada, sem apagar dados existentes.
+- Sem commit/push. Configuração e limitações de monetização: [subscriptions.md](subscriptions.md).
+
+## Cadastro, Perfil e Progresso — 11/10/2026 (anterior)
+
+- Causa confirmada no código: uma exceção de inicialização era ocultada, deixando `client == null` e o botão desabilitado permanentemente. Chave pública/configuração foram conferidas por consulta real somente leitura: signup e Email habilitados, confirmação obrigatória. O build anterior sem assinatura adequada é uma causa provável de indisponibilidade de Keychain; não foi possível capturar a exceção original no simulador para afirmar isso como causa única.
+- Correção: teste seguro de leitura/escrita antes de habilitar Auth, mensagem distinta para configuração/Keychain/inicialização, validação reativa e mensagens junto aos campos, spinner, erros traduzidos e estado dedicado de confirmação. Não houve mudança de RLS, configuração remota, armazenamento de senha ou fallback inseguro.
+- Progresso agora começa pelo gráfico semanal, sem hero duplicado; dias desconhecidos não usam traços/pontinhos. Até três métricas secundárias, histórico/heatmap e estimativa financeira no final. Home e regras da jornada preservadas.
+- Perfil autenticado oferece galeria também no editor. Modo local não permite upload. Corrigido o texto que ainda afirmava não haver conta/sincronização.
+- Formatter executado; análise direta Dart: **sem problemas**. **50 testes de domínio/persistência passaram**.
+- Acrescentados testes de formulário válido/inválido, loading, erro/retry, confirmação sem Home, erro de Keychain sem fallback, preservação da sessão no teste de armazenamento, ausência de upload local e Progresso sem hero. As **10 suítes de interface/controladores** continuam bloqueadas antes de carregar por socket local não permitido; não são consideradas aprovadas.
+- Build iOS Simulator via Xcode com `CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=-`: aprovado. Conferidos `application-identifier` e `keychain-access-groups` no arquivo de entitlements simulados e a seção `__entitlements` no executável. A assinatura de simulador sozinha pode mostrar plist vazio: também é necessário inspecionar os entitlements simulados.
+- Android tentado: bloqueado no download do engine por DNS de `storage.googleapis.com`.
+- Pendente: teste interativo de cadastro → e-mail → callback, recuperação, sessão após reinício, upload e revisão visual no simulador. Nenhuma conta de teste foi criada por esta sessão. Sem commit/push.
+
+## Productização — 11/10/2026 (anterior)
+
+- Dependências: `flutter pub get --offline` concluído; Supabase, picker e armazenamento seguro incluídos no build nativo.
+- Localização regenerada e formatter executado. Análise direta `dart --suppress-analytics analyze --fatal-infos`: **sem problemas**. O wrapper `flutter analyze` foi tentado, mas bloqueou ao gravar telemetria no diretório pessoal; não é um erro do código.
+- **50 testes de domínio/persistência aprovados**, incluindo regras existentes, Block Fit finito, isolamento de bancos, nome offline pendente, falha de upload preservando foto e cache de perfil/foto após fechar e reabrir arquivo SQLite.
+- Oito suítes de widgets/controladores tentadas com `flutter test test/app_test.dart test/presentation`: bloqueadas antes de carregar por `Failed to create server socket`, `127.0.0.1`, `Operation not permitted`. Não são consideradas aprovadas. Novos testes usam fakes de Auth/Storage/picker para cadastro/login/logout/recuperação, perfil, foto, navegação e confirmação de craving. Não equivalem a validação do Supabase real.
+- **Build Debug iOS Simulator via Xcode aprovado**, com `FLUTTER_ROOT` e `DART_DEFINES` explícitos. Conferidas a URL e a chave publishable fornecidas dentro do artefato compilado, sem expor seus valores nos logs de verificação. `flutter build ios` encontrou restrições de CoreSimulator/cache nesta sessão.
+- Artefato: `/tmp/desvape-derived-data/Build/Products/Debug-iphonesimulator/Runner.app`. Não foi realizada validação visual/interativa desta rodada no simulador.
+- Android: nova tentativa de `flutter build apk --debug --dart-define-from-file=config/local.json` bloqueada no download do engine, por falha de DNS de `storage.googleapis.com`. Nenhum APK validado.
+- Supabase real não validado: DNS/rede bloqueados no terminal; SQL, bucket e policies não aplicados por esta sessão. Seguir [o guia de configuração](supabase-setup.md), incluindo callbacks de e-mail e testes de isolamento com duas contas.
+- `config/local.json` ignorado pelo Git; nenhum secret/service_role foi usado. Sem commit ou push.
+
+Para revisar: instalar sobre a versão anterior, configurar Supabase, criar conta/confirmar e-mail, testar recuperação e persistência da sessão; editar nome/foto; alternar contas e temas; conferir Plus/Home/Progresso; concluir Block Fit e confirmar que só a resposta afirmativa registra craving. Dados legados permanecem no modo local de desenvolvimento, não na nova conta.
+
+As seções abaixo são **históricas**, não descrevem a implementação atual.
+
+## Identidade, perfil e encaixe — rodada anterior
+
+- Análise direta pelo Dart: **sem problemas**. Formatter executado.
+- **44 testes de domínio/persistência/estado puro aprovados**. Novos testes cobrem migração v1 → v2 com preservação de jornada, histórico, desfazer e recibos; nome/avatar/tema após reabrir; validações de perfil; encaixe correto/incorreto, três mosaicos finitos e ausência de replay.
+- Testes de widgets adicionados para CTA da Home, nome/avatar e cancelamento, escolha dos três temas, retorno ao automático, encaixe por toque/arraste, confirmação explícita, estados desabilitados, redução de movimento e descarte do mascote. Fluxos existentes da espera foram substituídos por encaixe.
+- `flutter test test/app_test.dart test/presentation`: execução das seis suítes **bloqueada antes do carregamento** pelo sandbox (`Failed to create server socket`, `127.0.0.1`). Esses testes não são considerados aprovados; rodar fora do ambiente restrito.
+- Build Debug iOS Simulator via Xcode aprovado. Android não recompilado nesta rodada; dependências e configuração nativa não mudaram.
+- Testar primeiro: instalar sobre o app anterior; conferir dados existentes; editar nome/avatar; alternar e persistir temas; abrir planos pela Home/Perfil; encaixar três mosaicos, sair sem registrar, aguardar limite de dois minutos e confirmar vontade superada uma única vez. Revisar arte/idle de Brisa, texto ampliado e VoiceOver.
+- Sem commit ou push. Sem foto da galeria, troca de objetivo, billing ou backend. O conceito visual do mascote e a interação ainda precisam de aprovação no simulador.
+
+## Rodada anterior — temas e planos
+
+- Formatter executado; análise direta `dart analyze --fatal-infos`: **sem problemas**.
+- **40 testes aprovados** de domínio, persistência e apresentação pura. Incluem o catálogo de proposta comercial: billing desativado, recursos atuais gratuitos e Plus explicitamente futuro. Os testes da evolução simbólica do mascote foram removidos junto com o componente retirado.
+- Testes de interface adicionados/ajustados para troca automática claro/escuro, navegação Perfil → planos → Perfil, cancelamento da folha de retomada sem gravação, contraste dos textos, histórico em grupos de duas entradas e explicações dos gráficos na folha inferior.
+- A execução `flutter test test/app_test.dart test/presentation` foi tentada, mas as quatro suítes bloquearam antes de carregar: `Failed to create server socket`, `127.0.0.1`, `Operation not permitted`. **Widgets/navegação não validados em execução nesta sessão.** Rodar fora do sandbox e revisar visualmente antes de aprovar.
+- Build Debug iOS Simulator via `xcodebuild`: **aprovado**, exit code 0. Artefato no caminho indicado abaixo. Android não foi recompilado nesta rodada.
+- Revisão manual: alternar a aparência do sistema com o app aberto; conferir Home nos dois objetivos, Progresso, onboarding, craving, folhas inferiores e Perfil → planos. Verificar texto ampliado. Só abrir o app previamente instalado não atualiza o código; reinstalar o build ou usar `flutter run`.
+- Nenhuma alteração em banco, modelos, repositories, controller ou regras de progresso. Sem cobrança real, novas dependências, integrações, commit ou push.
+
+As seções seguintes registram resultados históricos de rodadas anteriores.
 
 Ambiente: macOS Apple Silicon, Xcode 26.6, Flutter 3.47.7 stable, Dart 3.13.5. O projeto existente foi mantido.
 
@@ -86,3 +148,43 @@ Na repetição dos comandos `flutter pub get`, `flutter analyze`, `flutter test`
 Nesta revisão, a análise direta foi novamente aprovada (`No issues found!`) e os 21 testes de domínio/persistência passaram novamente.
 
 O build Debug para iOS Simulator via `xcodebuild` também concluiu novamente com exit code 0. Após a geração automática de localização durante o build, os dois arquivos Dart gerados foram reformatados, sem diferença em relação ao conteúdo preparado para commit.
+
+## Rodada de redesign visual
+
+- Formatação de `lib` e `test` executada: 39 arquivos Dart.
+- Analyzer direto pelo Dart sem problemas.
+- **26 testes aprovados**: os 21 existentes de domínio/persistência mais cinco testes da projeção visual do histórico (ordem/datas, desconhecido versus zero, consumo acima da meta, intervalos entre sequências e início futuro).
+- Os oito testes existentes de interface e três novos testes de gráficos foram tentados via `flutter test test/app_test.dart test/presentation`. As duas suítes foram bloqueadas antes de carregar, pois o sandbox não permite criar socket em `127.0.0.1`. Não são considerados aprovados.
+- Build iOS Simulator Debug via Xcode concluído com exit code 0. Nenhum runtime ou tela foi inspecionado visualmente nesta sessão.
+- Android não foi recompilado nesta rodada. Não foram alteradas dependências ou configurações nativas.
+
+Fora do sandbox, execute os testes de interface e revise os cenários de [design.md](design.md) no simulador. A CI inclui agora a suíte de apresentação. Nenhum commit ou push foi solicitado para esta rodada.
+
+## Polimento e central de apoio
+
+- Formatter executado; analyzer sem problemas.
+- **34 testes de domínio/persistência/estado de apresentação passaram**. Os oito adicionais cobrem pares e bloqueios da memória, conclusão finita, limites dos três timers, liberação da confirmação e formatação compacta de tempo.
+- Testes de interface existentes foram adaptados para entrar pela central. Foram adicionados testes de navegação para as três atividades, confirmação explícita após os respectivos tempos, retorno por “Ainda não”, saída antecipada sem registro e conclusão do puzzle sem replay.
+- A tentativa de executar as suítes de widgets continua bloqueada antes do carregamento por `Failed to create server socket`, em `127.0.0.1`, devido ao sandbox. Os testes de interface não estão aprovados por esta sessão; execute `flutter test test/app_test.dart test/presentation` fora dela.
+- Build Debug iOS Simulator concluído via Xcode. Android não foi recompilado; dependências e configuração nativa permanecem intactas.
+- Banco, modelos, repositories, controller, cálculo de progresso e regras de streak não foram alterados. Nenhum commit ou push nesta rodada.
+
+Com um simulador inicializado, reinstale o build atualizado por cima do app existente (sem desinstalar os dados):
+
+```sh
+xcrun simctl terminate booted br.com.desvape.desvape
+xcrun simctl install booted /tmp/desvape-derived-data/Build/Products/Debug-iphonesimulator/Runner.app
+xcrun simctl launch booted br.com.desvape.desvape
+```
+
+Se o primeiro comando informar que o app não está em execução, prossiga para os seguintes. O artefato em `/tmp` é temporário; alternativamente, use `flutter run` com o SDK do README. Só abrir o ícone do app não instala uma compilação nova.
+
+## Companheiro Fôlego e jornada guiada
+
+- Formatter: 53 arquivos Dart; analyzer direto com `--fatal-infos`: sem problemas.
+- **39 testes aprovados** de domínio, persistência e apresentação pura. Cinco novos testes verificam o foco por estado da jornada, início futuro, consumo desconhecido, limites da evolução simbólica e preservação dos marcos após retomada.
+- Acrescentados testes de widgets para redução de movimento, ciclo/reação/descarte do companheiro, expansão do histórico e orientação na Home após registro/desfazer. As suítes completas (`flutter test test/app_test.dart test/presentation`) foram tentadas novamente, mas bloquearam antes de carregar por falta de permissão para abrir socket local. A navegação e os novos widgets ainda precisam ser executados fora do sandbox.
+- Build iOS Simulator Debug atualizado: aprovado via Xcode. Reinstale o artefato com os comandos acima para ver o Fôlego; abrir a instalação anterior não a atualiza.
+- Android não foi recompilado; não foram alteradas dependências ou configurações nativas.
+- Revisão visual pendente: aparência do companheiro em telas pequenas, idle, reação neutra a puffs, reação positiva apenas depois de confirmar uma vontade, texto ampliado, VoiceOver, redução de movimento e histórico com muitas sequências.
+- Nenhuma mudança no banco, modelos, repositories, controller, cálculos ou regras de streak. Sem commit/push.

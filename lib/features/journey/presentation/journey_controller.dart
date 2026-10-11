@@ -6,13 +6,18 @@ import '../../../core/database/open_database.dart';
 import '../data/local_journey_repository.dart';
 import '../domain/journey_repository.dart';
 import '../domain/models.dart';
+import '../../account/presentation/account_controller.dart';
 
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
-final journeyRepositoryProvider = Provider<JourneyRepository>((ref) {
-  final db = openDatabase();
+final localDatabaseProvider = Provider((ref) {
+  final scope = ref.watch(accountProvider.select((s) => s.localScope));
+  final db = openDatabase(scope: scope);
   ref.onDispose(() => unawaited(db.close()));
-  return LocalJourneyRepository(db);
+  return db;
 });
+final journeyRepositoryProvider = Provider<JourneyRepository>(
+  (ref) => LocalJourneyRepository(ref.watch(localDatabaseProvider)),
+);
 final journeyProvider =
     AsyncNotifierProvider<JourneyController, JourneySnapshot>(
       JourneyController.new,
@@ -30,12 +35,15 @@ class JourneyController extends AsyncNotifier<JourneySnapshot> {
   ) async {
     if (_busy) return false;
     _busy = true;
+    final repository = ref.read(journeyRepositoryProvider);
     try {
-      await operation(
-        ref.read(journeyRepositoryProvider),
-        ref.read(clockProvider)(),
-      );
-      state = AsyncData(await ref.read(journeyRepositoryProvider).load());
+      await operation(repository, ref.read(clockProvider)());
+      final snapshot = await repository.load();
+      if (!ref.mounted ||
+          !identical(repository, ref.read(journeyRepositoryProvider))) {
+        return false;
+      }
+      state = AsyncData(snapshot);
       return true;
     } finally {
       _busy = false;
@@ -44,6 +52,10 @@ class JourneyController extends AsyncNotifier<JourneySnapshot> {
 
   Future<bool> onboard(OnboardingInput input) =>
       _write((repo, now) => repo.completeOnboarding(input, now));
+  Future<bool> savePersonalDetails(String name, int avatarIndex) =>
+      _write((repo, _) => repo.savePersonalDetails(name, avatarIndex));
+  Future<bool> saveAppearance(AppAppearance appearance) =>
+      _write((repo, _) => repo.saveAppearance(appearance));
   Future<bool> recordPuff() => _write((repo, now) => repo.recordPuff(now));
   Future<bool> undoPuff() => _write((repo, now) => repo.undoLastPuff(now));
   Future<bool> confirmToday() => _write((repo, now) => repo.confirmToday(now));

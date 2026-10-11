@@ -4,30 +4,74 @@ import 'package:go_router/go_router.dart';
 
 import '../core/l10n/generated/app_localizations.dart';
 import '../features/craving/presentation/craving_page.dart';
+import '../features/craving/presentation/craving_hub_page.dart';
+import '../features/craving/presentation/support_activity.dart';
 import '../features/journey/presentation/journey_controller.dart';
 import '../features/onboarding/presentation/onboarding_page.dart';
 import '../features/profile/presentation/profile_page.dart';
+import '../features/plans/presentation/plans_page.dart';
+import '../features/plans/presentation/subscription_controller.dart';
 import '../features/progress/presentation/progress_page.dart';
 import '../features/today/presentation/today_page.dart';
 import 'app_shell.dart';
 import 'splash_page.dart';
+import '../features/account/presentation/account_controller.dart';
+import '../features/account/presentation/auth_page.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
   ref.listen(journeyProvider, (_, next) => refresh.value++);
+  ref.listen(accountProvider, (_, next) => refresh.value++);
+  ref.listen(subscriptionProvider, (_, next) => refresh.value++);
   final router = GoRouter(
     initialLocation: '/',
     refreshListenable: refresh,
     redirect: (context, state) {
       final journey = ref.read(journeyProvider);
+      final account = ref.read(accountProvider);
       final path = state.uri.path;
-      if (!journey.hasValue) return path == '/' ? null : '/';
+      const authPaths = ['/entrar', '/criar-conta', '/recuperar'];
+      if (account.recovery) return path == '/nova-senha' ? null : '/nova-senha';
+      if (!account.signedIn && !account.guest) {
+        return authPaths.contains(path) ? null : '/entrar';
+      }
+      if (journey.isLoading || !journey.hasValue) {
+        return path == '/' ? null : '/';
+      }
       final completed =
           journey.requireValue.profile?.onboardingCompleted == true;
       if (!completed) return path == '/boas-vindas' ? null : '/boas-vindas';
-      return path == '/' || path == '/boas-vindas' ? '/hoje' : null;
+      // Single access boundary. Account management remains reachable for logout.
+      if (!ref.read(hasAppAccessProvider)) {
+        if (ref.read(subscriptionProvider).loading &&
+            path != '/planos' &&
+            path != '/perfil') {
+          return path == '/' ? null : '/';
+        }
+        return path == '/planos' || path == '/perfil' ? null : '/planos';
+      }
+      return path == '/' ||
+              path == '/boas-vindas' ||
+              path == '/nova-senha' ||
+              authPaths.contains(path)
+          ? '/hoje'
+          : null;
     },
     routes: [
+      GoRoute(path: '/entrar', builder: (_, _) => const AuthPage()),
+      GoRoute(
+        path: '/criar-conta',
+        builder: (_, _) => const AuthPage(mode: AuthFormMode.signUp),
+      ),
+      GoRoute(
+        path: '/recuperar',
+        builder: (_, _) => const AuthPage(mode: AuthFormMode.recover),
+      ),
+      GoRoute(
+        path: '/nova-senha',
+        builder: (_, _) => const AuthPage(mode: AuthFormMode.password),
+      ),
+      GoRoute(path: '/planos', builder: (context, state) => const PlansPage()),
       GoRoute(path: '/', builder: (context, state) => const SplashPage()),
       GoRoute(
         path: '/boas-vindas',
@@ -35,7 +79,26 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/vontade',
-        builder: (context, state) => const CravingPage(),
+        builder: (context, state) => const CravingHubPage(),
+        routes: [
+          GoRoute(
+            path: 'respirar',
+            builder: (context, state) =>
+                const CravingPage(activity: SupportActivity.breathing),
+          ),
+          GoRoute(
+            path: 'distrair',
+            builder: (context, state) =>
+                const CravingPage(activity: SupportActivity.puzzle),
+          ),
+          GoRoute(
+            path: 'encaixar',
+            builder: (context, state) => CravingPage(
+              key: ValueKey(state.uri.toString()),
+              activity: SupportActivity.fitting,
+            ),
+          ),
+        ],
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(navigationShell: shell),

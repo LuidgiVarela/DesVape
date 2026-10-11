@@ -1,0 +1,107 @@
+import 'dart:typed_data';
+
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../domain/account_profile.dart';
+
+class SupabaseProfileRemote implements ProfileRemote {
+  SupabaseProfileRemote(this.client, this.owner);
+  final SupabaseClient client;
+  final String owner;
+  void _checkOwner() {
+    if (client.auth.currentUser?.id != owner) {
+      throw StateError('Account changed');
+    }
+  }
+
+  Future<void> _ensureRow() async {
+    _checkOwner();
+    await client
+        .from('profiles')
+        .upsert({'id': owner}, onConflict: 'id', ignoreDuplicates: true);
+  }
+
+  @override
+  Future<AccountProfile> fetch() async {
+    _checkOwner();
+    final row = await client
+        .from('profiles')
+        .select('display_name, avatar_path')
+        .eq('id', owner)
+        .maybeSingle();
+    if (row == null) return const AccountProfile();
+    final path = row['avatar_path'] as String?;
+    Uint8List? photo;
+    if (path != null && path.startsWith('$owner/')) {
+      _checkOwner();
+      photo = await client.storage.from('avatars').download(path);
+    }
+    _checkOwner();
+    return AccountProfile(
+      name: row['display_name'] as String? ?? '',
+      avatarPath: path,
+      photo: photo,
+    );
+  }
+
+  @override
+  Future<void> saveName(String name) async {
+    await _ensureRow();
+    _checkOwner();
+    await client
+        .from('profiles')
+        .update({'display_name': name})
+        .eq('id', owner)
+        .select('id')
+        .single();
+  }
+
+  @override
+  Future<String> uploadPhoto(Uint8List bytes) async {
+    await _ensureRow();
+    _checkOwner();
+    final previous = await client
+        .from('profiles')
+        .select('avatar_path')
+        .eq('id', owner)
+        .maybeSingle();
+    final path = '$owner/${DateTime.now().microsecondsSinceEpoch}.png';
+    _checkOwner();
+    await client.storage
+        .from('avatars')
+        .uploadBinary(
+          path,
+          bytes,
+          fileOptions: const FileOptions(contentType: 'image/png'),
+        );
+    try {
+      _checkOwner();
+      await client
+          .from('profiles')
+          .update({'avatar_path': path})
+          .eq('id', owner)
+          .select('id')
+          .single();
+    } catch (_) {
+      if (client.auth.currentUser?.id == owner) {
+        try {
+          await client.storage.from('avatars').remove([path]);
+        } catch (_) {
+          /* Can be cleaned by owner later. */
+        }
+      }
+      rethrow;
+    }
+    final old = previous?['avatar_path'] as String?;
+    if (old != null &&
+        old.startsWith('$owner/') &&
+        client.auth.currentUser?.id == owner) {
+      try {
+        await client.storage.from('avatars').remove([old]);
+      } catch (_) {
+        /* Cleanup must not undo a saved profile. */
+      }
+    }
+    return path;
+  }
+}
