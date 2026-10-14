@@ -6,13 +6,17 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/app_page.dart';
-import '../../../shared/widgets/async_action_button.dart';
+import '../../profile/presentation/reasons_sheet.dart';
+import '../../context/presentation/quick_context_ui.dart';
+import '../../context/presentation/context_providers.dart';
 import '../../../shared/widgets/journey_visuals.dart';
 import '../../journey/presentation/journey_controller.dart';
 import 'memory_puzzle.dart';
 import 'block_fit_puzzle.dart';
 import 'pause_dial.dart';
 import 'support_activity.dart';
+import '../../distractions/domain/activity_session.dart';
+import '../../distractions/presentation/activity_providers.dart';
 
 class CravingPage extends ConsumerStatefulWidget {
   const CravingPage({required this.activity, super.key});
@@ -24,10 +28,12 @@ class CravingPage extends ConsumerStatefulWidget {
 class _CravingPageState extends ConsumerState<CravingPage>
     with WidgetsBindingObserver {
   late final DateTime _startedAt;
-  late final String _completionId;
+  String? _contextId;
   Timer? _timer;
   int _elapsed = 0;
   bool _solved = false;
+  bool _showAlternatives = false;
+  int _levelIndex = 0;
 
   bool get _ready => widget.activity.ready(_elapsed, puzzleSolved: _solved);
 
@@ -35,11 +41,23 @@ class _CravingPageState extends ConsumerState<CravingPage>
   void initState() {
     super.initState();
     _startedAt = ref.read(clockProvider)();
-    // Stable for retries in this visit; distinct even when two visits share a clock tick.
-    _completionId =
-        'pause-${_startedAt.microsecondsSinceEpoch}-${widget.activity.name}-${UniqueKey()}';
+    Future.microtask(_prepareContext);
     WidgetsBinding.instance.addObserver(this);
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+    if (widget.activity != SupportActivity.fitting) {
+      _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+    }
+  }
+
+  Future<void> _prepareContext() async {
+    try {
+      final session = await ref.read(activitySessionProvider.notifier).ensure();
+      await ref
+          .read(contextRepositoryProvider)
+          .activity(session.id, widget.activity.name, _startedAt);
+      if (mounted) setState(() => _contextId = session.id);
+    } catch (_) {
+      /* Retry remains available without losing the activity. */
+    }
   }
 
   void _tick() {
@@ -75,7 +93,7 @@ class _CravingPageState extends ConsumerState<CravingPage>
         ? s.cravingHeading
         : puzzle
         ? s.memoryTitle
-        : s.blockTitle;
+        : s.blockOption;
     return Scaffold(
       appBar: AppBar(title: Text(s.appName)),
       body: AppPage(
@@ -88,7 +106,7 @@ class _CravingPageState extends ConsumerState<CravingPage>
                 ? s.memoryInstruction
                 : s.blockHint,
           ),
-          const SizedBox(height: 28),
+          SizedBox(height: !breathing && !puzzle ? 16 : 28),
           if (!breathing) ...[
             if (puzzle)
               MemoryPuzzle(
@@ -98,16 +116,14 @@ class _CravingPageState extends ConsumerState<CravingPage>
                   _timer?.cancel();
                 },
               ),
-            if (!puzzle)
+            if (!puzzle && !_ready)
               BlockFitPuzzle(
-                enabled: !_ready,
-                onSolved: () {
-                  setState(() => _solved = true);
-                  _timer?.cancel();
-                },
+                key: ValueKey(_levelIndex),
+                levelIndex: _levelIndex,
+                onSolved: () => setState(() => _solved = true),
               ),
             const SizedBox(height: 16),
-            if (!_ready)
+            if (puzzle && !_ready)
               Text(s.secondsRemaining(remaining), textAlign: TextAlign.center),
           ] else ...[
             PauseDial(
@@ -146,7 +162,7 @@ class _CravingPageState extends ConsumerState<CravingPage>
                         puzzle
                             ? (_solved ? s.memoryFinished : s.memoryTimeUp)
                             : breathing
-                            ? s.urgePassed
+                            ? 'Pausa concluída'
                             : s.blockEnd,
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.titleLarge,
@@ -155,51 +171,70 @@ class _CravingPageState extends ConsumerState<CravingPage>
                   )
                 : const SizedBox.shrink(),
           ),
-          AsyncActionButton(
-            key: const Key('completeCraving'),
-            label: s.cravingDone,
-            enabled: _ready,
-            action: () async {
-              if (!_ready) return false;
-              return ref
-                  .read(journeyProvider.notifier)
-                  .completeCraving(_completionId);
-            },
-            onSuccess: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  duration: const Duration(seconds: 7),
-                  content: Row(
-                    children: [
-                      const Icon(
-                        Icons.check_circle_outline_rounded,
-                        color: Colors.white,
-                        size: 24,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(child: Text(s.cravingFeedback)),
-                    ],
-                  ),
-                ),
-              );
-              context.go('/hoje');
-            },
-          ),
-          TextButton(
-            key: const Key('backToSupport'),
-            onPressed: () => context.go('/vontade'),
-            child: Text(_ready ? s.chooseAnother : s.backToSupport),
-          ),
-          if (_ready && !breathing && !puzzle)
+          if (_ready && !_showAlternatives && _contextId != null)
+            AfterIntensityCheckIn(
+              id: _contextId!,
+              activity: widget.activity.name,
+              onAnswer: (answer) async {
+                final ok = await ref
+                    .read(activitySessionProvider.notifier)
+                    .answer(answer);
+                if (!ok) throw StateError('Not saved');
+                if (!context.mounted) return;
+                ref.read(activitySessionProvider.notifier).abandon();
+                if (answer == UrgeResult.passed) {
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(SnackBar(content: Text(s.cravingFeedback)));
+                }
+                context.go('/hoje');
+              },
+            ),
+          if (_ready && _contextId == null)
+            TextButton(
+              onPressed: _prepareContext,
+              child: const Text('Tentar salvar pausa novamente'),
+            ),
+          if (_ready && !breathing && !puzzle && !_showAlternatives)
+            TextButton(
+              key: const Key('urgeNotYet'),
+              onPressed: () => setState(() => _showAlternatives = true),
+              child: Text(s.urgeNotYet),
+            ),
+          if (breathing || puzzle || !_ready || _showAlternatives)
+            TextButton(
+              key: const Key('backToSupport'),
+              onPressed: () => context.go('/vontade'),
+              child: Text(_ready ? s.chooseAnother : s.backToSupport),
+            ),
+          if (_showAlternatives) ...[
             TextButton(
               key: const Key('replayBlock'),
-              onPressed: () => context.pushReplacement(
-                '/vontade/encaixar?round=${DateTime.now().microsecondsSinceEpoch}',
-              ),
+              onPressed: () => setState(() {
+                _levelIndex++;
+                _solved = false;
+                _showAlternatives = false;
+                ref.read(activitySessionProvider.notifier).abandon();
+                _contextId = null;
+                _prepareContext();
+              }),
               child: Text(s.blockRetry),
             ),
+            TextButton(
+              key: const Key('blockBreathing'),
+              onPressed: () => context.pushReplacement('/vontade/respirar'),
+              child: Text(s.breathingOption),
+            ),
+            TextButton(
+              key: const Key('blockReasons'),
+              onPressed: () => showReasons(context),
+              child: Text(s.myReasons),
+            ),
+          ],
           TextButton(
-            onPressed: () => context.go('/hoje'),
+            onPressed: () {
+              ref.read(activitySessionProvider.notifier).abandon();
+              context.go('/hoje');
+            },
             child: Text(s.leavePause),
           ),
         ],

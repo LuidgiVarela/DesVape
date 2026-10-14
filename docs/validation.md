@@ -1,6 +1,79 @@
 # Validação do DesVape
 
-## Onboarding curto e assinatura — 11/10/2026 (atual)
+## Caminhos, oito cenas e mascote — 11/10/2026 (atual)
+
+- Portais laterais alinhados às células; lógica de Caminhos preservada. Teste de trecho conectado e testes de alinhamento em todas as fases/ambos os temas adicionados.
+- Detalhes ampliado para oito cenas e 40 alvos. Assets inspecionados e testes verificam existência, IDs, regiões e conclusão. Mascote PNG local na Home/Central; animação separada com redução de movimento, TickerMode e lifecycle. Proposta visual ainda sujeita à aprovação do usuário.
+- Formatter executado, analyzer direto Dart **sem problemas**, **67 testes de domínio/persistência passaram**. Três suítes de interface tentadas (`paths_visual`, `mascot_view`, `activity_hub`) bloqueadas antes de carregar por permissão de socket local. Não consideradas aprovadas.
+- **Build iOS Simulator via Xcode aprovado**. Android tentado, download do engine bloqueado por DNS de `storage.googleapis.com`. Nenhuma dependência nova, migração ou alteração de regras de jornada. Sem commit/push.
+- Revisão visual e acessibilidade no simulador permanecem pendentes. Guia de assets/prompt set: `activities-visual-update.md`.
+
+## Central de atividades — 11/10/2026 (anterior)
+
+- Quatro atividades integradas: Caminhos (12 fases), Formas (12), Jardim de Pares (12, de três a oito pares) e Detalhes (duas cenas, cinco objetos cada). Assets provisórios locais, substituíveis sem alterar a lógica; instruções e prompts em `activities.md`.
+- Progresso local por conta, desbloqueios e sessões em migração aditiva v4. Pular desbloqueia, mas não marca conclusão. Check-in somente entre fases; apenas “Passou” registra craving, com recibo idempotente.
+- Formatter executado; análise direta Dart: **sem problemas**. **66 testes de domínio/persistência aprovados**, incluindo soluções de todos os níveis, rotação/conexão, encaixe, memória, regiões de toque, migração, isolamento, progresso e regras de sessão.
+- **15 suítes Flutter de interface/controller tentadas e bloqueadas antes de carregar**: socket local `127.0.0.1` não permitido. Não consideradas aprovadas. Revisão interativa de drag, zoom, acessibilidade e duração real das partidas permanece pendente.
+- **Build iOS Simulator via Xcode aprovado**, assinado ad-hoc; as duas imagens foram verificadas no bundle. Android tentado, bloqueado no download do engine por DNS de `storage.googleapis.com`.
+- Nenhuma dependência adicionada. Sem alterações nesta rodada em Home, Progresso, Perfil, Auth, onboarding, paywall, temas ou MascotView. Rotas novas restritas às atividades da central. Sem commit/push; alterações anteriores preservadas.
+
+## Trimestral e puzzle de silhuetas — 11/10/2026 (anterior)
+
+- Paywall preservado, trimestral destacado no lugar do anual. `SubscriptionPlan.quarterly/monthly`; preços continuam nulos, trial de três dias e prévia sem cobrança.
+- Oito layouts fixos 5×5 em `FitLevels`, com alvos, peças e soluções explícitos. Testes verificam limites, colisões, remoção/movimentação, preenchimento total e solução de todos os layouts. Removidos linhas, limpeza, reposição e cronômetro. Um puzzle por sessão; replay opcional avança na coleção.
+- Drag com preview e retorno inválido; tap seleciona e encaixa, toque na peça colocada permite retirar e reposicionar. Conclusão com feedback breve; craving só após “Sim, passou”. “Ainda não” preserva alternativas. Estimativa de 30–60 segundos não é uma duração imposta nem medida em teste de usabilidade.
+- Formatter executado; análise direta Dart sem problemas; **55 testes de domínio/persistência passaram**. Três suítes de interface relevantes tentadas e bloqueadas antes de carregar por socket local não permitido. Testes de linhas da rodada anterior foram substituídos pelos testes dos oito layouts.
+- Build iOS Simulator assinado ad-hoc via Xcode aprovado. Revisão visual/interativa ainda pendente. Sem mudança de Home, Progresso, Perfil, Auth, onboarding, temas, rotas ou MascotView. Nenhuma dependência nova; sem commit/push.
+- Estado Git acumulado: 21 arquivos modificados e 1 novo, fora do staging; inclui mudanças não commitadas da rodada anterior.
+
+## Paywall enxuto e Block Fit — 11/10/2026 (anterior)
+
+- Checkpoint anterior às mudanças: `03a6648`, branch `main`, mensagem `feat: add auth onboarding and subscription foundation`. `HEAD` e `origin/main` coincidem; reflog de `origin/main` registra `update by push`. Consulta remota ao vivo indisponível por DNS nesta sessão. As mudanças abaixo não foram commitadas nem enviadas.
+- `config/local.json` continua ignorado e não rastreado. Varredura dos arquivos rastreados não encontrou credenciais reais; apenas placeholders de publishable key em exemplo/documentação. Nenhuma alteração em Auth, banco, Home, Perfil, Progresso ou MascotView.
+- Paywall sem ponto de partida repetido, com três benefícios, anual destacado, mensal e preços ainda indefinidos. CTA ativo abre explicação única de prévia; não chama compra nem concede trial. Aviso compacto junto ao CTA e restauração preservada. Trial continua em `SubscriptionConfig.trialDays`.
+- Block Fit: grade 5×5, três peças grandes, arraste com footprint/ghost, encaixe por toque, retorno animado em drop inválido, linhas horizontais/verticais e reposição imediata. Sem jogadas, o conjunto é regenerado dentre formas que cabem, com fallback de uma célula e sem loop aleatório ilimitado. Sessão de 75 segundos, sem etapas ou reinício automático.
+- Causa anterior: peças finitas sem reposição e limpeza apenas horizontal; encaixes fora da solução prevista podiam esgotar possibilidades. Indicador de etapas e alvo de linhas não explicavam a interação; peças visuais tinham células de apenas 14 px.
+- Ao terminar, “Sim, passou” é a única confirmação que registra craving. “Ainda não” oferece replay, respiração, reflexão “Meus motivos” (sem inventar/gravar motivos pessoais) e volta à central. Respiração/memória e recibos idempotentes preservados.
+- Onboarding permanece com quatro etapas, início ao concluir e gasto opcional. Plurais existentes revisados; novos textos de linhas e trial usam ICU para singular/plural.
+- **59 testes de domínio/persistência aprovados**, incluindo 3.000 jogadas simuladas, colisões/limites, limpeza de linhas/colunas, geração, recuperação e fim de sessão. Testes de widget acrescentados para drag/ghost em light/dark, drop inválido/reduce motion, “Ainda não”/replay; teste de confirmação e paywall atualizado. **13 suítes de interface bloqueadas antes de carregar** por socket local não permitido (`127.0.0.1`); não consideradas aprovadas.
+- Formatter executado; análise direta Dart: **sem problemas**. O wrapper `flutter analyze` foi tentado, mas esbarra na permissão de gravação da telemetria no diretório pessoal. `git diff --check` limpo.
+- **Build iOS Simulator via Xcode assinado ad-hoc aprovado**, em `/tmp/desvape-derived-data/Build/Products/Debug-iphonesimulator/Runner.app`. O wrapper `flutter build ios --simulator` continua bloqueado por CoreSimulator/cache Swift fora das permissões da sessão.
+- Android tentado: download do engine bloqueado por DNS de `storage.googleapis.com`. Não há APK validado. Nenhuma mudança de configuração Supabase necessária.
+
+### Estado Git após esta rodada
+
+18 arquivos modificados e 1 arquivo novo, todos fora do staging. Nenhum segundo commit/push.
+
+```text
+ M README.md
+ M docs/architecture.md
+ M docs/design.md
+ M docs/subscriptions.md
+ M docs/validation.md
+ M lib/core/l10n/app_pt.arb
+ M lib/core/l10n/app_pt_BR.arb
+ M lib/core/l10n/generated/app_localizations.dart
+ M lib/core/l10n/generated/app_localizations_pt.dart
+ M lib/features/craving/presentation/block_fit_puzzle.dart
+ M lib/features/craving/presentation/block_fit_round.dart
+ M lib/features/craving/presentation/craving_page.dart
+ M lib/features/craving/presentation/support_activity.dart
+ M lib/features/plans/presentation/plans_page.dart
+ M test/app_test.dart
+ M test/domain/block_fit_test.dart
+ M test/domain/support_activity_test.dart
+ M test/presentation/subscription_flow_test.dart
+?? test/presentation/block_fit_flow_test.dart
+```
+
+### Conferência manual no simulador
+
+1. Abrir Plus: conferir os três benefícios, seleção anual/mensal, CTA com aviso de prévia, restauração indisponível e saída de desenvolvimento sem assinatura fictícia.
+2. Central → Block Fit: a peça horizontal inicial completa a linha inferior ao ser solta na quarta célula dessa linha. Repetir por seleção/toque, testar colisão/bordas e observar o ghost completo.
+3. Esperar 75 segundos: não deve haver craving registrado antes de “Sim, passou”. “Ainda não”, reflexão, replay e sair não devem incrementar nada.
+4. Repetir em claro/escuro e com redução de movimento. Revisão interativa ainda pendente; o build não substitui essa validação.
+
+## Onboarding curto e assinatura — 11/10/2026 (anterior)
 
 - Onboarding com quatro etapas, início automático, estimativa financeira opcional e meta de redução editável no resumo. Fluxo após salvar: paywall com ponto de partida personalizado → Home apenas com acesso. Sem alteração do histórico ou migração do banco.
 - Modelo de assinatura central com estados indisponível/inativo/trial/ativo/expirado; gate único no router, respeitando carregamento e mantendo conta acessível. Bypass debug explícito, em memória e separado de entitlement verificado; não concede trial/assinatura e reinicia com troca de conta/processo.

@@ -19,6 +19,65 @@ void main() {
   tearDown(() => db.close());
 
   test(
+    'timestamps persist atomically; same-time undo removes only one event',
+    () async {
+      await repository.completeOnboarding(reduceInput, start);
+      await repository.recordPuff(start);
+      await repository.recordPuff(start);
+      var data = await repository.load();
+      expect(data.puffTimes, [start.toUtc(), start.toUtc()]);
+      expect(data.day(start)!.puffCount, 2);
+      await repository.undoLastPuff(start);
+      data = await repository.load();
+      expect(data.puffTimes, [start.toUtc()]);
+      expect(data.day(start)!.puffCount, 1);
+      await repository.undoLastPuff(start);
+      expect((await repository.load()).puffTimes, hasLength(1));
+    },
+  );
+
+  test('failed puff transaction does not leave an event behind', () async {
+    await repository.completeOnboarding(reduceInput, start);
+    await db.customStatement(
+      '''CREATE TRIGGER reject_puff BEFORE UPDATE ON daily_progress
+      BEGIN SELECT RAISE(ABORT, 'test failure'); END''',
+    );
+    await expectLater(repository.recordPuff(start), throwsA(anything));
+    expect((await repository.load()).puffTimes, isEmpty);
+  });
+
+  test('v4 migration keeps totals but never invents timestamps; events survive reopen', () async {
+    final directory = await Directory.systemTemp.createTemp('desvape-puff-v4-');
+    final file = File('${directory.path}/journey.sqlite');
+    var local = AppDatabase(NativeDatabase(file));
+    try {
+      var repo = LocalJourneyRepository(local);
+      await repo.completeOnboarding(reduceInput, start);
+      await repo.recordPuff(start);
+      await local.customStatement('DROP TABLE puff_events');
+      await local.customStatement('DROP TABLE support_preferences');
+      await local.customStatement('DROP TABLE craving_context');
+      await local.customStatement('PRAGMA user_version = 4');
+      await local.close();
+      local = AppDatabase(NativeDatabase(file));
+      repo = LocalJourneyRepository(local);
+      var data = await repo.load();
+      expect(data.day(start)!.puffCount, 1);
+      expect(data.puffTimes, isEmpty);
+      await repo.undoLastPuff(start);
+      expect((await repo.load()).day(start)!.puffCount, 0);
+      await repo.recordPuff(start.add(const Duration(hours: 1)));
+      await local.close();
+      local = AppDatabase(NativeDatabase(file));
+      data = await LocalJourneyRepository(local).load();
+      expect(data.puffTimes, [start.add(const Duration(hours: 1)).toUtc()]);
+    } finally {
+      await local.close();
+      await directory.delete(recursive: true);
+    }
+  });
+
+  test(
     'fresh installation has no profile and notifications are disabled',
     () async {
       final data = await repository.load();
@@ -30,7 +89,7 @@ void main() {
         (await db.customSelect('PRAGMA user_version').getSingle()).read<int>(
           'user_version',
         ),
-        3,
+        8,
       );
     },
   );

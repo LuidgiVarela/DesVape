@@ -21,6 +21,7 @@ Future<void> main() async {
         url: AppConfig.supabaseUrl,
         publishableKey: AppConfig.publishableKey,
         authOptions: FlutterAuthClientOptions(
+          authFlowType: AuthFlowType.pkce,
           localStorage: SecureSessionStorage(namespace),
           pkceAsyncStorage: SecurePkceStorage(namespace),
           detectSessionInUriPredicate: AppConfig.acceptCallback,

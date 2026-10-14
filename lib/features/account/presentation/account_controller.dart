@@ -32,6 +32,7 @@ class AccountController extends Notifier<AccountSession> {
         email: state.email,
         recovery: state.recovery,
         linkError: true,
+        providers: state.providers,
       ),
     );
     ref.onDispose(() => subscription?.cancel());
@@ -58,6 +59,13 @@ class AccountController extends Notifier<AccountSession> {
   }
 
   Future<void> recover(String email) => _repo.recover(email);
+  Future<void> signInProvider(SocialProvider provider) async {
+    final repo = _repo;
+    if (state.signedIn) throw StateError('Already signed in');
+    if (repo is! SocialAccountRepository) throw const ProviderUnavailable();
+    await (repo as SocialAccountRepository).signInProvider(provider);
+  }
+
   Future<void> updatePassword(String password) async {
     await _repo.updatePassword(password);
     state = _repo.current;

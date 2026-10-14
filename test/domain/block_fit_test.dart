@@ -1,47 +1,131 @@
-import 'package:desvape/features/craving/presentation/block_fit_round.dart';
 import 'package:desvape/features/profile/domain/account_profile.dart';
 import 'package:desvape/features/account/domain/account_repository.dart';
 import 'package:desvape/features/plans/domain/entitlement.dart';
+import 'package:desvape/features/craving/presentation/block_fit_round.dart';
 import 'package:test/test.dart';
 
 void main() {
   test(
-    'each stage is solvable, clears lines and the third ends the session',
+    'snap accepts nearby centers for bars, squares and L in every level',
     () {
-      final game = BlockFitRound();
-      for (var stage = 0; stage < 3; stage++) {
-        expect(game.stage, stage);
-        expect(game.stuck, isFalse);
-        expect(game.next(), isFalse);
-        for (var i = 0; i < game.pieces.length && !game.complete; i++) {
-          expect(game.place(i, game.pieces[i].solution), isTrue);
-          expect(game.place(i, game.pieces[i].solution), isFalse);
+      for (var level = 0; level < FitLevels.all.length; level++) {
+        final game = BlockFitRound(levelIndex: level);
+        for (var i = 0; i < game.pieces.length; i++) {
+          final cells = game.pieces[i].cells;
+          final h = cells.map((c) => c.$1).reduce((a, b) => a > b ? a : b) + 1;
+          final w = cells.map((c) => c.$2).reduce((a, b) => a > b ? a : b) + 1;
+          final anchor = game.level.solution[i];
+          final snap = game.snap(
+            i,
+            anchor.$1 + h / 2 + .25,
+            anchor.$2 + w / 2 - .2,
+          );
+          expect(snap, anchor);
+          expect(game.place(i, snap!), isTrue);
         }
-        expect(game.complete, isTrue);
-        expect(game.lines, greaterThanOrEqualTo(game.target));
-        expect(game.solved, stage == 2);
-        expect(game.next(), stage < 2);
+        expect(game.solved, isTrue);
       }
-      expect(game.solved, isTrue);
-      expect(game.next(), isFalse);
     },
   );
-  test('invalid or overlapping placements never consume a piece', () {
+  test('snap rejects distance, collisions and silhouette boundaries', () {
     final game = BlockFitRound();
-    final before = game.occupied.toSet();
-    expect(game.place(-1, (0, 0)), isFalse);
-    expect(game.place(0, (-1, 0)), isFalse);
-    expect(game.place(0, (0, 5)), isFalse);
-    expect(game.place(0, (0, 3)), isFalse);
-    expect(game.used, isEmpty);
-    expect(game.occupied, before);
-    game.place(0, (0, 0));
-    expect(game.lastCleared, isNotEmpty);
-    expect(game.lastCleared.intersection(game.occupied), isEmpty);
-    game.resetStage();
-    expect(game.occupied, before);
-    expect(game.used, isEmpty);
+    expect(game.snap(0, -3, -3), isNull);
+    expect(game.snap(0, 4.5, 4.5), isNull);
+    expect(game.snap(1, 0, 0), isNull);
+    final collision = BlockFitRound(levelIndex: 6);
+    collision.place(1, (2, 0));
+    expect(collision.snap(2, 2.5, 1.5, tolerance: .2), isNull);
   });
+  test(
+    'all levels reject every footprint extending outside the silhouette',
+    () {
+      for (var level = 0; level < FitLevels.all.length; level++) {
+        final game = BlockFitRound(levelIndex: level);
+        for (var piece = 0; piece < game.pieces.length; piece++) {
+          for (var row = -1; row <= 5; row++) {
+            for (var col = -1; col <= 5; col++) {
+              final anchor = (row, col);
+              if (!game.level.targets.containsAll(
+                game.footprint(piece, anchor),
+              )) {
+                expect(game.canPlace(piece, anchor), isFalse);
+                expect(game.place(piece, anchor), isFalse);
+                expect(game.occupied, isEmpty);
+              }
+            }
+          }
+        }
+      }
+    },
+  );
+  test(
+    'valid placement; outside silhouette, bounds and invalid index rejected',
+    () {
+      final game = BlockFitRound();
+      expect(game.place(0, (0, 1)), isTrue);
+      final before = game.occupied;
+      for (final attempt in [
+        (-1, (0, 0)),
+        (3, (0, 0)),
+        (1, (-1, 0)),
+        (1, (4, 4)),
+        (1, (1, 0)),
+        (1, (0, 5)),
+      ]) {
+        expect(game.place(attempt.$1, attempt.$2), isFalse);
+        expect(game.occupied, before);
+      }
+    },
+  );
+  test('collision rejects movement and preserves original placement', () {
+    final game = BlockFitRound(levelIndex: 6);
+    expect(game.place(1, (2, 0)), isTrue);
+    expect(game.place(2, (2, 0)), isFalse);
+    expect(game.placements, {1: (2, 0)});
+  });
+  test('placed pieces can be moved, removed and placed again', () {
+    final game = BlockFitRound(levelIndex: 3);
+    expect(game.place(0, (0, 0)), isTrue);
+    expect(game.place(0, (4, 2)), isTrue);
+    expect(game.occupied, {(4, 2), (4, 3)});
+    expect(game.remove(0), isTrue);
+    expect(game.remove(0), isFalse);
+    expect(game.occupied, isEmpty);
+    expect(game.place(0, (0, 0)), isTrue);
+  });
+  test('each of twelve distinct layouts has a complete disjoint solution', () {
+    expect(FitLevels.all, hasLength(12));
+    expect(FitLevels.all.map((l) => l.rows.join()).toSet(), hasLength(12));
+    for (var index = 0; index < FitLevels.all.length; index++) {
+      final game = BlockFitRound(levelIndex: index);
+      final level = game.level;
+      expect(level.rows, hasLength(5));
+      expect(level.rows.every((r) => r.length == 5), isTrue);
+      expect(level.targets.length, lessThan(25));
+      expect(
+        level.pieces.fold<int>(0, (n, p) => n + p.cells.length),
+        level.targets.length,
+      );
+      for (var i = 0; i < game.pieces.length; i++) {
+        expect(game.solved, isFalse);
+        expect(
+          game.place(i, level.solution[i]),
+          isTrue,
+          reason: 'layout $index piece $i',
+        );
+      }
+      expect(game.occupied, level.targets);
+      expect(game.solved, isTrue);
+      game.remove(0);
+      expect(game.solved, isFalse);
+    }
+  });
+  test(
+    'a new explicit session wraps the finite catalog without random generation',
+    () {
+      expect(BlockFitRound(levelIndex: 12).level, same(FitLevels.all.first));
+    },
+  );
   test(
     'initials, input validation, owner scope and entitlements are explicit',
     () async {

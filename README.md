@@ -4,12 +4,14 @@ App brasileiro para adultos que desejam reduzir ou parar o uso de vape/pod. A ex
 
 ## MVP atual
 
+- Perfil separado de Configurações (engrenagem), frequência de notificações salva localmente, retrospectivas de meses fechados e entrada multiprovedor preparada. Detalhes, limitações e setup Apple/Google em [conta, configurações e retrospectivas](docs/account-settings-recap.md). Notificações ainda não são agendadas; compartilhar abre uma prévia, sem envio nativo.
+
 - Onboarding de quatro etapas: boas-vindas, objetivo, uso estimado e ponto de partida. Gasto/frequência opcionais; início automático e meta de redução editável no resumo.
-- Home focada na jornada, tempo compacto, próxima conquista e pill do Plus no topo. O mascote anterior foi removido; `MascotView` fica oculto até existir um asset aprovado.
+- Home focada na jornada, tempo compacto, próxima conquista e pill do Plus no topo. `MascotView` usa um modelo GLB 3D animado provisório, com redução de movimento e renderização offline; tecnologia, troca do asset e limitações em [mascot-3d.md](docs/mascot-3d.md).
 - Objetivos **parar** e **reduzir**, com Home específica para cada um.
 - Registro de puffs, persistência imediata e opção de desfazer o último registro, inclusive após reabrir o app.
 - Metas diárias, últimos sete dias, evolução, melhor sequência e conquistas pessoais.
-- Central de apoio com respiração de 60 segundos, memória 4×4 e Block Fit de três etapas (puzzles até dois minutos). Registro de vontade superada somente após confirmação explícita.
+- Central “Ocupar minha cabeça”: Caminhos (12 fases), Formas (12), Jardim de Pares (12) e Detalhes (2 cenas). Progresso local, sessões curtas e craving registrado apenas após confirmação. Respiração preservada. Veja [atividades](docs/activities.md).
 - Registro de retomada de uso: nova sequência sem apagar o histórico anterior.
 - Conta Supabase: cadastro, login, recuperação de senha e sessão em armazenamento seguro. Perfil com nome, foto da galeria com prévia/upload privado e fallback por iniciais; aparência automática/clara/escura persistida localmente.
 

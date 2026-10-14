@@ -36,7 +36,7 @@ void main() {
       final repo = FakeAccountRepository();
       addTearDown(repo.events.close);
       await startApp(tester, guest: false, accountRepository: repo);
-      await tapVisible(tester, find.text('Criar conta'));
+      await tapVisible(tester, find.text('Continuar com e-mail'));
       await tester.enterText(
         find.byKey(const Key('authEmail')),
         'a@example.com',
@@ -88,12 +88,13 @@ void main() {
     );
     expect(find.text('Hoje, no seu ritmo'), findsOneWidget);
     await tapVisible(tester, find.text('Perfil').last);
+    await tapVisible(tester, find.byKey(const Key('openSettings')));
     await tapVisible(tester, find.text('Sair da conta'));
     await tapVisible(
       tester,
       find.widgetWithText(FilledButton, 'Sair da conta'),
     );
-    expect(find.byKey(const Key('authEmail')), findsOneWidget);
+    expect(find.text('Continuar com e-mail'), findsOneWidget);
     expect(repo.calls, ['signout']);
   });
 }

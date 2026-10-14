@@ -5,12 +5,14 @@ class AccountSession {
     this.recovery = false,
     this.guest = false,
     this.linkError = false,
+    this.providers = const [],
   });
   final String? id;
   final String email;
   final bool recovery;
   final bool guest;
   final bool linkError;
+  final List<String> providers;
   bool get signedIn => id != null;
   String get localScope => id ?? (guest ? 'guest' : 'locked');
 }
@@ -23,6 +25,18 @@ abstract interface class AccountRepository {
   Future<void> signOut();
   Future<void> recover(String email);
   Future<void> updatePassword(String password);
+}
+
+enum SocialProvider { apple, google }
+
+class ProviderUnavailable implements Exception {
+  const ProviderUnavailable();
+}
+
+/// Optional capability implemented by the same Supabase account repository.
+abstract interface class SocialAccountRepository {
+  bool available(SocialProvider provider);
+  Future<void> signInProvider(SocialProvider provider);
 }
 
 abstract final class AccountValidation {

@@ -46,26 +46,25 @@ void main() {
     },
   );
 
-  test(
-    'quit intervals are clipped to civil day and now, retaining old sessions',
-    () {
-      final data = snapshot(
-        goal: GoalType.quit,
-        sessions: [
-          QuitSession(
-            id: 1,
-            startedAt: DateTime(2026, 10, 9, 18),
-            endedAt: DateTime(2026, 10, 10, 2),
-          ),
-          QuitSession(id: 2, startedAt: DateTime(2026, 10, 10, 4)),
-        ],
-      );
-      final points = historySeries(data, start);
-      expect(points[25].value, isNull);
-      expect(points[26].value, 6);
-      expect(points.last.value, 10);
-    },
-  );
+  test('quit uses recorded puffs, not the length of quit intervals', () {
+    final data = snapshot(
+      goal: GoalType.quit,
+      days: [progressDay(start, puffs: 2), progressDay(DateTime(2026, 10, 9))],
+      sessions: [
+        QuitSession(
+          id: 1,
+          startedAt: DateTime(2026, 10, 9, 18),
+          endedAt: DateTime(2026, 10, 10, 2),
+        ),
+        QuitSession(id: 2, startedAt: DateTime(2026, 10, 10, 4)),
+      ],
+    );
+    final points = historySeries(data, start);
+    expect(points[25].value, isNull);
+    expect(points[26].value, 0);
+    expect(points.last.value, 2);
+    expect(points.last.target, isNull);
+  });
 
   test('future quit start does not invent recorded hours', () {
     final data = snapshot(

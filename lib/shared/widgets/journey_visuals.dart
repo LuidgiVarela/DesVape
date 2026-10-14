@@ -39,6 +39,7 @@ class HeroPanel extends StatelessWidget {
     this.detail,
     this.compact = false,
     this.visual,
+    this.headerAdornment,
     super.key,
   });
   final String label;
@@ -48,6 +49,7 @@ class HeroPanel extends StatelessWidget {
   final String? detail;
   final bool compact;
   final Widget? visual;
+  final Widget? headerAdornment;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -73,6 +75,7 @@ class HeroPanel extends StatelessWidget {
                 Icon(icon, color: AppColors.lime, size: 22),
                 const SizedBox(width: 10),
                 Expanded(child: Text(label)),
+                ?headerAdornment,
               ],
             ),
           SizedBox(height: compact ? 12 : 18),

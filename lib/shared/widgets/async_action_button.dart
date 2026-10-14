@@ -8,6 +8,8 @@ class AsyncActionButton extends StatefulWidget {
     required this.action,
     this.onSuccess,
     this.secondary = false,
+    this.tonal = false,
+    this.tertiary = false,
     this.enabled = true,
     super.key,
   });
@@ -15,6 +17,8 @@ class AsyncActionButton extends StatefulWidget {
   final Future<bool> Function() action;
   final VoidCallback? onSuccess;
   final bool secondary;
+  final bool tonal;
+  final bool tertiary;
   final bool enabled;
   @override
   State<AsyncActionButton> createState() => _AsyncActionButtonState();
@@ -46,7 +50,11 @@ class _AsyncActionButtonState extends State<AsyncActionButton> {
     final callback = _busy || !widget.enabled ? null : _run;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: widget.secondary
+      child: widget.tertiary
+          ? TextButton(onPressed: callback, child: label)
+          : widget.tonal
+          ? FilledButton.tonal(onPressed: callback, child: label)
+          : widget.secondary
           ? OutlinedButton(onPressed: callback, child: label)
           : FilledButton(onPressed: callback, child: label),
     );

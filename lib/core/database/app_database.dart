@@ -6,7 +6,7 @@ class AppDatabase extends GeneratedDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 8;
   @override
   Iterable<TableInfo<Table, Object?>> get allTables => const [];
   @override
@@ -20,15 +20,73 @@ class AppDatabase extends GeneratedDatabase {
       }
       await _addPersonalSettings();
       await _addAccountProfile();
+      await _addActivities();
+      await _addPuffEvents();
+      await _addSupportPreferences();
+      await _addNotificationPreferences();
+      await _addQuickContext();
     },
     onUpgrade: (m, from, to) async {
       if (from < 2) await _addPersonalSettings();
       if (from < 3) await _addAccountProfile();
+      if (from < 4) await _addActivities();
+      if (from < 5) await _addPuffEvents();
+      if (from < 6) await _addSupportPreferences();
+      if (from < 7) await _addNotificationPreferences();
+      if (from < 8) await _addQuickContext();
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },
   );
+
+  Future<void> _addQuickContext() async {
+    await customStatement('ALTER TABLE puff_events ADD COLUMN trigger TEXT');
+    await customStatement('ALTER TABLE puff_events ADD COLUMN context TEXT');
+    await customStatement('''CREATE TABLE craving_context (
+      id TEXT PRIMARY KEY,
+      started_at INTEGER NOT NULL,
+      intensity_before INTEGER CHECK(intensity_before BETWEEN 1 AND 3),
+      intensity_after INTEGER CHECK(intensity_after BETWEEN 1 AND 3),
+      activities TEXT NOT NULL DEFAULT '[]',
+      finished_at INTEGER,
+      handled INTEGER NOT NULL DEFAULT 0 CHECK(handled IN (0,1))
+    )''');
+  }
+
+  Future<void> _addNotificationPreferences() => customStatement(
+    'ALTER TABLE support_preferences ADD COLUMN notification_frequency INTEGER NOT NULL DEFAULT 0 CHECK(notification_frequency BETWEEN 0 AND 3)',
+  );
+
+  Future<void> _addPuffEvents() => customStatement('''CREATE TABLE puff_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    recorded_at INTEGER NOT NULL
+  )''');
+
+  Future<void> _addSupportPreferences() async {
+    await customStatement('''CREATE TABLE support_preferences (
+      id INTEGER PRIMARY KEY CHECK(id = 1),
+      reasons TEXT NOT NULL DEFAULT '[]',
+      mascot_sound INTEGER NOT NULL DEFAULT 1 CHECK(mascot_sound IN (0,1))
+    )''');
+    await customStatement('INSERT INTO support_preferences (id) VALUES (1)');
+  }
+
+  Future<void> _addActivities() async {
+    await customStatement('''CREATE TABLE activity_progress (
+      game TEXT PRIMARY KEY,
+      current_level INTEGER NOT NULL DEFAULT 0 CHECK(current_level >= 0),
+      unlocked_level INTEGER NOT NULL DEFAULT 0 CHECK(unlocked_level >= 0)
+    )''');
+    await customStatement('''CREATE TABLE activity_completed (
+      game TEXT NOT NULL, level INTEGER NOT NULL CHECK(level >= 0),
+      PRIMARY KEY(game, level)
+    )''');
+    await customStatement('''CREATE TABLE activity_sessions (
+      id TEXT PRIMARY KEY, started_at INTEGER NOT NULL,
+      result TEXT CHECK(result IN ('passed','reduced','strong')), answered_at INTEGER
+    )''');
+  }
 
   Future<void> _addAccountProfile() =>
       customStatement('''CREATE TABLE account_profile_cache (

@@ -2,9 +2,10 @@ import 'dart:math';
 
 /// Ephemeral presentation state. No scores, saved games or automatic replay.
 class MemoryRound {
-  MemoryRound({Random? random})
+  MemoryRound({Random? random, int pairs = 8})
     : cards = List<int>.unmodifiable(
-        List<int>.generate(16, (index) => index ~/ 2)..shuffle(random),
+        List<int>.generate(pairs.clamp(2, 8) * 2, (index) => index ~/ 2)
+          ..shuffle(random),
       );
 
   final List<int> cards;

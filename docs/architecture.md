@@ -10,7 +10,7 @@ A abertura do banco ocorre em isolate separado, no diretório de suporte privado
 
 O roteador observa Auth e jornada: splash → entrar/criar conta → onboarding (se necessário) → Home. Recuperação de senha tem rota própria. Cada UID abre seu próprio banco; logout/troca de conta descartam o snapshot anterior. O banco legado fica reservado ao modo local de desenvolvimento. As abas preservam seu estado.
 
-## Modelos e esquema v3
+## Modelos e esquema v4
 
 | Modelo/tabela | Dados e finalidade |
 | --- | --- |
@@ -25,7 +25,7 @@ O perfil usa o ID `local`: é uma identidade do aparelho, não uma conta remota.
 
 O esquema explícito usa SQL parametrizado e transações do Drift, sem ORM gerado ou dependência de build_runner. SQL está concentrado em `core/database` e `features/journey/data`; a UI não o acessa.
 
-A versão atual é 3. A criação executa o esquema base, as colunas v2 de `app_settings` e o cache v3. A atualização é aditiva, sem recriar tabelas. Testes abrem um banco v1 real, preservam perfil, sequências, registros, desfazer e recibos idempotentes, salvam preferências e reabrem o arquivo. Nunca recriar o banco para contornar uma migração.
+A versão atual é 4. A criação executa o esquema base, as colunas v2 de `app_settings`, o cache v3 e as tabelas v4 de atividades (`activity_progress`, `activity_completed`, `activity_sessions`). A atualização é aditiva, sem recriar tabelas. Testes abrem um banco v1 real, preservam perfil, sequências, registros, desfazer e recibos idempotentes, salvam preferências e reabrem o arquivo. Nunca recriar o banco para contornar uma migração.
 
 `saveAppearance` altera somente o tema. Os campos legados de nome/avatar permanecem por compatibilidade; a UI usa agora `AccountProfileController → ProfileRepository → cache SQLite / ProfileRemote`. Nome é validado, salvo localmente e marcado pendente antes de sincronizar. Foto exige prévia/confirmação e upload bem-sucedido antes de substituir o cache. Operações capturam o dono da sessão para não publicar dados em outra conta. Objetivo continua definido no onboarding.
 
@@ -59,9 +59,7 @@ No modo parar, os marcos de 1, 3, 7, 14 e 30 dias usam a maior sequência regist
 
 ## Pausa de vontade
 
-Uma central permite escolher respiração de 60 segundos, memória 4×4 ou Block Fit. A espera de cinco minutos foi retirada. Contadores usam timestamps, portanto continuam corretos após alternar de app. A respiração sugere 4 segundos para inspirar e 6 para soltar o ar, sem retenção e com orientação para seguir o próprio conforto. Animações respeitam a preferência de movimento reduzido.
-
-Só a confirmação explícita depois da atividade incrementa `cravingsHandled`. Memória termina ao encontrar oito pares. Block Fit usa grade 5×5, peças multicélula e remoção de linhas horizontais; há três etapas com metas de 2/3/4 linhas e avanço explícito. Ambos também terminam após dois minutos. Não têm pontuação, repetição automática ou persistência própria. Block Fit aceita arrastar ou selecionar a peça e tocar na célula de origem. Uma nova rodada explícita cria novo estado e recibo. Sair antes ou escolher outra opção não grava uma conclusão. Não há alegação de efeito médico.
+A Central “Ocupar minha cabeça” reúne Caminhos, Formas, Jardim de Pares e Detalhes, com progresso local e sessão compartilhada. Respiração continua disponível. O check-in acontece entre fases após duas fases ou dois minutos; somente “Passou” incrementa o craving, usando o recibo idempotente existente. Migração e regras dos jogos estão em [activities.md](activities.md). Nenhuma regra de streak, recaída ou progresso da jornada foi alterada.
 
 ## Limites mantidos
 

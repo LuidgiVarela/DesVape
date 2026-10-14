@@ -4,9 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/app_page.dart';
+import '../../../shared/widgets/app_sheet.dart';
 import '../../../shared/widgets/journey_visuals.dart';
-import '../../journey/presentation/journey_controller.dart';
-import '../../journey/domain/models.dart';
 import '../domain/entitlement.dart';
 import '../domain/plan_catalog.dart';
 import 'subscription_controller.dart';
@@ -18,7 +17,7 @@ class PlansPage extends ConsumerStatefulWidget {
 }
 
 class _PlansPageState extends ConsumerState<PlansPage> {
-  SubscriptionPlan _selected = SubscriptionPlan.annual;
+  SubscriptionPlan _selected = SubscriptionPlan.quarterly;
   String? _feedback;
   @override
   Widget build(BuildContext context) {
@@ -26,7 +25,6 @@ class _PlansPageState extends ConsumerState<PlansPage> {
     final theme = Theme.of(context);
     final state = ref.watch(subscriptionProvider);
     final access = ref.watch(hasAppAccessProvider);
-    final profile = ref.watch(journeyProvider).value?.profile;
     void close() => context.canPop() ? context.pop() : context.go('/hoje');
     return Scaffold(
       appBar: AppBar(
@@ -43,24 +41,15 @@ class _PlansPageState extends ConsumerState<PlansPage> {
       body: AppPage(
         children: [
           PageHeading(title: s.paywallTitle),
-          Text(s.paywallSubtitle, style: theme.textTheme.bodyLarge),
+          Text(
+            s.trialFullAccess(SubscriptionConfig.trialDays),
+            style: theme.textTheme.bodyLarge,
+          ),
           const SizedBox(height: 24),
-          if (!access && profile != null) ...[
-            Text(s.paywallStartingPoint, style: theme.textTheme.labelMedium),
-            const SizedBox(height: 6),
-            Text(
-              profile.goalType == GoalType.quit
-                  ? '${s.quitGoal} · ${s.summaryPuffs(profile.estimatedPuffsPerDay)}'
-                  : s.summaryTarget(profile.reduceTargetPerDay!),
-              style: theme.textTheme.titleMedium,
-            ),
-            const SizedBox(height: 24),
-          ],
           for (final item in [
-            (Icons.insights_rounded, s.paywallProgress),
-            (Icons.air_rounded, s.paywallCraving),
-            (Icons.flag_outlined, s.paywallGoals),
-            (Icons.history_rounded, s.paywallHistory),
+            (Icons.check_rounded, s.paywallProgress),
+            (Icons.check_rounded, s.paywallCraving),
+            (Icons.check_rounded, s.paywallHistory),
           ])
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
@@ -110,15 +99,22 @@ class _PlansPageState extends ConsumerState<PlansPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              plan == SubscriptionPlan.annual
-                                  ? s.annualPlan
+                              plan == SubscriptionPlan.quarterly
+                                  ? s.quarterlyPlan
                                   : s.monthlyPlan,
                               style: theme.textTheme.titleMedium,
                             ),
+                            if (plan == SubscriptionPlan.quarterly)
+                              Text(
+                                s.bestChoice,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: theme.colorScheme.primary,
+                                ),
+                              ),
                             Text(
-                              (plan == SubscriptionPlan.annual
+                              (plan == SubscriptionPlan.quarterly
                                       ? SubscriptionConfig
-                                            .annualPricePlaceholder
+                                            .quarterlyPricePlaceholder
                                       : SubscriptionConfig
                                             .monthlyPricePlaceholder) ??
                                   s.pricePending,
@@ -132,14 +128,24 @@ class _PlansPageState extends ConsumerState<PlansPage> {
                 ),
               ),
             ),
-          Text(s.billingPreviewNotice, style: theme.textTheme.bodySmall),
-          const SizedBox(height: 16),
-          // Deliberately no checkout until store offerings and eligibility exist.
+          // Preview is interactive, but never calls purchase or grants access.
           FilledButton(
             key: const Key('startTrial'),
-            onPressed: null,
-            child: Text(s.trialUnavailable),
+            onPressed: () => showAppSheet(
+              context,
+              title: s.trialUnavailable,
+              body: s.billingPreviewNotice,
+              closeLabel: s.backButton,
+            ),
+            child: Text(s.startTrialDays(SubscriptionConfig.trialDays)),
           ),
+          const SizedBox(height: 8),
+          Text(
+            s.billingPreviewBadge,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.labelSmall,
+          ),
+          const SizedBox(height: 12),
           Text(s.billingTermsPreview, style: theme.textTheme.bodySmall),
           TextButton(
             key: const Key('restorePurchases'),
@@ -182,7 +188,7 @@ class _PlansPageState extends ConsumerState<PlansPage> {
               child: Text(s.backToApp),
             )
           else if (ref.watch(subscriptionPreviewProvider)) ...[
-            OutlinedButton(
+            TextButton(
               key: const Key('developmentContinue'),
               onPressed: () {
                 ref
@@ -192,7 +198,6 @@ class _PlansPageState extends ConsumerState<PlansPage> {
               },
               child: Text(s.developmentContinue),
             ),
-            Text(s.developmentAccessHint, style: theme.textTheme.bodySmall),
           ],
           TextButton(
             onPressed: () => context.go('/perfil'),

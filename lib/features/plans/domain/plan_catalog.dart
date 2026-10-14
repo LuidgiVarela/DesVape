@@ -7,6 +7,6 @@ abstract final class SubscriptionConfig {
   static const trialDays = 3;
 
   /// No fictitious currency amounts. Replace with localized store offerings.
-  static const String? annualPricePlaceholder = null;
+  static const String? quarterlyPricePlaceholder = null;
   static const String? monthlyPricePlaceholder = null;
 }

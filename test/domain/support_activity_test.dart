@@ -56,15 +56,20 @@ void main() {
         activity.elapsed(start, start.add(const Duration(hours: 1))),
         activity.seconds,
       );
-      expect(activity.ready(activity.seconds), isTrue);
+      expect(
+        activity.ready(activity.seconds),
+        activity != SupportActivity.fitting,
+      );
     });
   }
   test(
-    'solving either puzzle unlocks confirmation but never skips breathing',
+    'fitting finishes only on solution; time alone never solves a silhouette',
     () {
       expect(SupportActivity.puzzle.ready(20, puzzleSolved: true), isTrue);
       expect(SupportActivity.breathing.ready(20, puzzleSolved: true), isFalse);
       expect(SupportActivity.fitting.ready(20, puzzleSolved: true), isTrue);
+      expect(SupportActivity.fitting.ready(999), isFalse);
+      expect(SupportActivity.fitting.seconds, 60);
     },
   );
   test('compact time separates days from hours and minutes', () {

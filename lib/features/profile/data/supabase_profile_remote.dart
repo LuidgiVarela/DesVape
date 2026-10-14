@@ -29,7 +29,10 @@ class SupabaseProfileRemote implements ProfileRemote {
         .select('display_name, avatar_path')
         .eq('id', owner)
         .maybeSingle();
-    if (row == null) return const AccountProfile();
+    final metadata = client.auth.currentUser?.userMetadata;
+    final suggested = metadata?['full_name'] ?? metadata?['name'];
+    final fallbackName = suggested is String ? suggested.trim() : '';
+    if (row == null) return AccountProfile(name: fallbackName);
     final path = row['avatar_path'] as String?;
     Uint8List? photo;
     if (path != null && path.startsWith('$owner/')) {
@@ -38,7 +41,9 @@ class SupabaseProfileRemote implements ProfileRemote {
     }
     _checkOwner();
     return AccountProfile(
-      name: row['display_name'] as String? ?? '',
+      name: (row['display_name'] as String? ?? '').isNotEmpty
+          ? row['display_name'] as String
+          : fallbackName,
       avatarPath: path,
       photo: photo,
     );

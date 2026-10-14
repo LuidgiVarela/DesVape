@@ -3,12 +3,41 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/config/app_config.dart';
 import '../domain/account_repository.dart';
 
-class SupabaseAccountRepository implements AccountRepository {
+class SupabaseAccountRepository
+    implements AccountRepository, SocialAccountRepository {
   SupabaseAccountRepository(this.client);
   final SupabaseClient client;
+  @override
+  bool available(SocialProvider provider) => switch (provider) {
+    SocialProvider.apple => AppConfig.appleSignIn,
+    SocialProvider.google => AppConfig.googleSignIn,
+  };
+  @override
+  Future<void> signInProvider(SocialProvider provider) async {
+    if (!available(provider)) throw const ProviderUnavailable();
+    // This is sign-in, not identity linking. Never replace a logged-in account.
+    if (client.auth.currentSession != null) {
+      throw StateError('Already signed in');
+    }
+    AppConfig.recoveryLink = false;
+    final launched = await client.auth.signInWithOAuth(
+      provider == SocialProvider.apple
+          ? OAuthProvider.apple
+          : OAuthProvider.google,
+      redirectTo: AppConfig.callback,
+      authScreenLaunchMode: LaunchMode.externalApplication,
+    );
+    if (!launched) throw const ProviderUnavailable();
+    // Navigation waits for onAuthStateChange; opening a browser is not login.
+  }
+
   AccountSession _session({bool recovery = false}) => AccountSession(
     id: client.auth.currentUser?.id,
     email: client.auth.currentUser?.email ?? '',
+    providers: List.unmodifiable(
+      client.auth.currentUser?.identities?.map((i) => i.provider).toSet() ??
+          <String>{},
+    ),
     recovery:
         client.auth.currentUser != null && (recovery || AppConfig.recoveryLink),
   );

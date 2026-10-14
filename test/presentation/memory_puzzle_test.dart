@@ -47,6 +47,7 @@ void main() {
         }
       }
     }
+    await tester.pump(const Duration(milliseconds: 500));
     await tester.pumpAndSettle();
     expect(solved, 1);
     for (var index = 0; index < 16; index++) {

@@ -13,6 +13,9 @@ abstract final class AppColors {
   static const onHero = Color(0xFFF4F7EC);
   static const onHeroMuted = Color(0xFFBDCEC3);
   static const amber = Color(0xFF89602C);
+  // Restricted to the Home support CTA and small achievement accents.
+  static const supportWarm = Color(0xFFE8B889);
+  static const onSupportWarm = Color(0xFF30291F);
 }
 
 abstract final class AppSpacing {

@@ -4,9 +4,13 @@ import 'package:test/test.dart';
 
 void main() {
   test('trial copy has one duration and prices are not fabricated', () {
+    expect(SubscriptionPlan.values.map((p) => p.name), [
+      'quarterly',
+      'monthly',
+    ]);
     expect(SubscriptionConfig.trialDays, greaterThan(0));
     expect(SubscriptionConfig.strategy, AccessStrategy.subscription);
-    expect(SubscriptionConfig.annualPricePlaceholder, isNull);
+    expect(SubscriptionConfig.quarterlyPricePlaceholder, isNull);
     expect(SubscriptionConfig.monthlyPricePlaceholder, isNull);
   });
   test('only verified trial or active status grants subscription access', () {
@@ -37,7 +41,7 @@ void main() {
     expect((await source.load()).hasAccess, isFalse);
     await expectLater(source.restore(), throwsA(isA<BillingUnavailable>()));
     await expectLater(
-      source.purchase(SubscriptionPlan.annual),
+      source.purchase(SubscriptionPlan.quarterly),
       throwsA(isA<BillingUnavailable>()),
     );
   });

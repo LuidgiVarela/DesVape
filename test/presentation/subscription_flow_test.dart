@@ -32,8 +32,13 @@ void main() {
         tester
             .widget<FilledButton>(find.byKey(const Key('startTrial')))
             .onPressed,
-        isNull,
+        isNotNull,
       );
+      expect(find.text('Seu ponto de partida'), findsNothing);
+      await tapVisible(tester, find.byKey(const Key('startTrial')));
+      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(h.container.read(hasAppAccessProvider), isFalse);
+      await tapVisible(tester, find.text('Voltar'));
       await tapVisible(tester, find.byKey(const Key('restorePurchases')));
       expect(
         find.textContaining('A restauração estará disponível'),
@@ -85,6 +90,9 @@ void main() {
     expect(s.summaryPuffs(1), 'Consumo inicial: 1 puff/dia');
     expect(s.cravingsToday(1), '1 vontade atravessada hoje');
     expect(s.quitDaysAward(1), '1 dia sem vape');
-    expect(s.trialPreview(7), '7 dias grátis · prévia');
+    expect(s.trialPreview(7), '7 dias grátis');
+    expect(s.startTrialDays(1), 'Começar 1 dia grátis');
+    expect(s.startTrialDays(7), 'Começar 7 dias grátis');
+    expect(s.quarterlyPlan, 'Trimestral');
   });
 }

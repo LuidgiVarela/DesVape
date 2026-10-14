@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="DesVape — marca monocromática">
+  <path fill="#163633" fill-rule="evenodd" d="M128 20C64 20 30 65 30 130v57c0 35 34 53 98 53s98-18 98-53v-57C226 65 192 20 128 20Zm0 75C102 58 62 82 57 123c-8 64 18 91 71 91s79-27 71-91c-5-41-45-65-71-28Z"/>
+  <ellipse fill="#163633" cx="96" cy="135" rx="9" ry="12"/>
+  <ellipse fill="#163633" cx="160" cy="135" rx="9" ry="12"/>
+  <path fill="#163633" d="M112 166q16-10 32 0-4 14-16 18-12-4-16-18Z"/>
+</svg>

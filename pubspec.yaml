@@ -21,6 +21,7 @@ dependencies:
   supabase_flutter: ^2.18.2
   image_picker: ^1.2.4
   flutter_secure_storage: ^11.2.0
+  webview_flutter: ^4.14.1
 
 dev_dependencies:
   flutter_test:
@@ -29,5 +30,12 @@ dev_dependencies:
   test: ^1.31.1
 
 flutter:
+  assets:
+    - assets/activities/
+    - assets/mascot3d/companion.glb
+    - assets/mascot3d/sounds/
+    - assets/mascot3d/viewer.html
+    - assets/mascot3d/viewer.bundle.js
+    - assets/mascot3d/vendor/LICENSE-three.txt
   uses-material-design: true
   generate: true

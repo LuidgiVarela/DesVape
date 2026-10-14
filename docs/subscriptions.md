@@ -4,13 +4,13 @@
 
 Onboarding tem quatro telas: apresentação → objetivo → uso estimado → Seu ponto de partida. Gasto/frequência ficam recolhidos e opcionais (omissão mantém zero no modelo atual). No modo reduzir, a meta sugerida permanece editável no resumo. No modo parar, o repositório resolve o início no instante da conclusão. Datas futuras já existentes no banco continuam sendo respeitadas; apenas a nova UI deixou de oferecê-las.
 
-Após confirmar o resumo, a jornada é salva e o roteador abre `/planos`, com um pequeno ponto de partida personalizado. Não é necessário passar por craving. Com direito de acesso válido, segue para Home. Conta/Perfil permanece acessível para preferências e logout mesmo sem assinatura.
+Após confirmar o resumo, a jornada é salva e o roteador abre `/planos`, sem repetir o ponto de partida. Não é necessário passar por craving. Com direito de acesso válido, segue para Home. Conta/Perfil permanece acessível para preferências e logout mesmo sem assinatura.
 
 ## Onde configurar
 
 - `features/plans/domain/plan_catalog.dart`: `SubscriptionConfig.trialDays = 3`. Trocar para `7` altera a copy do trial. É uma proposta visual, não duração/eligibilidade concedida.
 - Nesse arquivo, `strategy = AccessStrategy.subscription` define o MVP sem gratuito permanente. `freemium` permite acesso básico no futuro sem reescrever telas; eventuais limites de recursos deverão ser definidos na política central, não espalhados pela UI.
-- Preços anual/mensal são `null`, explicitamente placeholders. A UI mostra “Preço ainda não definido”, sem valores fictícios ou falsa economia anual. Anual é pré-selecionado; mensal é alternativa.
+- Preços trimestral/mensal são `null`, explicitamente placeholders. A UI mostra “Preço ainda não definido”, sem valores fictícios ou falsa economia trimestral. Trimestral é pré-selecionado; mensal é alternativa.
 
 ## Fonte de verdade e limite de acesso
 
@@ -18,7 +18,7 @@ Após confirmar o resumo, a jornada é salva e o roteador abre `/planos`, com um
 
 `subscription_controller.dart` concentra a fonte e o estado Riverpod. O único bloqueio de navegação está no roteador: todas as rotas principais passam por `hasAppAccessProvider`; Perfil/conta são a exceção deliberada. Mudança de conta reinicia o estado; resultados assíncronos antigos são descartados. Falha de consulta não concede assinatura.
 
-`PreviewEntitlementSource` retorna indisponível e recusa compra/restauração com erro explícito. A interface inclui load/restore/purchase para um adaptador futuro. Selecionar anual/mensal não compra nada. Restaurar exibe que a integração ainda não está disponível. O CTA de trial está desabilitado com explicação visível — não há cobrança real nesta rodada.
+`PreviewEntitlementSource` retorna indisponível e recusa compra/restauração com erro explícito. A interface inclui load/restore/purchase para um adaptador futuro. Selecionar trimestral/mensal não compra nada. Restaurar exibe que a integração ainda não está disponível. O CTA de trial está habilitado e abre um sheet único explicando a indisponibilidade de compra/trial nesta prévia. Não chama purchase nem concede acesso. Há apenas um aviso compacto “Prévia · sem cobrança” junto ao botão. A tela tem três benefícios, plano trimestral destacado como “Melhor escolha”, alternativa mensal e rodapé curto.
 
 ## Desenvolvimento
 
@@ -34,8 +34,10 @@ Release/profile não oferecem bypass, mesmo com a flag verdadeira. Esta build de
 
 ## Integração futura com RevenueCat
 
-Faltam: configurar produtos mensal/anual e ofertas de trial nas lojas; configurar entitlement/offering no RevenueCat; implementar adaptador por identidade da conta, catálogo/preços localizados e elegibilidade reais; ligar checkout/restauração e atualizações do CustomerInfo; definir comportamento de cache offline/grace period; testar cancelamento, expiração, restauração, troca de conta e falhas em sandbox. A oferta real da loja deve prevalecer sobre `trialDays`, inclusive quando o cliente não for elegível.
+Faltam: configurar produtos mensal/trimestral e ofertas de trial nas lojas; configurar entitlement/offering no RevenueCat; implementar adaptador por identidade da conta, catálogo/preços localizados e elegibilidade reais; ligar checkout/restauração e atualizações do CustomerInfo; definir comportamento de cache offline/grace period; testar cancelamento, expiração, restauração, troca de conta e falhas em sandbox. A oferta real da loja deve prevalecer sobre `trialDays`, inclusive quando o cliente não for elegível.
 
 Antes de produção, incluir URLs reais de termos/privacidade e revisar textos de renovação/preço. Não acrescentar exclusividades artificiais: assinatura dá acesso à experiência atual inteira. Nenhuma nova dependência de billing foi adicionada.
 
 Metas de redução continuam personalizadas e o registro diário já preserva a meta daquele dia. Uma política futura de redução progressiva pode calcular novos limites no repositório sem reinterpretar dias históricos; nenhum algoritmo progressivo foi adicionado nesta etapa.
+
+Identifiers centralizados em `SubscriptionPlan`: `quarterly` e `monthly`. O adaptador futuro deve mapear esses valores aos produtos/offerings reais da loja.

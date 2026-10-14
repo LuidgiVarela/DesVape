@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 
 abstract final class AppConfig {
+  static const appleSignIn = bool.fromEnvironment('ENABLE_APPLE_SIGN_IN');
+  static const googleSignIn = bool.fromEnvironment('ENABLE_GOOGLE_SIGN_IN');
   static const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
   static const publishableKey = String.fromEnvironment(
     'SUPABASE_PUBLISHABLE_KEY',

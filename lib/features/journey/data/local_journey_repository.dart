@@ -23,10 +23,16 @@ class LocalJourneyRepository implements JourneyRepository {
     final settings = await db
         .customSelect('SELECT * FROM app_settings WHERE id = 1')
         .getSingle();
+    final events = await db
+        .customSelect('SELECT recorded_at FROM puff_events ORDER BY id')
+        .get();
     return JourneySnapshot(
       profile: profile == null ? null : profileFromRow(profile),
       days: days.map(dayFromRow).toList(),
       sessions: sessions.map(sessionFromRow).toList(),
+      puffTimes: events
+          .map((row) => instant(row.read<int>('recorded_at')))
+          .toList(),
       settings: AppSettings(
         notificationsEnabled: settings.read<int>('notifications_enabled') == 1,
         locale: settings.read<String>('locale'),
@@ -114,6 +120,10 @@ class LocalJourneyRepository implements JourneyRepository {
     await _ensureDay(now, profile);
     final stamp = now.microsecondsSinceEpoch;
     // A single persistent undo slot, always referring to the most recent tap.
+    await db.customStatement(
+      'INSERT INTO puff_events (recorded_at) VALUES (?)',
+      [stamp],
+    );
     await db.customStatement('UPDATE daily_progress SET last_puff_at = NULL');
     await db.customStatement(
       '''UPDATE daily_progress SET
@@ -153,6 +163,13 @@ class LocalJourneyRepository implements JourneyRepository {
     if (row == null) return;
     final day = dayFromRow(row);
     final stamp = day.lastPuffAt!.microsecondsSinceEpoch;
+    // Match only the single undoable event, including equal-clock rapid taps.
+    // Old v4 undo slots have no event; deleting zero rows is intentional.
+    await db.customStatement(
+      '''DELETE FROM puff_events WHERE id =
+      (SELECT id FROM puff_events WHERE recorded_at = ? ORDER BY id DESC LIMIT 1)''',
+      [stamp],
+    );
     await db.customStatement(
       '''UPDATE daily_progress SET puff_count = MAX(0, puff_count - 1),
       consumption_recorded = recorded_before_last_puff,
@@ -211,6 +228,10 @@ class LocalJourneyRepository implements JourneyRepository {
         await db.customStatement(
           'INSERT INTO craving_completions (id, completed_at) VALUES (?,?)',
           [completionId, now.microsecondsSinceEpoch],
+        );
+        await db.customStatement(
+          'UPDATE craving_context SET handled=1 WHERE id=?',
+          [completionId],
         );
         await db.customStatement(
           'UPDATE daily_progress SET cravings_handled = cravings_handled + 1, updated_at = ? WHERE date = ?',

@@ -1,4 +1,30 @@
 {
+  "reasonsPrivate": "Só seus. Guardados neste aparelho.",
+  "reasonsEmpty": "O que faz essa jornada valer a pena para você?",
+  "reasonLabel": "Meu motivo",
+  "removeReason": "Remover motivo",
+  "addReason": "Adicionar motivo",
+  "saveReasons": "Guardar meus motivos",
+  "editReasons": "Editar meus motivos",
+  "rememberYourReasons": "Lembre por que você começou",
+  "mascotSoundLabel": "Som do pinguim",
+  "mascotSoundHint": "Um piu discreto ao tocar.",
+  "recentPuffsLess": "Nos últimos 3 dias completos, menos puffs que nos 3 anteriores.",
+  "recentPuffsMore": "Nos últimos 3 dias completos, mais puffs que nos 3 anteriores. Um dia de cada vez.",
+  "recentPuffsSteady": "Seu total de puffs se manteve estável nos últimos dois períodos de 3 dias.",
+  "puffTimingTitle": "Quando você mais vapeia",
+  "puffTimingEmpty": "Continue registrando para descobrir seus horários de maior uso.",
+  "puffTimingScope": "Registros com horário · todo o histórico",
+  "puffTimingBalanced": "Sem predomínio",
+  "puffTimingBalancedBody": "Não há um período de maior uso definido.",
+  "puffTimingOvernight": "Madrugada",
+  "puffTimingMorning": "Manhã",
+  "puffTimingAfternoon": "Tarde",
+  "puffTimingEvening": "Noite",
+  "puffTimingOvernightBody": "A madrugada é o seu período de maior uso.",
+  "puffTimingMorningBody": "A manhã é o seu período de maior uso.",
+  "puffTimingAfternoonBody": "A tarde é o seu período de maior uso.",
+  "puffTimingEveningBody": "A noite é o seu período de maior uso.",
   "authConfigMissing": "Este build está sem a configuração da conta. Inicie o app com config/local.json.",
   "authStorageUnavailable": "Não foi possível acessar a sessão segura. No iOS Simulator, reinstale o build assinado com Keychain habilitado e reabra o app. Seus dados não foram apagados.",
   "authStartupFailed": "Não foi possível iniciar o serviço de conta. Feche e reabra o app. Se continuar, confira a configuração do build.",
@@ -57,16 +83,16 @@
   "freePlanLabel": "Plano Free",
   "photoSignIn": "Entre em uma conta para adicionar sua foto.",
   "blockTitle": "Um espaço para cada peça.",
-  "blockHint": "Complete linhas horizontais. Arraste ou selecione a peça e toque onde ela começa.",
+  "blockHint": "Encaixe todas as peças nos espaços.",
   "blockRound": "Rodada",
   "blockPlaced": "Peça encaixada",
-  "blockRetry": "Jogar outra rodada",
+  "blockRetry": "Jogar outro puzzle",
   "blockNoFit": "Essa peça não cabe aqui. Tente outro espaço.",
   "blockEnd": "A vontade passou?",
-  "blockOption": "Block Fit",
-  "blockOptionHint": "Organize, encaixe, respire · até 2 min",
+  "blockOption": "Puzzle de encaixe",
+  "blockOptionHint": "Uma forma de cada vez · 30–60 segundos",
   "blockNext": "Próxima rodada",
-  "blockDone": "Linhas completas",
+  "blockDone": "Tudo se encaixou.",
   "plusPill": "Plus ✦",
   "premiumUnavailable": "O Plus ainda não está disponível para compra. Explore a prévia sem cobrança.",
   "mascotAlt": "Companheiro DesVape",
@@ -132,9 +158,9 @@
   "systemAppearance": "Automática · acompanha o sistema",
   "chartDetails": "Como ler os gráficos",
   "chartReduceShort": "Puffs por dia · traço = meta",
-  "chartQuitShort": "Horas registradas · hoje parcial",
+  "chartQuitShort": "Puffs por dia · hoje parcial",
   "mapShort": "28 dias · toque para ver",
-  "chartEmptyKey": "Vazio: sem informação · ponto: zero",
+  "chartEmptyKey": "Vazio: sem informação · verde forte: zero",
   "chartTimeEmptyKey": "Vazio: sem intervalo registrado",
   "previousSession": "Sequência anterior",
   "olderSession": "Sequência encerrada",
@@ -221,14 +247,14 @@
   "totalCravingsLabel": "Vontades superadas",
   "shortBestLabel": "Melhor sequência",
   "shortTotalLabel": "Tempo acumulado",
-  "lessIntensity": "Menos",
-  "moreIntensity": "Mais",
+  "lessIntensity": "0 puffs",
+  "moreIntensity": "Mais puffs",
   "historyMap": "Seu ritmo, dia a dia",
   "historyMapHint": "Últimos 28 dias · toque em um dia para ver o detalhe.",
   "puffChartHint": "Puffs registrados · a marca indica a meta de cada dia. Hoje é parcial.",
-  "quitChartHint": "Horas nos intervalos registrados, não dias sem uso confirmado. Hoje é parcial.",
-  "heatmapPuffLegend": "Mais intensidade = mais puffs. Contorno vazio = sem informação; ponto = zero registrado.",
-  "heatmapQuitLegend": "Mais intensidade = mais horas registradas. O mapa não indica dias livres de uso.",
+  "quitChartHint": "Puffs registrados por dia. Zero registrado é positivo; ausência de registro não confirma zero. Hoje é parcial.",
+  "heatmapPuffLegend": "Menos puffs = verde mais forte. Zero registrado recebe o maior destaque.",
+  "heatmapQuitLegend": "Menos puffs = verde mais forte. Zero registrado recebe o maior destaque.",
   "hoursRecorded": "{hours} h de registro",
   "@hoursRecorded": {
     "placeholders": {
@@ -569,16 +595,15 @@
   "paywallTitle": "Continue sua jornada",
   "paywallSubtitle": "Tenha o DesVape ao seu lado enquanto você reduz ou deixa o vape.",
   "paywallProgress": "Acompanhe seu progresso",
-  "paywallCraving": "Ferramentas para momentos de vontade",
+  "paywallCraving": "Supere momentos de vontade",
   "paywallGoals": "Metas e conquistas",
-  "paywallHistory": "Histórico da sua jornada",
-  "trialPreview": "{days, plural, =1{1 dia grátis · prévia} other{{days} dias grátis · prévia}}",
-  "annualPlan": "Anual",
+  "paywallHistory": "Veja sua evolução ao longo do tempo",
+  "trialPreview": "{days, plural, =1{1 dia grátis} other{{days} dias grátis}}",
   "monthlyPlan": "Mensal",
   "fullExperience": "A experiência completa",
   "pricePending": "Preço ainda não definido",
   "billingPreviewNotice": "Prévia de assinatura. Nenhuma compra ou trial será iniciado nesta versão.",
-  "billingTermsPreview": "Na versão com cobrança: renovação automática após o trial, pelo preço exibido pela loja. Cancele quando quiser nas configurações da loja.",
+  "billingTermsPreview": "Após o período grátis, a assinatura será renovada automaticamente. Cancele quando quiser.",
   "trialUnavailable": "Trial disponível em breve",
   "restorePurchases": "Restaurar compras",
   "restoreUnavailable": "A restauração estará disponível quando as compras forem integradas.",
@@ -601,5 +626,112 @@
         "type": "int"
       }
     }
-  }
+  },
+  "blockTapHint": "Toque na peça e depois no espaço. Toque na peça encaixada para retirá-la.",
+  "blockOccupied": "Ocupado",
+  "blockEmpty": "Livre",
+  "urgeYes": "Sim, passou",
+  "urgeNotYet": "Ainda não",
+  "myReasons": "Meus motivos",
+  "rememberReasons": "O que fez você começar? Reserve um momento para lembrar por que essa mudança importa para você.",
+  "trialFullAccess": "{days, plural, =1{1 dia grátis para usar o DesVape completo.} other{{days} dias grátis para usar o DesVape completo.}}",
+  "@trialFullAccess": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "startTrialDays": "{days, plural, =1{Começar 1 dia grátis} other{Começar {days} dias grátis}}",
+  "@startTrialDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "bestChoice": "Melhor escolha",
+  "billingPreviewBadge": "Prévia · sem cobrança",
+  "quarterlyPlan": "Trimestral",
+  "blockRemove": "Retirar peça",
+  "blockOutside": "Fora da forma",
+  "activityHubTitle": "Ocupar minha cabeça",
+  "activityHubSubtitle": "Atividades rápidas para mudar o foco por alguns minutos.",
+  "activityShortSession": "Uma partida curta",
+  "activityDuration": "Aproximadamente 2–4 minutos",
+  "activityContinue": "Continuar jogando",
+  "pathsTitle": "Caminhos",
+  "pathsDescription": "Gire as peças e ligue a entrada à saída.",
+  "shapesTitle": "Formas",
+  "shapesDescription": "Encaixe todas as peças na silhueta.",
+  "gardenTitle": "Jardim de Pares",
+  "gardenDescription": "Encontre os pares e exercite a memória.",
+  "detailsTitle": "Detalhes",
+  "detailsDescription": "Encontre objetos escondidos na cena.",
+  "activityUndo": "Desfazer",
+  "activityReset": "Recomeçar",
+  "activityHint": "Dica",
+  "activitySkip": "Pular fase",
+  "activityEntry": "Entrada",
+  "activityExit": "Saída",
+  "activityPhase": "Fase {current} de {total}",
+  "@activityPhase": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pathCell": "Peça na linha {row}, coluna {column}. Toque para girar.",
+  "@pathCell": {
+    "placeholders": {
+      "row": {
+        "type": "int"
+      },
+      "column": {
+        "type": "int"
+      }
+    }
+  },
+  "gardenPairs": "{found} de {total} pares encontrados",
+  "@gardenPairs": {
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "activityRetry": "Tentar novamente",
+  "activitySaveError": "Não foi possível salvar agora. Seu progresso nesta tela foi mantido.",
+  "activityAssetError": "Não foi possível abrir a cena.",
+  "activityLevels": "Fases",
+  "activitySkipped": "Outro desafio, no seu ritmo.",
+  "activityComplete": "Fase concluída",
+  "activityNext": "Próxima fase",
+  "activityFinishSession": "Encerrar por aqui",
+  "activityCheckIn": "Como está a vontade agora?",
+  "activityPassed": "Passou",
+  "activityReduced": "Diminuiu",
+  "activityStrong": "Ainda está forte",
+  "activityOneMore": "Continuar por mais uma fase",
+  "activityOtherGame": "Outro jogo",
+  "detailsSceneLabel": "Cena ilustrada para explorar. Amplie para procurar os objetos.",
+  "detailsZoom": "Amplie com dois dedos e explore a cena.",
+  "objectKey": "Chave",
+  "objectBlueCup": "Xícara azul",
+  "objectScissors": "Tesoura",
+  "objectWateringCan": "Regador",
+  "objectButterfly": "Borboleta",
+  "objectApple": "Maçã",
+  "objectBird": "Pássaro",
+  "objectBook": "Livro",
+  "objectOchreBook": "Livro amarelo fechado",
+  "objectWhiteCup": "Xícara branca",
+  "objectShell": "Concha"
 }

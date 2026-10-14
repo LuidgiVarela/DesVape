@@ -14,7 +14,6 @@ import 'support/fixtures.dart';
 
 import 'package:desvape/features/account/presentation/account_controller.dart';
 import 'package:desvape/features/profile/presentation/account_profile_controller.dart';
-import 'package:desvape/features/craving/presentation/block_fit_round.dart';
 import 'package:desvape/features/account/domain/account_repository.dart';
 import 'package:desvape/features/plans/presentation/subscription_controller.dart';
 
@@ -72,6 +71,8 @@ Future<Harness> startApp(
 }
 
 Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+  // Legacy flow tests skip optional collection; quick-context tests exercise it.
+  await skipOptionalContext(tester);
   if (finder.evaluate().isEmpty) {
     await tester.scrollUntilVisible(finder, 200);
   }
@@ -82,6 +83,26 @@ Future<void> tapVisible(WidgetTester tester, Finder finder) async {
     await Future<void>.delayed(const Duration(milliseconds: 20));
   });
   await tester.pumpAndSettle();
+  await skipOptionalContext(tester);
+}
+
+Future<void> skipOptionalContext(WidgetTester tester) async {
+  for (final key in ['skipIntensityBefore', 'skipTrigger']) {
+    final button = find.byKey(Key(key));
+    if (button.evaluate().isNotEmpty) {
+      await tester.ensureVisible(button);
+      await tester.runAsync(() async {
+        await tester.tap(button);
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      });
+      await tester.pumpAndSettle();
+    }
+  }
+}
+
+Future<void> confirmCraving(WidgetTester tester) async {
+  await tapVisible(tester, find.byKey(const Key('cravingPassed')));
+  await tapVisible(tester, find.byKey(const Key('after-light')));
 }
 
 Future<void> fillConsumption(WidgetTester tester) async {
@@ -126,6 +147,7 @@ void main() {
       addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
       final h = await startApp(tester, profile: reduceInput);
       await tapVisible(tester, find.text('Perfil').last);
+      await tapVisible(tester, find.byKey(const Key('openSettings')));
       for (final mode in ['light', 'dark', 'system']) {
         await tester.scrollUntilVisible(
           find.byKey(const Key('editAppearance')),
@@ -164,32 +186,16 @@ void main() {
     final h = await startApp(tester, profile: reduceInput);
     h.container.read(appRouterProvider).push('/vontade/encaixar');
     await tester.pumpAndSettle();
-    final game = BlockFitRound();
-    for (var stage = 0; stage < 3; stage++) {
-      for (
-        var piece = 0;
-        piece < game.pieces.length && !game.complete;
-        piece++
-      ) {
-        final anchor = game.pieces[piece].solution;
-        await tapVisible(tester, find.byKey(Key('block-piece-$piece')));
-        await tapVisible(
-          tester,
-          find.byKey(Key('block-cell-${anchor.$1 * 5 + anchor.$2}')),
-        );
-        game.place(piece, anchor);
-      }
-      if (stage < 2) {
-        await tapVisible(tester, find.byKey(const Key('blockNext')));
-        game.next();
-      }
+    h.now.value = start.add(const Duration(minutes: 3));
+    for (final move in [(0, 1), (1, 10), (2, 13)]) {
+      expect(find.byKey(const Key('completeCraving')), findsNothing);
+      await tapVisible(tester, find.byKey(Key('block-piece-${move.$1}')));
+      await tapVisible(tester, find.byKey(Key('block-cell-${move.$2}')));
     }
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
     expect(h.container.read(journeyProvider).requireValue.days, isEmpty);
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('completeCraving')),
-      200,
-    );
-    await tapVisible(tester, find.byKey(const Key('completeCraving')));
+    await confirmCraving(tester);
     expect(
       h.container
           .read(journeyProvider)
@@ -388,16 +394,11 @@ void main() {
     harness.container.read(appRouterProvider).push('/vontade');
     await tester.pumpAndSettle();
     await tapVisible(tester, find.byKey(const Key('support-respirar')));
-    final done = find.descendant(
-      of: find.byKey(const Key('completeCraving')),
-      matching: find.byType(FilledButton),
-    );
-    await tester.ensureVisible(done);
-    expect(tester.widget<FilledButton>(done).onPressed, isNull);
+    expect(find.byKey(const Key('after-light')), findsNothing);
     harness.now.value = start.add(const Duration(seconds: 60));
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
-    await tapVisible(tester, done);
+    await confirmCraving(tester);
     expect(
       harness.container
           .read(journeyProvider)
@@ -455,25 +456,16 @@ void main() {
     },
   );
 
-  for (final option in [
-    ('respirar', 60),
-    ('distrair', 120),
-    ('encaixar', 120),
-  ]) {
+  for (final option in [('respirar', 60)]) {
     testWidgets(
       'support ${option.$1}: finishing alone never records; confirmation records once',
       (tester) async {
         final harness = await startApp(tester, profile: reduceInput);
         harness.container.read(appRouterProvider).push('/vontade');
         await tester.pumpAndSettle();
-        expect(find.text('Vamos passar por isso juntos.'), findsOneWidget);
+        expect(find.text('Ocupar minha cabeça'), findsOneWidget);
         await tapVisible(tester, find.byKey(Key('support-${option.$1}')));
-        final done = find.descendant(
-          of: find.byKey(const Key('completeCraving')),
-          matching: find.byType(FilledButton),
-        );
-        await tester.ensureVisible(done);
-        expect(tester.widget<FilledButton>(done).onPressed, isNull);
+        expect(find.byKey(const Key('after-light')), findsNothing);
         harness.now.value = start.add(Duration(seconds: option.$2));
         await tester.pump(const Duration(seconds: 1));
         await tester.pumpAndSettle();
@@ -481,7 +473,7 @@ void main() {
           harness.container.read(journeyProvider).requireValue.days,
           isEmpty,
         );
-        await tapVisible(tester, done);
+        await confirmCraving(tester);
         expect(
           harness.container
               .read(journeyProvider)
@@ -506,14 +498,11 @@ void main() {
       harness.now.value = start.add(const Duration(minutes: 5));
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
+      await tapVisible(tester, find.byKey(const Key('gameSkip')));
+      await tapVisible(tester, find.byKey(const Key('after-strong')));
       await tapVisible(tester, find.byKey(const Key('backToSupport')));
       await tapVisible(tester, find.byKey(const Key('support-respirar')));
-      final done = find.descendant(
-        of: find.byKey(const Key('completeCraving')),
-        matching: find.byType(FilledButton),
-      );
-      await tester.ensureVisible(done);
-      expect(tester.widget<FilledButton>(done).onPressed, isNull);
+      expect(find.byKey(const Key('after-light')), findsNothing);
       expect(
         harness.container.read(journeyProvider).requireValue.days,
         isEmpty,

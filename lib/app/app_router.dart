@@ -6,6 +6,8 @@ import '../core/l10n/generated/app_localizations.dart';
 import '../features/craving/presentation/craving_page.dart';
 import '../features/craving/presentation/craving_hub_page.dart';
 import '../features/craving/presentation/support_activity.dart';
+import '../features/distractions/domain/activity_session.dart';
+import '../features/distractions/presentation/activity_page.dart';
 import '../features/journey/presentation/journey_controller.dart';
 import '../features/onboarding/presentation/onboarding_page.dart';
 import '../features/profile/presentation/profile_page.dart';
@@ -17,6 +19,9 @@ import 'app_shell.dart';
 import 'splash_page.dart';
 import '../features/account/presentation/account_controller.dart';
 import '../features/account/presentation/auth_page.dart';
+import '../features/account/presentation/auth_choice_page.dart';
+import '../features/settings/presentation/settings_page.dart';
+import '../features/recap/presentation/recap_page.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
@@ -30,10 +35,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final journey = ref.read(journeyProvider);
       final account = ref.read(accountProvider);
       final path = state.uri.path;
-      const authPaths = ['/entrar', '/criar-conta', '/recuperar'];
+      const authPaths = ['/acesso', '/entrar', '/criar-conta', '/recuperar'];
       if (account.recovery) return path == '/nova-senha' ? null : '/nova-senha';
       if (!account.signedIn && !account.guest) {
-        return authPaths.contains(path) ? null : '/entrar';
+        return authPaths.contains(path) ? null : '/acesso';
       }
       if (journey.isLoading || !journey.hasValue) {
         return path == '/' ? null : '/';
@@ -45,10 +50,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       if (!ref.read(hasAppAccessProvider)) {
         if (ref.read(subscriptionProvider).loading &&
             path != '/planos' &&
-            path != '/perfil') {
+            path != '/perfil' &&
+            path != '/configuracoes') {
           return path == '/' ? null : '/';
         }
-        return path == '/planos' || path == '/perfil' ? null : '/planos';
+        return path == '/planos' ||
+                path == '/perfil' ||
+                path == '/configuracoes'
+            ? null
+            : '/planos';
       }
       return path == '/' ||
               path == '/boas-vindas' ||
@@ -58,6 +68,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           : null;
     },
     routes: [
+      GoRoute(path: '/acesso', builder: (_, _) => const AuthChoicePage()),
+      GoRoute(path: '/configuracoes', builder: (_, _) => const SettingsPage()),
+      GoRoute(path: '/retrospectivas', builder: (_, _) => const RecapPage()),
       GoRoute(path: '/entrar', builder: (_, _) => const AuthPage()),
       GoRoute(
         path: '/criar-conta',
@@ -89,14 +102,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'distrair',
             builder: (context, state) =>
-                const CravingPage(activity: SupportActivity.puzzle),
+                const ActivityPage(game: ActivityGame.garden),
           ),
           GoRoute(
             path: 'encaixar',
-            builder: (context, state) => CravingPage(
+            builder: (context, state) => ActivityPage(
               key: ValueKey(state.uri.toString()),
-              activity: SupportActivity.fitting,
+              game: ActivityGame.shapes,
             ),
+          ),
+          GoRoute(
+            path: 'caminhos',
+            builder: (_, _) => const ActivityPage(game: ActivityGame.paths),
+          ),
+          GoRoute(
+            path: 'detalhes',
+            builder: (_, _) => const ActivityPage(game: ActivityGame.details),
           ),
         ],
       ),

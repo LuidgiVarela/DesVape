@@ -28,6 +28,9 @@ class HistoryCharts extends StatelessWidget {
     final s = AppLocalizations.of(context);
     final quit = data.profile!.goalType == GoalType.quit;
     final points = historySeries(data, now);
+    final weeks = historyWeeks(points);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final barColor = dark ? const Color(0xFF59C9C3) : const Color(0xFF207F7B);
     final week = points.sublist(points.length - 7);
     final maximum = week.fold<double>(
       1,
@@ -36,15 +39,14 @@ class HistoryCharts extends StatelessWidget {
         math.max(point.value ?? 0, quit ? 0 : (point.target ?? 0).toDouble()),
       ),
     );
-    final intensityMax = quit
-        ? 24.0
-        : data.profile!.estimatedPuffsPerDay.toDouble();
-    String hours(double value) => NumberFormat('0.0', 'pt_BR').format(value);
+    final intensityMax = math
+        .max(1, data.profile!.estimatedPuffsPerDay)
+        .toDouble();
     String detail(HistoryPoint point) {
       final value = point.value == null
           ? s.noRecord
           : quit
-          ? s.hoursRecorded(hours(point.value!))
+          ? '${point.value!.toInt()} ${point.value == 1 ? 'puff' : 'puffs'}'
           : s.dayRecord(point.value!.toInt(), point.target ?? 0);
       final today = dayKey(point.date) == dayKey(now);
       final state = today
@@ -87,8 +89,6 @@ class HistoryCharts extends StatelessWidget {
                                       child: Text(
                                         point.value == null
                                             ? ''
-                                            : quit
-                                            ? hours(point.value!)
                                             : '${point.value!.toInt()}',
                                         style: Theme.of(context)
                                             .textTheme
@@ -128,22 +128,15 @@ class HistoryCharts extends StatelessWidget {
                                                     ),
                                               width: 22,
                                               height: math.max(
-                                                2,
+                                                6,
                                                 104 * point.value! / maximum,
                                               ),
                                               decoration: BoxDecoration(
-                                                color:
-                                                    dayKey(point.date) ==
-                                                        dayKey(now)
+                                                color: point.value == 0
                                                     ? Theme.of(context)
                                                           .colorScheme
                                                           .primary
-                                                    : Theme.of(context)
-                                                          .colorScheme
-                                                          .primary
-                                                          .withValues(
-                                                            alpha: .45,
-                                                          ),
+                                                    : barColor,
                                                 borderRadius:
                                                     BorderRadius.circular(8),
                                               ),
@@ -224,73 +217,91 @@ class HistoryCharts extends StatelessWidget {
               children: [
                 Text(s.mapShort, style: Theme.of(context).textTheme.bodySmall),
                 const SizedBox(height: 16),
-                // Four chronological rows, seven days each; no invented empty records.
-                for (var row = 0; row < 4; row++)
+                // Weekdays run down; calendar weeks advance left to right.
+                for (var row = 0; row < 7; row++)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Row(
                       children: [
-                        for (final point in points.skip(row * 7).take(7))
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 3,
-                              ),
-                              child: Semantics(
-                                label: detail(point),
-                                child: Tooltip(
-                                  message: detail(point),
-                                  triggerMode: TooltipTriggerMode.tap,
-                                  child: AspectRatio(
-                                    aspectRatio: 1.8,
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        color: point.value == null
-                                            ? Theme.of(context)
-                                                  .scaffoldBackgroundColor
-                                            : Color.lerp(
-                                                Theme.of(context)
-                                                    .colorScheme
-                                                    .primaryContainer,
-                                                Theme.of(context)
-                                                    .colorScheme
-                                                    .primary,
-                                                (point.value! / intensityMax)
-                                                    .clamp(0.0, 1.0),
-                                              ),
-                                        borderRadius: BorderRadius.circular(5),
-                                        border: Border.all(
-                                          color:
-                                              dayKey(point.date) == dayKey(now)
+                        SizedBox(
+                          width: 32,
+                          child: Text(
+                            DateFormat('E', 'pt_BR')
+                                .format(DateTime(2026, 10, 12 + row))
+                                .replaceAll('.', ''),
+                            style: Theme.of(context).textTheme.labelSmall,
+                          ),
+                        ),
+                        for (final point in weeks.map((week) => week[row]))
+                          if (point == null)
+                            const Expanded(child: SizedBox())
+                          else
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 3,
+                                ),
+                                child: Semantics(
+                                  label: detail(point),
+                                  child: Tooltip(
+                                    message: detail(point),
+                                    triggerMode: TooltipTriggerMode.tap,
+                                    child: AspectRatio(
+                                      aspectRatio: 1.8,
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          color: point.value == null
                                               ? Theme.of(context)
-                                                    .colorScheme
-                                                    .onSurface
-                                              : Theme.of(context)
-                                                    .colorScheme
-                                                    .outlineVariant,
-                                          width:
-                                              dayKey(point.date) == dayKey(now)
-                                              ? 2
-                                              : 1,
+                                                    .scaffoldBackgroundColor
+                                              : Color.lerp(
+                                                  Theme.of(context)
+                                                      .colorScheme
+                                                      .surfaceContainerHighest,
+                                                  Theme.of(context)
+                                                      .colorScheme
+                                                      .primary,
+                                                  (1 -
+                                                          point.value! /
+                                                              intensityMax)
+                                                      .clamp(0.0, 1.0),
+                                                ),
+                                          borderRadius: BorderRadius.circular(
+                                            5,
+                                          ),
+                                          border: Border.all(
+                                            color:
+                                                dayKey(point.date) ==
+                                                    dayKey(now)
+                                                ? Theme.of(context)
+                                                      .colorScheme
+                                                      .onSurface
+                                                : Theme.of(context)
+                                                      .colorScheme
+                                                      .outlineVariant,
+                                            width:
+                                                dayKey(point.date) ==
+                                                    dayKey(now)
+                                                ? 2
+                                                : 1,
+                                          ),
                                         ),
+                                        child: point.value == 0
+                                            ? Center(
+                                                child: Icon(
+                                                  Icons.check_rounded,
+                                                  size: 14,
+                                                  color: Theme.of(context)
+                                                      .colorScheme
+                                                      .onPrimary,
+                                                ),
+                                              )
+                                            : null,
                                       ),
-                                      child: point.value == 0
-                                          ? Center(
-                                              child: Icon(
-                                                Icons.circle,
-                                                size: 5,
-                                                color: Theme.of(context)
-                                                    .colorScheme
-                                                    .primary,
-                                              ),
-                                            )
-                                          : null,
                                     ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
                       ],
                     ),
                   ),
@@ -314,8 +325,10 @@ class HistoryCharts extends StatelessWidget {
                         height: 12,
                         decoration: BoxDecoration(
                           color: Color.lerp(
-                            Theme.of(context).colorScheme.primaryContainer,
                             Theme.of(context).colorScheme.primary,
+                            Theme.of(context)
+                                .colorScheme
+                                .surfaceContainerHighest,
                             level / 4,
                           ),
                           borderRadius: BorderRadius.circular(3),
@@ -329,7 +342,7 @@ class HistoryCharts extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  quit ? s.chartTimeEmptyKey : s.chartEmptyKey,
+                  s.chartEmptyKey,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],

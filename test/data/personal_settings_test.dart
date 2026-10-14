@@ -34,8 +34,36 @@ void main() {
       final legacy = LegacyDatabase(NativeDatabase(file));
       final old = LocalJourneyRepository(legacy);
       await old.completeOnboarding(quitInput, start);
-      await old.recordPuff(start.add(const Duration(days: 1)));
-      await old.completeCraving(start, 'existing');
+      // Seed the historical v1 shape, without calling the modern event writer.
+      final usedAt = start.add(const Duration(days: 1));
+      final stamp = usedAt.microsecondsSinceEpoch;
+      await legacy.customStatement(
+        '''INSERT INTO daily_progress
+        (date, target, puff_count, consumption_recorded, last_puff_at, created_at, updated_at)
+        VALUES (?, 0, 1, 1, ?, ?, ?)''',
+        [dayKey(usedAt), stamp, stamp, stamp],
+      );
+      await legacy.customStatement('UPDATE quit_sessions SET ended_at = ?', [
+        stamp,
+      ]);
+      await legacy.customStatement(
+        'INSERT INTO quit_sessions (started_at) VALUES (?)',
+        [stamp],
+      );
+      await legacy.customStatement(
+        'INSERT INTO craving_completions (id, completed_at) VALUES (?, ?)',
+        ['existing', start.microsecondsSinceEpoch],
+      );
+      await legacy.customStatement(
+        '''INSERT INTO daily_progress
+        (date, target, cravings_handled, created_at, updated_at)
+        VALUES (?, 0, 1, ?, ?)''',
+        [
+          dayKey(start),
+          start.microsecondsSinceEpoch,
+          start.microsecondsSinceEpoch,
+        ],
+      );
       await legacy.customStatement(
         'UPDATE app_settings SET notifications_enabled = 1',
       );
@@ -58,7 +86,7 @@ void main() {
         expect(
           (await upgraded.customSelect('PRAGMA user_version').getSingle())
               .read<int>('user_version'),
-          3,
+          8,
         );
       } finally {
         await upgraded.close();

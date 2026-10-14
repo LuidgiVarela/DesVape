@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../context/presentation/context_insights_card.dart';
+
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/journey_view.dart';
@@ -9,6 +11,8 @@ import '../../journey/domain/progress_calculator.dart';
 import '../../journey/presentation/journey_format.dart';
 import 'history_charts.dart';
 import 'progress_summary.dart';
+import 'puff_timing_card.dart';
+import '../domain/puff_trend.dart';
 import 'session_timeline.dart';
 import '../../../shared/widgets/app_sheet.dart';
 
@@ -22,23 +26,23 @@ class ProgressPage extends StatelessWidget {
       if (profile == null) return const SizedBox.shrink();
       final quit = profile.goalType == GoalType.quit;
       final awards = ProgressCalculator.achievements(data, now);
-      final evolution = ProgressCalculator.reductionPercent(data, now);
+      final trend = recentPuffTrend(data, now);
       return AppPage(
         children: [
           PageHeading(title: s.progressTab),
           Padding(
             padding: const EdgeInsets.only(bottom: 24),
-            child: Text(
-              !quit && evolution != null
-                  ? evolution >= 0
-                        ? s.evolutionLess(evolution.toStringAsFixed(0))
-                        : s.evolutionMore((-evolution).toStringAsFixed(0))
-                  : s.progressRecentSummary,
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
+            child: Text(switch (trend) {
+              PuffTrend.less => s.recentPuffsLess,
+              PuffTrend.more => s.recentPuffsMore,
+              PuffTrend.steady => s.recentPuffsSteady,
+              null => s.progressRecentSummary,
+            }, style: Theme.of(context).textTheme.bodyLarge),
           ),
           HistoryCharts(data: data, now: now, showMap: false),
           ProgressSummary(data: data, now: now),
+          PuffTimingCard(timestamps: data.puffTimes),
+          ContextInsightsCard(now: now),
           HistoryCharts(data: data, now: now, showWeek: false),
           if (quit) SessionTimeline(sessions: data.sessions, now: now),
           if (awards.isNotEmpty)

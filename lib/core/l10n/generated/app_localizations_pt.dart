@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -10,20 +9,94 @@ class AppLocalizationsPt extends AppLocalizations {
   AppLocalizationsPt([String locale = 'pt']) : super(locale);
 
   @override
-  String get authConfigMissing =>
-      'Este build está sem a configuração da conta. Inicie o app com config/local.json.';
+  String get reasonsPrivate => 'Só seus. Guardados neste aparelho.';
 
   @override
-  String get authStorageUnavailable =>
-      'Não foi possível acessar a sessão segura. No iOS Simulator, reinstale o build assinado com Keychain habilitado e reabra o app. Seus dados não foram apagados.';
+  String get reasonsEmpty => 'O que faz essa jornada valer a pena para você?';
 
   @override
-  String get authStartupFailed =>
-      'Não foi possível iniciar o serviço de conta. Feche e reabra o app. Se continuar, confira a configuração do build.';
+  String get reasonLabel => 'Meu motivo';
 
   @override
-  String get authCompleteFields =>
-      'Preencha os campos válidos abaixo para continuar.';
+  String get removeReason => 'Remover motivo';
+
+  @override
+  String get addReason => 'Adicionar motivo';
+
+  @override
+  String get saveReasons => 'Guardar meus motivos';
+
+  @override
+  String get editReasons => 'Editar meus motivos';
+
+  @override
+  String get rememberYourReasons => 'Lembre por que você começou';
+
+  @override
+  String get mascotSoundLabel => 'Som do pinguim';
+
+  @override
+  String get mascotSoundHint => 'Um piu discreto ao tocar.';
+
+  @override
+  String get recentPuffsLess => 'Nos últimos 3 dias completos, menos puffs que nos 3 anteriores.';
+
+  @override
+  String get recentPuffsMore => 'Nos últimos 3 dias completos, mais puffs que nos 3 anteriores. Um dia de cada vez.';
+
+  @override
+  String get recentPuffsSteady => 'Seu total de puffs se manteve estável nos últimos dois períodos de 3 dias.';
+
+  @override
+  String get puffTimingTitle => 'Quando você mais vapeia';
+
+  @override
+  String get puffTimingEmpty => 'Continue registrando para descobrir seus horários de maior uso.';
+
+  @override
+  String get puffTimingScope => 'Registros com horário · todo o histórico';
+
+  @override
+  String get puffTimingBalanced => 'Sem predomínio';
+
+  @override
+  String get puffTimingBalancedBody => 'Não há um período de maior uso definido.';
+
+  @override
+  String get puffTimingOvernight => 'Madrugada';
+
+  @override
+  String get puffTimingMorning => 'Manhã';
+
+  @override
+  String get puffTimingAfternoon => 'Tarde';
+
+  @override
+  String get puffTimingEvening => 'Noite';
+
+  @override
+  String get puffTimingOvernightBody => 'A madrugada é o seu período de maior uso.';
+
+  @override
+  String get puffTimingMorningBody => 'A manhã é o seu período de maior uso.';
+
+  @override
+  String get puffTimingAfternoonBody => 'A tarde é o seu período de maior uso.';
+
+  @override
+  String get puffTimingEveningBody => 'A noite é o seu período de maior uso.';
+
+  @override
+  String get authConfigMissing => 'Este build está sem a configuração da conta. Inicie o app com config/local.json.';
+
+  @override
+  String get authStorageUnavailable => 'Não foi possível acessar a sessão segura. No iOS Simulator, reinstale o build assinado com Keychain habilitado e reabra o app. Seus dados não foram apagados.';
+
+  @override
+  String get authStartupFailed => 'Não foi possível iniciar o serviço de conta. Feche e reabra o app. Se continuar, confira a configuração do build.';
+
+  @override
+  String get authCompleteFields => 'Preencha os campos válidos abaixo para continuar.';
 
   @override
   String get authEmailTitle => 'Confira seu e-mail';
@@ -32,51 +105,40 @@ class AppLocalizationsPt extends AppLocalizations {
   String get authSignupSent => 'Enviamos as instruções de confirmação para:';
 
   @override
-  String get authSignupInstructions =>
-      'Abra o link no mesmo aparelho em que iniciou o cadastro. Confira também o spam. Se este e-mail já tiver conta, tente entrar ou recuperar a senha.';
+  String get authSignupInstructions => 'Abra o link no mesmo aparelho em que iniciou o cadastro. Confira também o spam. Se este e-mail já tiver conta, tente entrar ou recuperar a senha.';
 
   @override
-  String get authRecoverySent =>
-      'Se houver uma conta com este e-mail, enviaremos um link para redefinir a senha. Confira também o spam.';
+  String get authRecoverySent => 'Se houver uma conta com este e-mail, enviaremos um link para redefinir a senha. Confira também o spam.';
 
   @override
   String get authBackToForm => 'Usar outro e-mail';
 
   @override
-  String get authNetworkError =>
-      'Não foi possível conectar. Confira sua internet e tente novamente.';
+  String get authNetworkError => 'Não foi possível conectar. Confira sua internet e tente novamente.';
 
   @override
-  String get authInvalidCredentials =>
-      'E-mail ou senha incorretos. Confira e tente novamente.';
+  String get authInvalidCredentials => 'E-mail ou senha incorretos. Confira e tente novamente.';
 
   @override
-  String get authUnconfirmed =>
-      'Confirme seu e-mail antes de entrar. Procure a mensagem de confirmação na caixa de entrada ou no spam.';
+  String get authUnconfirmed => 'Confirme seu e-mail antes de entrar. Procure a mensagem de confirmação na caixa de entrada ou no spam.';
 
   @override
-  String get authRateLimit =>
-      'Muitas tentativas em pouco tempo. Aguarde alguns minutos antes de tentar novamente.';
+  String get authRateLimit => 'Muitas tentativas em pouco tempo. Aguarde alguns minutos antes de tentar novamente.';
 
   @override
-  String get authPasswordRejected =>
-      'A senha não atende aos requisitos ou é igual à anterior. Escolha outra senha mais forte.';
+  String get authPasswordRejected => 'A senha não atende aos requisitos ou é igual à anterior. Escolha outra senha mais forte.';
 
   @override
-  String get authSignupUnavailable =>
-      'O cadastro por e-mail está indisponível no momento. Tente novamente mais tarde.';
+  String get authSignupUnavailable => 'O cadastro por e-mail está indisponível no momento. Tente novamente mais tarde.';
 
   @override
-  String get authEmailRejected =>
-      'Este e-mail não pode receber o cadastro. Confira o endereço ou tente outro e-mail.';
+  String get authEmailRejected => 'Este e-mail não pode receber o cadastro. Confira o endereço ou tente outro e-mail.';
 
   @override
-  String get authExistingAccount =>
-      'Já existe uma conta com este e-mail. Entre ou recupere sua senha.';
+  String get authExistingAccount => 'Já existe uma conta com este e-mail. Entre ou recupere sua senha.';
 
   @override
-  String get authExpiredLink =>
-      'Este link expirou ou não pôde ser validado. Solicite outro e abra no mesmo aparelho.';
+  String get authExpiredLink => 'Este link expirou ou não pôde ser validado. Solicite outro e abra no mesmo aparelho.';
 
   @override
   String get authPasswordRequired => 'Informe sua senha.';
@@ -127,16 +189,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get passwordMismatch => 'As senhas precisam ser iguais.';
 
   @override
-  String get authError =>
-      'Não foi possível concluir. Confira os dados e sua conexão.';
+  String get authError => 'Não foi possível concluir. Confira os dados e sua conexão.';
 
   @override
-  String get credentialsError =>
-      'Confira e-mail e senha. Se necessário, confirme seu e-mail.';
+  String get credentialsError => 'Confira e-mail e senha. Se necessário, confirme seu e-mail.';
 
   @override
-  String get authEmailSent =>
-      'Confira seu e-mail para continuar. Se houver uma conta elegível, você receberá as instruções.';
+  String get authEmailSent => 'Confira seu e-mail para continuar. Se houver uma conta elegível, você receberá as instruções.';
 
   @override
   String get sendRecovery => 'Enviar instruções';
@@ -148,8 +207,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get forgotPassword => 'Esqueci minha senha';
 
   @override
-  String get authSetup =>
-      'A conexão com a conta está indisponível. Confira a configuração do app e reinicie.';
+  String get authSetup => 'A conexão com a conta está indisponível. Confira a configuração do app e reinicie.';
 
   @override
   String get guestAccess => 'Continuar sem conta · desenvolvimento';
@@ -161,8 +219,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get guestAccount => 'Modo local de desenvolvimento';
 
   @override
-  String get accountEmailHint =>
-      'Sua jornada fica neste aparelho, separada por conta. Ainda não há sincronização de progresso.';
+  String get accountEmailHint => 'Sua jornada fica neste aparelho, separada por conta. Ainda não há sincronização de progresso.';
 
   @override
   String get profilePending => 'Alterações locais aguardando sincronização.';
@@ -171,8 +228,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get syncProfile => 'Sincronizar perfil';
 
   @override
-  String get profileSyncError =>
-      'Não foi possível sincronizar agora. Seus dados locais foram mantidos.';
+  String get profileSyncError => 'Não foi possível sincronizar agora. Seus dados locais foram mantidos.';
 
   @override
   String get changePhoto => 'Alterar foto';
@@ -184,12 +240,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get photoPreview => 'Sua foto';
 
   @override
-  String get photoError =>
-      'Não foi possível usar a foto. Confira a permissão da galeria e sua conexão.';
+  String get photoError => 'Não foi possível usar a foto. Confira a permissão da galeria e sua conexão.';
 
   @override
-  String get photoHint =>
-      'A foto será salva em sua conta. O enquadramento circular usa o centro da imagem.';
+  String get photoHint => 'A foto será salva em sua conta. O enquadramento circular usa o centro da imagem.';
 
   @override
   String get accountSection => 'Sua conta';
@@ -204,8 +258,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get blockTitle => 'Um espaço para cada peça.';
 
   @override
-  String get blockHint =>
-      'Complete linhas horizontais. Arraste ou selecione a peça e toque onde ela começa.';
+  String get blockHint => 'Encaixe todas as peças nos espaços.';
 
   @override
   String get blockRound => 'Rodada';
@@ -214,7 +267,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get blockPlaced => 'Peça encaixada';
 
   @override
-  String get blockRetry => 'Jogar outra rodada';
+  String get blockRetry => 'Jogar outro puzzle';
 
   @override
   String get blockNoFit => 'Essa peça não cabe aqui. Tente outro espaço.';
@@ -223,30 +276,28 @@ class AppLocalizationsPt extends AppLocalizations {
   String get blockEnd => 'A vontade passou?';
 
   @override
-  String get blockOption => 'Block Fit';
+  String get blockOption => 'Puzzle de encaixe';
 
   @override
-  String get blockOptionHint => 'Organize, encaixe, respire · até 2 min';
+  String get blockOptionHint => 'Uma forma de cada vez · 30–60 segundos';
 
   @override
   String get blockNext => 'Próxima rodada';
 
   @override
-  String get blockDone => 'Linhas completas';
+  String get blockDone => 'Tudo se encaixou.';
 
   @override
   String get plusPill => 'Plus ✦';
 
   @override
-  String get premiumUnavailable =>
-      'O Plus ainda não está disponível para compra. Explore a prévia sem cobrança.';
+  String get premiumUnavailable => 'O Plus ainda não está disponível para compra. Explore a prévia sem cobrança.';
 
   @override
   String get mascotAlt => 'Companheiro DesVape';
 
   @override
-  String get logoutHint =>
-      'Os registros ficam neste aparelho e reaparecem ao entrar nesta mesma conta.';
+  String get logoutHint => 'Os registros ficam neste aparelho e reaparecem ao entrar nesta mesma conta.';
 
   @override
   String get profileNameOnly => 'Nome';
@@ -273,8 +324,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get nameHint => 'Seu nome ou apelido';
 
   @override
-  String get personalHint =>
-      'Só neste aparelho. Você pode deixar o nome em branco.';
+  String get personalHint => 'Só neste aparelho. Você pode deixar o nome em branco.';
 
   @override
   String get avatarLabel => 'Escolha seu símbolo';
@@ -325,8 +375,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get fittingTitle => 'Cada peça, no seu lugar.';
 
   @override
-  String get fittingInstruction =>
-      'Escolha uma peça e toque no espaço com a mesma forma. Ou arraste para encaixar.';
+  String get fittingInstruction => 'Escolha uma peça e toque no espaço com a mesma forma. Ou arraste para encaixar.';
 
   @override
   String get fittingFinished => 'Tudo se encaixou. Como você está?';
@@ -356,15 +405,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get plusBenefitTitle => 'Mais apoio para o seu caminho.';
 
   @override
-  String get plusBenefitBody =>
-      'Novas formas de pausar, entender seu ritmo e seguir com intenção.';
+  String get plusBenefitBody => 'Novas formas de pausar, entender seu ritmo e seguir com intenção.';
 
   @override
   String get plusPreviewNote => 'Em planejamento · nada será cobrado';
 
   @override
-  String get plusFreeNote =>
-      'Nome, avatar, temas e ferramentas atuais continuam gratuitos.';
+  String get plusFreeNote => 'Nome, avatar, temas e ferramentas atuais continuam gratuitos.';
 
   @override
   String get plansTitle => 'Planos';
@@ -376,8 +423,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get plansHeading => 'Mais possibilidades.\nNo seu tempo.';
 
   @override
-  String get plansNotice =>
-      'Todos os recursos atuais continuam disponíveis. O Premium ainda está em planejamento.';
+  String get plansNotice => 'Todos os recursos atuais continuam disponíveis. O Premium ainda está em planejamento.';
 
   @override
   String get freePlan => 'Gratuito';
@@ -392,8 +438,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get plannedLabel => 'Planejado';
 
   @override
-  String get premiumNotice =>
-      'Recursos propostos, ainda não disponíveis. Preços e condições serão definidos antes do lançamento.';
+  String get premiumNotice => 'Recursos propostos, ainda não disponíveis. Preços e condições serão definidos antes do lançamento.';
 
   @override
   String get freeTracking => 'Registro de puffs e desfazer';
@@ -438,13 +483,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get chartReduceShort => 'Puffs por dia · traço = meta';
 
   @override
-  String get chartQuitShort => 'Horas registradas · hoje parcial';
+  String get chartQuitShort => 'Puffs por dia · hoje parcial';
 
   @override
   String get mapShort => '28 dias · toque para ver';
 
   @override
-  String get chartEmptyKey => 'Vazio: sem informação · ponto: zero';
+  String get chartEmptyKey => 'Vazio: sem informação · verde forte: zero';
 
   @override
   String get chartTimeEmptyKey => 'Vazio: sem intervalo registrado';
@@ -462,12 +507,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get focusTitle => 'Seu passo agora';
 
   @override
-  String get focusScheduled =>
-      'Seu começo está marcado. Conheça uma pausa que combine com você.';
+  String get focusScheduled => 'Seu começo está marcado. Conheça uma pausa que combine com você.';
 
   @override
-  String get focusFirstHour =>
-      'Uma hora de cada vez. Você pode começar por uma pausa.';
+  String get focusFirstHour => 'Uma hora de cada vez. Você pode começar por uma pausa.';
 
   @override
   String get focusPause => 'Se a vontade vier, escolha uma pausa.';
@@ -485,16 +528,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get journeyNarrativeTitle => 'Seu caminho está aqui.';
 
   @override
-  String get journeyNarrativeEmpty =>
-      'O primeiro passo já aconteceu: você escolheu começar.';
+  String get journeyNarrativeEmpty => 'O primeiro passo já aconteceu: você escolheu começar.';
 
   @override
   String journeyNarrative(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'Você atravessou $count vontades. Cada pausa faz parte da sua história.',
+      other: 'Você atravessou $count vontades. Cada pausa faz parte da sua história.',
       one: 'Você atravessou uma vontade. Esse passo faz parte da sua história.',
     );
     return '$_temp0';
@@ -598,33 +639,28 @@ class AppLocalizationsPt extends AppLocalizations {
   String get shortTotalLabel => 'Tempo acumulado';
 
   @override
-  String get lessIntensity => 'Menos';
+  String get lessIntensity => '0 puffs';
 
   @override
-  String get moreIntensity => 'Mais';
+  String get moreIntensity => 'Mais puffs';
 
   @override
   String get historyMap => 'Seu ritmo, dia a dia';
 
   @override
-  String get historyMapHint =>
-      'Últimos 28 dias · toque em um dia para ver o detalhe.';
+  String get historyMapHint => 'Últimos 28 dias · toque em um dia para ver o detalhe.';
 
   @override
-  String get puffChartHint =>
-      'Puffs registrados · a marca indica a meta de cada dia. Hoje é parcial.';
+  String get puffChartHint => 'Puffs registrados · a marca indica a meta de cada dia. Hoje é parcial.';
 
   @override
-  String get quitChartHint =>
-      'Horas nos intervalos registrados, não dias sem uso confirmado. Hoje é parcial.';
+  String get quitChartHint => 'Puffs registrados por dia. Zero registrado é positivo; ausência de registro não confirma zero. Hoje é parcial.';
 
   @override
-  String get heatmapPuffLegend =>
-      'Mais intensidade = mais puffs. Contorno vazio = sem informação; ponto = zero registrado.';
+  String get heatmapPuffLegend => 'Menos puffs = verde mais forte. Zero registrado recebe o maior destaque.';
 
   @override
-  String get heatmapQuitLegend =>
-      'Mais intensidade = mais horas registradas. O mapa não indica dias livres de uso.';
+  String get heatmapQuitLegend => 'Menos puffs = verde mais forte. Zero registrado recebe o maior destaque.';
 
   @override
   String hoursRecorded(String hours) {
@@ -665,8 +701,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get todayTitle => 'Seu espaço para recomeçar';
 
   @override
-  String get todaySubtitle =>
-      'Pequenos passos também contam. Este espaço está sendo preparado para você.';
+  String get todaySubtitle => 'Pequenos passos também contam. Este espaço está sendo preparado para você.';
 
   @override
   String get previewLabel => 'Prévia · em construção';
@@ -675,8 +710,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get progressTitle => 'Progresso';
 
   @override
-  String get progressDescription =>
-      'Seu caminho poderá ser acompanhado por aqui.';
+  String get progressDescription => 'Seu caminho poderá ser acompanhado por aqui.';
 
   @override
   String get goalTitle => 'Meta de hoje';
@@ -688,36 +722,31 @@ class AppLocalizationsPt extends AppLocalizations {
   String get timeTitle => 'Tempo sem vape';
 
   @override
-  String get timeDescription =>
-      'Seu tempo será mostrado aqui quando você começar.';
+  String get timeDescription => 'Seu tempo será mostrado aqui quando você começar.';
 
   @override
   String get cravingTitle => 'Estou com vontade agora';
 
   @override
-  String get cravingDescription =>
-      'Em breve, pequenas atividades para fazer uma pausa.';
+  String get cravingDescription => 'Em breve, pequenas atividades para fazer uma pausa.';
 
   @override
   String get progressPageTitle => 'Cada passo tem seu valor';
 
   @override
-  String get progressPageDescription =>
-      'Seu histórico e suas conquistas terão espaço aqui. Ainda não há registros nesta versão.';
+  String get progressPageDescription => 'Seu histórico e suas conquistas terão espaço aqui. Ainda não há registros nesta versão.';
 
   @override
   String get profilePageTitle => 'Do seu jeito';
 
   @override
-  String get profilePageDescription =>
-      'Suas preferências ficarão aqui. Esta versão funciona offline e não precisa de conta.';
+  String get profilePageDescription => 'Suas preferências ficarão aqui. Esta versão funciona offline e não precisa de conta.';
 
   @override
   String get adultNotice => 'Para pessoas com 18 anos ou mais.';
 
   @override
-  String get productNotice =>
-      'O DesVape não oferece diagnóstico nem tratamento médico.';
+  String get productNotice => 'O DesVape não oferece diagnóstico nem tratamento médico.';
 
   @override
   String get notFoundTitle => 'Página não encontrada';
@@ -729,8 +758,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get loadRetry => 'Não foi possível abrir seus dados. Tentar novamente';
 
   @override
-  String get saveError =>
-      'Não foi possível salvar. Seus registros anteriores continuam aqui. Tente novamente.';
+  String get saveError => 'Não foi possível salvar. Seus registros anteriores continuam aqui. Tente novamente.';
 
   @override
   String get saving => 'Salvando…';
@@ -739,8 +767,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get welcomeTitle => 'Seu ritmo. Seu progresso.';
 
   @override
-  String get welcomeBody =>
-      'Reduza ou pare de vapear acompanhando seu progresso de forma simples.';
+  String get welcomeBody => 'Reduza ou pare de vapear acompanhando seu progresso de forma simples.';
 
   @override
   String get startButton => 'Começar';
@@ -761,8 +788,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get reduceGoal => 'Quero reduzir';
 
   @override
-  String get quitExplanation =>
-      'Acompanhe seu tempo sem vape e suas conquistas.';
+  String get quitExplanation => 'Acompanhe seu tempo sem vape e suas conquistas.';
 
   @override
   String get reduceExplanation => 'Defina metas menores e reduza aos poucos.';
@@ -795,8 +821,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get invalidPuffs => 'Informe um número inteiro entre 1 e 100.000.';
 
   @override
-  String get invalidSpend =>
-      'Informe um valor de 0 a 1.000.000,00, sem separador de milhar.';
+  String get invalidSpend => 'Informe um valor de 0 a 1.000.000,00, sem separador de milhar.';
 
   @override
   String get startQuestion => 'Quando você quer começar?';
@@ -817,8 +842,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get futureDateHint => 'Escolha um dia futuro para começar.';
 
   @override
-  String get targetHint =>
-      'Sugerimos cerca de 20% a menos. Ajuste para o que parece possível para você.';
+  String get targetHint => 'Sugerimos cerca de 20% a menos. Ajuste para o que parece possível para você.';
 
   @override
   String get dailyTarget => 'Meta máxima de puffs por dia';
@@ -914,16 +938,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get confirmDay => 'Confirmar registros de hoje';
 
   @override
-  String get confirmedDay =>
-      'Registros de hoje confirmados. Você ainda pode adicionar puffs.';
+  String get confirmedDay => 'Registros de hoje confirmados. Você ainda pode adicionar puffs.';
 
   @override
-  String get zeroHint =>
-      'Nenhum puff registrado ainda. Confirme seus registros para distinguir zero consumo de um dia sem informação.';
+  String get zeroHint => 'Nenhum puff registrado ainda. Confirme seus registros para distinguir zero consumo de um dia sem informação.';
 
   @override
-  String get provisionalHint =>
-      'Hoje é parcial. A meta é contabilizada ao fim do dia.';
+  String get provisionalHint => 'Hoje é parcial. A meta é contabilizada ao fim do dia.';
 
   @override
   String cravingsToday(int count) {
@@ -1001,8 +1022,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get estimatedAvoided => 'Valor estimado não gasto';
 
   @override
-  String get moneyExplanation =>
-      'Estimativa pelo gasto médio informado e pelos períodos sem uso registrados. Não representa economia comprovada.';
+  String get moneyExplanation => 'Estimativa pelo gasto médio informado e pelos períodos sem uso registrados. Não representa economia comprovada.';
 
   @override
   String nextQuitMilestone(int days) {
@@ -1016,15 +1036,13 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get allMilestones =>
-      'Você alcançou os marcos iniciais. Continue no seu ritmo.';
+  String get allMilestones => 'Você alcançou os marcos iniciais. Continue no seu ritmo.';
 
   @override
   String get relapseTitle => 'Registrar uso de vape?';
 
   @override
-  String get relapseBody =>
-      'Isso não apaga o progresso que você já fez. Vamos registrar 1 puff e começar uma nova sequência agora, mantendo a anterior.';
+  String get relapseBody => 'Isso não apaga o progresso que você já fez. Vamos registrar 1 puff e começar uma nova sequência agora, mantendo a anterior.';
 
   @override
   String get relapseConfirm => 'Registrar e recomeçar';
@@ -1033,8 +1051,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get cancelButton => 'Cancelar';
 
   @override
-  String get beforeStartUse =>
-      'O uso será registrado sem alterar sua data de início.';
+  String get beforeStartUse => 'O uso será registrado sem alterar sua data de início.';
 
   @override
   String get lastSevenDays => 'Últimos 7 dias';
@@ -1063,8 +1080,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get aboveTarget => 'Acima da meta';
 
   @override
-  String get noCompletedDays =>
-      'A evolução aparecerá após o primeiro dia encerrado com registros.';
+  String get noCompletedDays => 'A evolução aparecerá após o primeiro dia encerrado com registros.';
 
   @override
   String evolutionLess(String percent) {
@@ -1077,8 +1093,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get historyHint =>
-      'Dias sem informação não contam como dias sem consumo. Uma pausa não apaga suas conquistas.';
+  String get historyHint => 'Dias sem informação não contam como dias sem consumo. Uma pausa não apaga suas conquistas.';
 
   @override
   String get totalQuitTime => 'Tempo acumulado sem vape';
@@ -1106,8 +1121,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get achievementsTitle => 'Conquistas pessoais';
 
   @override
-  String get noAchievements =>
-      'Suas conquistas aparecerão aqui, um passo de cada vez.';
+  String get noAchievements => 'Suas conquistas aparecerão aqui, um passo de cada vez.';
 
   @override
   String get firstRecordAward => 'Primeiro registro';
@@ -1151,8 +1165,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get breatheOut => 'Solte o ar devagar';
 
   @override
-  String get breatheOwnPace =>
-      'Respire como for confortável. Ou só acompanhe o tempo.';
+  String get breatheOwnPace => 'Respire como for confortável. Ou só acompanhe o tempo.';
 
   @override
   String secondsRemaining(int seconds) {
@@ -1172,19 +1185,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get cravingDone => 'Consegui passar por essa vontade';
 
   @override
-  String get cravingFeedback =>
-      'Você deu espaço a essa pausa. Um passo de cada vez.';
+  String get cravingFeedback => 'Você deu espaço a essa pausa. Um passo de cada vez.';
 
   @override
   String get leavePause => 'Voltar sem registrar';
 
   @override
-  String get profileLocal =>
-      'Sua jornada fica neste aparelho. Na conta, apenas nome e foto são sincronizados.';
+  String get profileLocal => 'Sua jornada fica neste aparelho. Na conta, apenas nome e foto são sincronizados.';
 
   @override
-  String get notificationsNotEnabled =>
-      'Notificações não ativadas. Nenhuma permissão foi solicitada.';
+  String get notificationsNotEnabled => 'Notificações não ativadas. Nenhuma permissão foi solicitada.';
 
   @override
   String profileGoal(String goal) {
@@ -1203,34 +1213,30 @@ class AppLocalizationsPt extends AppLocalizations {
   String get paywallTitle => 'Continue sua jornada';
 
   @override
-  String get paywallSubtitle =>
-      'Tenha o DesVape ao seu lado enquanto você reduz ou deixa o vape.';
+  String get paywallSubtitle => 'Tenha o DesVape ao seu lado enquanto você reduz ou deixa o vape.';
 
   @override
   String get paywallProgress => 'Acompanhe seu progresso';
 
   @override
-  String get paywallCraving => 'Ferramentas para momentos de vontade';
+  String get paywallCraving => 'Supere momentos de vontade';
 
   @override
   String get paywallGoals => 'Metas e conquistas';
 
   @override
-  String get paywallHistory => 'Histórico da sua jornada';
+  String get paywallHistory => 'Veja sua evolução ao longo do tempo';
 
   @override
   String trialPreview(int days) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: '$days dias grátis · prévia',
-      one: '1 dia grátis · prévia',
+      other: '$days dias grátis',
+      one: '1 dia grátis',
     );
     return '$_temp0';
   }
-
-  @override
-  String get annualPlan => 'Anual';
 
   @override
   String get monthlyPlan => 'Mensal';
@@ -1242,12 +1248,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get pricePending => 'Preço ainda não definido';
 
   @override
-  String get billingPreviewNotice =>
-      'Prévia de assinatura. Nenhuma compra ou trial será iniciado nesta versão.';
+  String get billingPreviewNotice => 'Prévia de assinatura. Nenhuma compra ou trial será iniciado nesta versão.';
 
   @override
-  String get billingTermsPreview =>
-      'Na versão com cobrança: renovação automática após o trial, pelo preço exibido pela loja. Cancele quando quiser nas configurações da loja.';
+  String get billingTermsPreview => 'Após o período grátis, a assinatura será renovada automaticamente. Cancele quando quiser.';
 
   @override
   String get trialUnavailable => 'Trial disponível em breve';
@@ -1256,8 +1260,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get restorePurchases => 'Restaurar compras';
 
   @override
-  String get restoreUnavailable =>
-      'A restauração estará disponível quando as compras forem integradas.';
+  String get restoreUnavailable => 'A restauração estará disponível quando as compras forem integradas.';
 
   @override
   String get restoreNoAccess => 'Nenhuma assinatura ativa foi encontrada.';
@@ -1266,8 +1269,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get developmentContinue => 'Testar o app · modo desenvolvimento';
 
   @override
-  String get developmentAccessHint =>
-      'Acesso temporário para testar. Não é trial nem assinatura.';
+  String get developmentAccessHint => 'Acesso temporário para testar. Não é trial nem assinatura.';
 
   @override
   String get backToApp => 'Voltar ao app';
@@ -1291,35 +1293,319 @@ class AppLocalizationsPt extends AppLocalizations {
   String get subscriptionPreview => 'Acesso de desenvolvimento';
 
   @override
-  String get subscriptionLoadFailed =>
-      'Não foi possível verificar seu acesso. Tente novamente.';
+  String get subscriptionLoadFailed => 'Não foi possível verificar seu acesso. Tente novamente.';
 
   @override
   String get subscriptionRetry => 'Verificar acesso';
 
   @override
   String get paywallStartingPoint => 'Seu ponto de partida';
+
+  @override
+  String get blockTapHint => 'Toque na peça e depois no espaço. Toque na peça encaixada para retirá-la.';
+
+  @override
+  String get blockOccupied => 'Ocupado';
+
+  @override
+  String get blockEmpty => 'Livre';
+
+  @override
+  String get urgeYes => 'Sim, passou';
+
+  @override
+  String get urgeNotYet => 'Ainda não';
+
+  @override
+  String get myReasons => 'Meus motivos';
+
+  @override
+  String get rememberReasons => 'O que fez você começar? Reserve um momento para lembrar por que essa mudança importa para você.';
+
+  @override
+  String trialFullAccess(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days dias grátis para usar o DesVape completo.',
+      one: '1 dia grátis para usar o DesVape completo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String startTrialDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Começar $days dias grátis',
+      one: 'Começar 1 dia grátis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bestChoice => 'Melhor escolha';
+
+  @override
+  String get billingPreviewBadge => 'Prévia · sem cobrança';
+
+  @override
+  String get quarterlyPlan => 'Trimestral';
+
+  @override
+  String get blockRemove => 'Retirar peça';
+
+  @override
+  String get blockOutside => 'Fora da forma';
+
+  @override
+  String get activityHubTitle => 'Ocupar minha cabeça';
+
+  @override
+  String get activityHubSubtitle => 'Atividades rápidas para mudar o foco por alguns minutos.';
+
+  @override
+  String get activityShortSession => 'Uma partida curta';
+
+  @override
+  String get activityDuration => 'Aproximadamente 2–4 minutos';
+
+  @override
+  String get activityContinue => 'Continuar jogando';
+
+  @override
+  String get pathsTitle => 'Caminhos';
+
+  @override
+  String get pathsDescription => 'Gire as peças e ligue a entrada à saída.';
+
+  @override
+  String get shapesTitle => 'Formas';
+
+  @override
+  String get shapesDescription => 'Encaixe todas as peças na silhueta.';
+
+  @override
+  String get gardenTitle => 'Jardim de Pares';
+
+  @override
+  String get gardenDescription => 'Encontre os pares e exercite a memória.';
+
+  @override
+  String get detailsTitle => 'Detalhes';
+
+  @override
+  String get detailsDescription => 'Encontre objetos escondidos na cena.';
+
+  @override
+  String get activityUndo => 'Desfazer';
+
+  @override
+  String get activityReset => 'Recomeçar';
+
+  @override
+  String get activityHint => 'Dica';
+
+  @override
+  String get activitySkip => 'Pular fase';
+
+  @override
+  String get activityEntry => 'Entrada';
+
+  @override
+  String get activityExit => 'Saída';
+
+  @override
+  String activityPhase(int current, int total) {
+    return 'Fase $current de $total';
+  }
+
+  @override
+  String pathCell(int row, int column) {
+    return 'Peça na linha $row, coluna $column. Toque para girar.';
+  }
+
+  @override
+  String gardenPairs(int found, int total) {
+    return '$found de $total pares encontrados';
+  }
+
+  @override
+  String get activityRetry => 'Tentar novamente';
+
+  @override
+  String get activitySaveError => 'Não foi possível salvar agora. Seu progresso nesta tela foi mantido.';
+
+  @override
+  String get activityAssetError => 'Não foi possível abrir a cena.';
+
+  @override
+  String get activityLevels => 'Fases';
+
+  @override
+  String get activitySkipped => 'Outro desafio, no seu ritmo.';
+
+  @override
+  String get activityComplete => 'Fase concluída';
+
+  @override
+  String get activityNext => 'Próxima fase';
+
+  @override
+  String get activityFinishSession => 'Encerrar por aqui';
+
+  @override
+  String get activityCheckIn => 'Como está a vontade agora?';
+
+  @override
+  String get activityPassed => 'Passou';
+
+  @override
+  String get activityReduced => 'Diminuiu';
+
+  @override
+  String get activityStrong => 'Ainda está forte';
+
+  @override
+  String get activityOneMore => 'Continuar por mais uma fase';
+
+  @override
+  String get activityOtherGame => 'Outro jogo';
+
+  @override
+  String get detailsSceneLabel => 'Cena ilustrada para explorar. Amplie para procurar os objetos.';
+
+  @override
+  String get detailsZoom => 'Amplie com dois dedos e explore a cena.';
+
+  @override
+  String get objectKey => 'Chave';
+
+  @override
+  String get objectBlueCup => 'Xícara azul';
+
+  @override
+  String get objectScissors => 'Tesoura';
+
+  @override
+  String get objectWateringCan => 'Regador';
+
+  @override
+  String get objectButterfly => 'Borboleta';
+
+  @override
+  String get objectApple => 'Maçã';
+
+  @override
+  String get objectBird => 'Pássaro';
+
+  @override
+  String get objectBook => 'Livro';
+
+  @override
+  String get objectOchreBook => 'Livro amarelo fechado';
+
+  @override
+  String get objectWhiteCup => 'Xícara branca';
+
+  @override
+  String get objectShell => 'Concha';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
 class AppLocalizationsPtBr extends AppLocalizationsPt {
-  AppLocalizationsPtBr() : super('pt_BR');
+  AppLocalizationsPtBr(): super('pt_BR');
 
   @override
-  String get authConfigMissing =>
-      'Este build está sem a configuração da conta. Inicie o app com config/local.json.';
+  String get reasonsPrivate => 'Só seus. Guardados neste aparelho.';
 
   @override
-  String get authStorageUnavailable =>
-      'Não foi possível acessar a sessão segura. No iOS Simulator, reinstale o build assinado com Keychain habilitado e reabra o app. Seus dados não foram apagados.';
+  String get reasonsEmpty => 'O que faz essa jornada valer a pena para você?';
 
   @override
-  String get authStartupFailed =>
-      'Não foi possível iniciar o serviço de conta. Feche e reabra o app. Se continuar, confira a configuração do build.';
+  String get reasonLabel => 'Meu motivo';
 
   @override
-  String get authCompleteFields =>
-      'Preencha os campos válidos abaixo para continuar.';
+  String get removeReason => 'Remover motivo';
+
+  @override
+  String get addReason => 'Adicionar motivo';
+
+  @override
+  String get saveReasons => 'Guardar meus motivos';
+
+  @override
+  String get editReasons => 'Editar meus motivos';
+
+  @override
+  String get rememberYourReasons => 'Lembre por que você começou';
+
+  @override
+  String get mascotSoundLabel => 'Som do pinguim';
+
+  @override
+  String get mascotSoundHint => 'Um piu discreto ao tocar.';
+
+  @override
+  String get recentPuffsLess => 'Nos últimos 3 dias completos, menos puffs que nos 3 anteriores.';
+
+  @override
+  String get recentPuffsMore => 'Nos últimos 3 dias completos, mais puffs que nos 3 anteriores. Um dia de cada vez.';
+
+  @override
+  String get recentPuffsSteady => 'Seu total de puffs se manteve estável nos últimos dois períodos de 3 dias.';
+
+  @override
+  String get puffTimingTitle => 'Quando você mais vapeia';
+
+  @override
+  String get puffTimingEmpty => 'Continue registrando para descobrir seus horários de maior uso.';
+
+  @override
+  String get puffTimingScope => 'Registros com horário · todo o histórico';
+
+  @override
+  String get puffTimingBalanced => 'Sem predomínio';
+
+  @override
+  String get puffTimingBalancedBody => 'Não há um período de maior uso definido.';
+
+  @override
+  String get puffTimingOvernight => 'Madrugada';
+
+  @override
+  String get puffTimingMorning => 'Manhã';
+
+  @override
+  String get puffTimingAfternoon => 'Tarde';
+
+  @override
+  String get puffTimingEvening => 'Noite';
+
+  @override
+  String get puffTimingOvernightBody => 'A madrugada é o seu período de maior uso.';
+
+  @override
+  String get puffTimingMorningBody => 'A manhã é o seu período de maior uso.';
+
+  @override
+  String get puffTimingAfternoonBody => 'A tarde é o seu período de maior uso.';
+
+  @override
+  String get puffTimingEveningBody => 'A noite é o seu período de maior uso.';
+
+  @override
+  String get authConfigMissing => 'Este build está sem a configuração da conta. Inicie o app com config/local.json.';
+
+  @override
+  String get authStorageUnavailable => 'Não foi possível acessar a sessão segura. No iOS Simulator, reinstale o build assinado com Keychain habilitado e reabra o app. Seus dados não foram apagados.';
+
+  @override
+  String get authStartupFailed => 'Não foi possível iniciar o serviço de conta. Feche e reabra o app. Se continuar, confira a configuração do build.';
+
+  @override
+  String get authCompleteFields => 'Preencha os campos válidos abaixo para continuar.';
 
   @override
   String get authEmailTitle => 'Confira seu e-mail';
@@ -1328,51 +1614,40 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get authSignupSent => 'Enviamos as instruções de confirmação para:';
 
   @override
-  String get authSignupInstructions =>
-      'Abra o link no mesmo aparelho em que iniciou o cadastro. Confira também o spam. Se este e-mail já tiver conta, tente entrar ou recuperar a senha.';
+  String get authSignupInstructions => 'Abra o link no mesmo aparelho em que iniciou o cadastro. Confira também o spam. Se este e-mail já tiver conta, tente entrar ou recuperar a senha.';
 
   @override
-  String get authRecoverySent =>
-      'Se houver uma conta com este e-mail, enviaremos um link para redefinir a senha. Confira também o spam.';
+  String get authRecoverySent => 'Se houver uma conta com este e-mail, enviaremos um link para redefinir a senha. Confira também o spam.';
 
   @override
   String get authBackToForm => 'Usar outro e-mail';
 
   @override
-  String get authNetworkError =>
-      'Não foi possível conectar. Confira sua internet e tente novamente.';
+  String get authNetworkError => 'Não foi possível conectar. Confira sua internet e tente novamente.';
 
   @override
-  String get authInvalidCredentials =>
-      'E-mail ou senha incorretos. Confira e tente novamente.';
+  String get authInvalidCredentials => 'E-mail ou senha incorretos. Confira e tente novamente.';
 
   @override
-  String get authUnconfirmed =>
-      'Confirme seu e-mail antes de entrar. Procure a mensagem de confirmação na caixa de entrada ou no spam.';
+  String get authUnconfirmed => 'Confirme seu e-mail antes de entrar. Procure a mensagem de confirmação na caixa de entrada ou no spam.';
 
   @override
-  String get authRateLimit =>
-      'Muitas tentativas em pouco tempo. Aguarde alguns minutos antes de tentar novamente.';
+  String get authRateLimit => 'Muitas tentativas em pouco tempo. Aguarde alguns minutos antes de tentar novamente.';
 
   @override
-  String get authPasswordRejected =>
-      'A senha não atende aos requisitos ou é igual à anterior. Escolha outra senha mais forte.';
+  String get authPasswordRejected => 'A senha não atende aos requisitos ou é igual à anterior. Escolha outra senha mais forte.';
 
   @override
-  String get authSignupUnavailable =>
-      'O cadastro por e-mail está indisponível no momento. Tente novamente mais tarde.';
+  String get authSignupUnavailable => 'O cadastro por e-mail está indisponível no momento. Tente novamente mais tarde.';
 
   @override
-  String get authEmailRejected =>
-      'Este e-mail não pode receber o cadastro. Confira o endereço ou tente outro e-mail.';
+  String get authEmailRejected => 'Este e-mail não pode receber o cadastro. Confira o endereço ou tente outro e-mail.';
 
   @override
-  String get authExistingAccount =>
-      'Já existe uma conta com este e-mail. Entre ou recupere sua senha.';
+  String get authExistingAccount => 'Já existe uma conta com este e-mail. Entre ou recupere sua senha.';
 
   @override
-  String get authExpiredLink =>
-      'Este link expirou ou não pôde ser validado. Solicite outro e abra no mesmo aparelho.';
+  String get authExpiredLink => 'Este link expirou ou não pôde ser validado. Solicite outro e abra no mesmo aparelho.';
 
   @override
   String get authPasswordRequired => 'Informe sua senha.';
@@ -1423,16 +1698,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get passwordMismatch => 'As senhas precisam ser iguais.';
 
   @override
-  String get authError =>
-      'Não foi possível concluir. Confira os dados e sua conexão.';
+  String get authError => 'Não foi possível concluir. Confira os dados e sua conexão.';
 
   @override
-  String get credentialsError =>
-      'Confira e-mail e senha. Se necessário, confirme seu e-mail.';
+  String get credentialsError => 'Confira e-mail e senha. Se necessário, confirme seu e-mail.';
 
   @override
-  String get authEmailSent =>
-      'Confira seu e-mail para continuar. Se houver uma conta elegível, você receberá as instruções.';
+  String get authEmailSent => 'Confira seu e-mail para continuar. Se houver uma conta elegível, você receberá as instruções.';
 
   @override
   String get sendRecovery => 'Enviar instruções';
@@ -1444,8 +1716,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get forgotPassword => 'Esqueci minha senha';
 
   @override
-  String get authSetup =>
-      'A conexão com a conta está indisponível. Confira a configuração do app e reinicie.';
+  String get authSetup => 'A conexão com a conta está indisponível. Confira a configuração do app e reinicie.';
 
   @override
   String get guestAccess => 'Continuar sem conta · desenvolvimento';
@@ -1457,8 +1728,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get guestAccount => 'Modo local de desenvolvimento';
 
   @override
-  String get accountEmailHint =>
-      'Sua jornada fica neste aparelho, separada por conta. Ainda não há sincronização de progresso.';
+  String get accountEmailHint => 'Sua jornada fica neste aparelho, separada por conta. Ainda não há sincronização de progresso.';
 
   @override
   String get profilePending => 'Alterações locais aguardando sincronização.';
@@ -1467,8 +1737,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get syncProfile => 'Sincronizar perfil';
 
   @override
-  String get profileSyncError =>
-      'Não foi possível sincronizar agora. Seus dados locais foram mantidos.';
+  String get profileSyncError => 'Não foi possível sincronizar agora. Seus dados locais foram mantidos.';
 
   @override
   String get changePhoto => 'Alterar foto';
@@ -1480,12 +1749,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get photoPreview => 'Sua foto';
 
   @override
-  String get photoError =>
-      'Não foi possível usar a foto. Confira a permissão da galeria e sua conexão.';
+  String get photoError => 'Não foi possível usar a foto. Confira a permissão da galeria e sua conexão.';
 
   @override
-  String get photoHint =>
-      'A foto será salva em sua conta. O enquadramento circular usa o centro da imagem.';
+  String get photoHint => 'A foto será salva em sua conta. O enquadramento circular usa o centro da imagem.';
 
   @override
   String get accountSection => 'Sua conta';
@@ -1500,8 +1767,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get blockTitle => 'Um espaço para cada peça.';
 
   @override
-  String get blockHint =>
-      'Complete linhas horizontais. Arraste ou selecione a peça e toque onde ela começa.';
+  String get blockHint => 'Encaixe todas as peças nos espaços.';
 
   @override
   String get blockRound => 'Rodada';
@@ -1510,7 +1776,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get blockPlaced => 'Peça encaixada';
 
   @override
-  String get blockRetry => 'Jogar outra rodada';
+  String get blockRetry => 'Jogar outro puzzle';
 
   @override
   String get blockNoFit => 'Essa peça não cabe aqui. Tente outro espaço.';
@@ -1519,30 +1785,28 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get blockEnd => 'A vontade passou?';
 
   @override
-  String get blockOption => 'Block Fit';
+  String get blockOption => 'Puzzle de encaixe';
 
   @override
-  String get blockOptionHint => 'Organize, encaixe, respire · até 2 min';
+  String get blockOptionHint => 'Uma forma de cada vez · 30–60 segundos';
 
   @override
   String get blockNext => 'Próxima rodada';
 
   @override
-  String get blockDone => 'Linhas completas';
+  String get blockDone => 'Tudo se encaixou.';
 
   @override
   String get plusPill => 'Plus ✦';
 
   @override
-  String get premiumUnavailable =>
-      'O Plus ainda não está disponível para compra. Explore a prévia sem cobrança.';
+  String get premiumUnavailable => 'O Plus ainda não está disponível para compra. Explore a prévia sem cobrança.';
 
   @override
   String get mascotAlt => 'Companheiro DesVape';
 
   @override
-  String get logoutHint =>
-      'Os registros ficam neste aparelho e reaparecem ao entrar nesta mesma conta.';
+  String get logoutHint => 'Os registros ficam neste aparelho e reaparecem ao entrar nesta mesma conta.';
 
   @override
   String get profileNameOnly => 'Nome';
@@ -1569,8 +1833,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get nameHint => 'Seu nome ou apelido';
 
   @override
-  String get personalHint =>
-      'Só neste aparelho. Você pode deixar o nome em branco.';
+  String get personalHint => 'Só neste aparelho. Você pode deixar o nome em branco.';
 
   @override
   String get avatarLabel => 'Escolha seu símbolo';
@@ -1621,8 +1884,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get fittingTitle => 'Cada peça, no seu lugar.';
 
   @override
-  String get fittingInstruction =>
-      'Escolha uma peça e toque no espaço com a mesma forma. Ou arraste para encaixar.';
+  String get fittingInstruction => 'Escolha uma peça e toque no espaço com a mesma forma. Ou arraste para encaixar.';
 
   @override
   String get fittingFinished => 'Tudo se encaixou. Como você está?';
@@ -1652,15 +1914,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get plusBenefitTitle => 'Mais apoio para o seu caminho.';
 
   @override
-  String get plusBenefitBody =>
-      'Novas formas de pausar, entender seu ritmo e seguir com intenção.';
+  String get plusBenefitBody => 'Novas formas de pausar, entender seu ritmo e seguir com intenção.';
 
   @override
   String get plusPreviewNote => 'Em planejamento · nada será cobrado';
 
   @override
-  String get plusFreeNote =>
-      'Nome, avatar, temas e ferramentas atuais continuam gratuitos.';
+  String get plusFreeNote => 'Nome, avatar, temas e ferramentas atuais continuam gratuitos.';
 
   @override
   String get plansTitle => 'Planos';
@@ -1672,8 +1932,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get plansHeading => 'Mais possibilidades.\nNo seu tempo.';
 
   @override
-  String get plansNotice =>
-      'Todos os recursos atuais continuam disponíveis. O Premium ainda está em planejamento.';
+  String get plansNotice => 'Todos os recursos atuais continuam disponíveis. O Premium ainda está em planejamento.';
 
   @override
   String get freePlan => 'Gratuito';
@@ -1688,8 +1947,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get plannedLabel => 'Planejado';
 
   @override
-  String get premiumNotice =>
-      'Recursos propostos, ainda não disponíveis. Preços e condições serão definidos antes do lançamento.';
+  String get premiumNotice => 'Recursos propostos, ainda não disponíveis. Preços e condições serão definidos antes do lançamento.';
 
   @override
   String get freeTracking => 'Registro de puffs e desfazer';
@@ -1734,13 +1992,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get chartReduceShort => 'Puffs por dia · traço = meta';
 
   @override
-  String get chartQuitShort => 'Horas registradas · hoje parcial';
+  String get chartQuitShort => 'Puffs por dia · hoje parcial';
 
   @override
   String get mapShort => '28 dias · toque para ver';
 
   @override
-  String get chartEmptyKey => 'Vazio: sem informação · ponto: zero';
+  String get chartEmptyKey => 'Vazio: sem informação · verde forte: zero';
 
   @override
   String get chartTimeEmptyKey => 'Vazio: sem intervalo registrado';
@@ -1758,12 +2016,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get focusTitle => 'Seu passo agora';
 
   @override
-  String get focusScheduled =>
-      'Seu começo está marcado. Conheça uma pausa que combine com você.';
+  String get focusScheduled => 'Seu começo está marcado. Conheça uma pausa que combine com você.';
 
   @override
-  String get focusFirstHour =>
-      'Uma hora de cada vez. Você pode começar por uma pausa.';
+  String get focusFirstHour => 'Uma hora de cada vez. Você pode começar por uma pausa.';
 
   @override
   String get focusPause => 'Se a vontade vier, escolha uma pausa.';
@@ -1781,16 +2037,14 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get journeyNarrativeTitle => 'Seu caminho está aqui.';
 
   @override
-  String get journeyNarrativeEmpty =>
-      'O primeiro passo já aconteceu: você escolheu começar.';
+  String get journeyNarrativeEmpty => 'O primeiro passo já aconteceu: você escolheu começar.';
 
   @override
   String journeyNarrative(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'Você atravessou $count vontades. Cada pausa faz parte da sua história.',
+      other: 'Você atravessou $count vontades. Cada pausa faz parte da sua história.',
       one: 'Você atravessou uma vontade. Esse passo faz parte da sua história.',
     );
     return '$_temp0';
@@ -1894,33 +2148,28 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get shortTotalLabel => 'Tempo acumulado';
 
   @override
-  String get lessIntensity => 'Menos';
+  String get lessIntensity => '0 puffs';
 
   @override
-  String get moreIntensity => 'Mais';
+  String get moreIntensity => 'Mais puffs';
 
   @override
   String get historyMap => 'Seu ritmo, dia a dia';
 
   @override
-  String get historyMapHint =>
-      'Últimos 28 dias · toque em um dia para ver o detalhe.';
+  String get historyMapHint => 'Últimos 28 dias · toque em um dia para ver o detalhe.';
 
   @override
-  String get puffChartHint =>
-      'Puffs registrados · a marca indica a meta de cada dia. Hoje é parcial.';
+  String get puffChartHint => 'Puffs registrados · a marca indica a meta de cada dia. Hoje é parcial.';
 
   @override
-  String get quitChartHint =>
-      'Horas nos intervalos registrados, não dias sem uso confirmado. Hoje é parcial.';
+  String get quitChartHint => 'Puffs registrados por dia. Zero registrado é positivo; ausência de registro não confirma zero. Hoje é parcial.';
 
   @override
-  String get heatmapPuffLegend =>
-      'Mais intensidade = mais puffs. Contorno vazio = sem informação; ponto = zero registrado.';
+  String get heatmapPuffLegend => 'Menos puffs = verde mais forte. Zero registrado recebe o maior destaque.';
 
   @override
-  String get heatmapQuitLegend =>
-      'Mais intensidade = mais horas registradas. O mapa não indica dias livres de uso.';
+  String get heatmapQuitLegend => 'Menos puffs = verde mais forte. Zero registrado recebe o maior destaque.';
 
   @override
   String hoursRecorded(String hours) {
@@ -1961,8 +2210,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get todayTitle => 'Seu espaço para recomeçar';
 
   @override
-  String get todaySubtitle =>
-      'Pequenos passos também contam. Este espaço está sendo preparado para você.';
+  String get todaySubtitle => 'Pequenos passos também contam. Este espaço está sendo preparado para você.';
 
   @override
   String get previewLabel => 'Prévia · em construção';
@@ -1971,8 +2219,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get progressTitle => 'Progresso';
 
   @override
-  String get progressDescription =>
-      'Seu caminho poderá ser acompanhado por aqui.';
+  String get progressDescription => 'Seu caminho poderá ser acompanhado por aqui.';
 
   @override
   String get goalTitle => 'Meta de hoje';
@@ -1984,36 +2231,31 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get timeTitle => 'Tempo sem vape';
 
   @override
-  String get timeDescription =>
-      'Seu tempo será mostrado aqui quando você começar.';
+  String get timeDescription => 'Seu tempo será mostrado aqui quando você começar.';
 
   @override
   String get cravingTitle => 'Estou com vontade agora';
 
   @override
-  String get cravingDescription =>
-      'Em breve, pequenas atividades para fazer uma pausa.';
+  String get cravingDescription => 'Em breve, pequenas atividades para fazer uma pausa.';
 
   @override
   String get progressPageTitle => 'Cada passo tem seu valor';
 
   @override
-  String get progressPageDescription =>
-      'Seu histórico e suas conquistas terão espaço aqui. Ainda não há registros nesta versão.';
+  String get progressPageDescription => 'Seu histórico e suas conquistas terão espaço aqui. Ainda não há registros nesta versão.';
 
   @override
   String get profilePageTitle => 'Do seu jeito';
 
   @override
-  String get profilePageDescription =>
-      'Suas preferências ficarão aqui. Esta versão funciona offline e não precisa de conta.';
+  String get profilePageDescription => 'Suas preferências ficarão aqui. Esta versão funciona offline e não precisa de conta.';
 
   @override
   String get adultNotice => 'Para pessoas com 18 anos ou mais.';
 
   @override
-  String get productNotice =>
-      'O DesVape não oferece diagnóstico nem tratamento médico.';
+  String get productNotice => 'O DesVape não oferece diagnóstico nem tratamento médico.';
 
   @override
   String get notFoundTitle => 'Página não encontrada';
@@ -2025,8 +2267,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get loadRetry => 'Não foi possível abrir seus dados. Tentar novamente';
 
   @override
-  String get saveError =>
-      'Não foi possível salvar. Seus registros anteriores continuam aqui. Tente novamente.';
+  String get saveError => 'Não foi possível salvar. Seus registros anteriores continuam aqui. Tente novamente.';
 
   @override
   String get saving => 'Salvando…';
@@ -2035,8 +2276,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get welcomeTitle => 'Seu ritmo. Seu progresso.';
 
   @override
-  String get welcomeBody =>
-      'Reduza ou pare de vapear acompanhando seu progresso de forma simples.';
+  String get welcomeBody => 'Reduza ou pare de vapear acompanhando seu progresso de forma simples.';
 
   @override
   String get startButton => 'Começar';
@@ -2057,8 +2297,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get reduceGoal => 'Quero reduzir';
 
   @override
-  String get quitExplanation =>
-      'Acompanhe seu tempo sem vape e suas conquistas.';
+  String get quitExplanation => 'Acompanhe seu tempo sem vape e suas conquistas.';
 
   @override
   String get reduceExplanation => 'Defina metas menores e reduza aos poucos.';
@@ -2091,8 +2330,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get invalidPuffs => 'Informe um número inteiro entre 1 e 100.000.';
 
   @override
-  String get invalidSpend =>
-      'Informe um valor de 0 a 1.000.000,00, sem separador de milhar.';
+  String get invalidSpend => 'Informe um valor de 0 a 1.000.000,00, sem separador de milhar.';
 
   @override
   String get startQuestion => 'Quando você quer começar?';
@@ -2113,8 +2351,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get futureDateHint => 'Escolha um dia futuro para começar.';
 
   @override
-  String get targetHint =>
-      'Sugerimos cerca de 20% a menos. Ajuste para o que parece possível para você.';
+  String get targetHint => 'Sugerimos cerca de 20% a menos. Ajuste para o que parece possível para você.';
 
   @override
   String get dailyTarget => 'Meta máxima de puffs por dia';
@@ -2210,16 +2447,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get confirmDay => 'Confirmar registros de hoje';
 
   @override
-  String get confirmedDay =>
-      'Registros de hoje confirmados. Você ainda pode adicionar puffs.';
+  String get confirmedDay => 'Registros de hoje confirmados. Você ainda pode adicionar puffs.';
 
   @override
-  String get zeroHint =>
-      'Nenhum puff registrado ainda. Confirme seus registros para distinguir zero consumo de um dia sem informação.';
+  String get zeroHint => 'Nenhum puff registrado ainda. Confirme seus registros para distinguir zero consumo de um dia sem informação.';
 
   @override
-  String get provisionalHint =>
-      'Hoje é parcial. A meta é contabilizada ao fim do dia.';
+  String get provisionalHint => 'Hoje é parcial. A meta é contabilizada ao fim do dia.';
 
   @override
   String cravingsToday(int count) {
@@ -2297,8 +2531,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get estimatedAvoided => 'Valor estimado não gasto';
 
   @override
-  String get moneyExplanation =>
-      'Estimativa pelo gasto médio informado e pelos períodos sem uso registrados. Não representa economia comprovada.';
+  String get moneyExplanation => 'Estimativa pelo gasto médio informado e pelos períodos sem uso registrados. Não representa economia comprovada.';
 
   @override
   String nextQuitMilestone(int days) {
@@ -2312,15 +2545,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   }
 
   @override
-  String get allMilestones =>
-      'Você alcançou os marcos iniciais. Continue no seu ritmo.';
+  String get allMilestones => 'Você alcançou os marcos iniciais. Continue no seu ritmo.';
 
   @override
   String get relapseTitle => 'Registrar uso de vape?';
 
   @override
-  String get relapseBody =>
-      'Isso não apaga o progresso que você já fez. Vamos registrar 1 puff e começar uma nova sequência agora, mantendo a anterior.';
+  String get relapseBody => 'Isso não apaga o progresso que você já fez. Vamos registrar 1 puff e começar uma nova sequência agora, mantendo a anterior.';
 
   @override
   String get relapseConfirm => 'Registrar e recomeçar';
@@ -2329,8 +2560,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get cancelButton => 'Cancelar';
 
   @override
-  String get beforeStartUse =>
-      'O uso será registrado sem alterar sua data de início.';
+  String get beforeStartUse => 'O uso será registrado sem alterar sua data de início.';
 
   @override
   String get lastSevenDays => 'Últimos 7 dias';
@@ -2359,8 +2589,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get aboveTarget => 'Acima da meta';
 
   @override
-  String get noCompletedDays =>
-      'A evolução aparecerá após o primeiro dia encerrado com registros.';
+  String get noCompletedDays => 'A evolução aparecerá após o primeiro dia encerrado com registros.';
 
   @override
   String evolutionLess(String percent) {
@@ -2373,8 +2602,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   }
 
   @override
-  String get historyHint =>
-      'Dias sem informação não contam como dias sem consumo. Uma pausa não apaga suas conquistas.';
+  String get historyHint => 'Dias sem informação não contam como dias sem consumo. Uma pausa não apaga suas conquistas.';
 
   @override
   String get totalQuitTime => 'Tempo acumulado sem vape';
@@ -2402,8 +2630,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get achievementsTitle => 'Conquistas pessoais';
 
   @override
-  String get noAchievements =>
-      'Suas conquistas aparecerão aqui, um passo de cada vez.';
+  String get noAchievements => 'Suas conquistas aparecerão aqui, um passo de cada vez.';
 
   @override
   String get firstRecordAward => 'Primeiro registro';
@@ -2447,8 +2674,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get breatheOut => 'Solte o ar devagar';
 
   @override
-  String get breatheOwnPace =>
-      'Respire como for confortável. Ou só acompanhe o tempo.';
+  String get breatheOwnPace => 'Respire como for confortável. Ou só acompanhe o tempo.';
 
   @override
   String secondsRemaining(int seconds) {
@@ -2468,19 +2694,16 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get cravingDone => 'Consegui passar por essa vontade';
 
   @override
-  String get cravingFeedback =>
-      'Você deu espaço a essa pausa. Um passo de cada vez.';
+  String get cravingFeedback => 'Você deu espaço a essa pausa. Um passo de cada vez.';
 
   @override
   String get leavePause => 'Voltar sem registrar';
 
   @override
-  String get profileLocal =>
-      'Sua jornada fica neste aparelho. Na conta, apenas nome e foto são sincronizados.';
+  String get profileLocal => 'Sua jornada fica neste aparelho. Na conta, apenas nome e foto são sincronizados.';
 
   @override
-  String get notificationsNotEnabled =>
-      'Notificações não ativadas. Nenhuma permissão foi solicitada.';
+  String get notificationsNotEnabled => 'Notificações não ativadas. Nenhuma permissão foi solicitada.';
 
   @override
   String profileGoal(String goal) {
@@ -2499,34 +2722,30 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get paywallTitle => 'Continue sua jornada';
 
   @override
-  String get paywallSubtitle =>
-      'Tenha o DesVape ao seu lado enquanto você reduz ou deixa o vape.';
+  String get paywallSubtitle => 'Tenha o DesVape ao seu lado enquanto você reduz ou deixa o vape.';
 
   @override
   String get paywallProgress => 'Acompanhe seu progresso';
 
   @override
-  String get paywallCraving => 'Ferramentas para momentos de vontade';
+  String get paywallCraving => 'Supere momentos de vontade';
 
   @override
   String get paywallGoals => 'Metas e conquistas';
 
   @override
-  String get paywallHistory => 'Histórico da sua jornada';
+  String get paywallHistory => 'Veja sua evolução ao longo do tempo';
 
   @override
   String trialPreview(int days) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: '$days dias grátis · prévia',
-      one: '1 dia grátis · prévia',
+      other: '$days dias grátis',
+      one: '1 dia grátis',
     );
     return '$_temp0';
   }
-
-  @override
-  String get annualPlan => 'Anual';
 
   @override
   String get monthlyPlan => 'Mensal';
@@ -2538,12 +2757,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get pricePending => 'Preço ainda não definido';
 
   @override
-  String get billingPreviewNotice =>
-      'Prévia de assinatura. Nenhuma compra ou trial será iniciado nesta versão.';
+  String get billingPreviewNotice => 'Prévia de assinatura. Nenhuma compra ou trial será iniciado nesta versão.';
 
   @override
-  String get billingTermsPreview =>
-      'Na versão com cobrança: renovação automática após o trial, pelo preço exibido pela loja. Cancele quando quiser nas configurações da loja.';
+  String get billingTermsPreview => 'Após o período grátis, a assinatura será renovada automaticamente. Cancele quando quiser.';
 
   @override
   String get trialUnavailable => 'Trial disponível em breve';
@@ -2552,8 +2769,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get restorePurchases => 'Restaurar compras';
 
   @override
-  String get restoreUnavailable =>
-      'A restauração estará disponível quando as compras forem integradas.';
+  String get restoreUnavailable => 'A restauração estará disponível quando as compras forem integradas.';
 
   @override
   String get restoreNoAccess => 'Nenhuma assinatura ativa foi encontrada.';
@@ -2562,8 +2778,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get developmentContinue => 'Testar o app · modo desenvolvimento';
 
   @override
-  String get developmentAccessHint =>
-      'Acesso temporário para testar. Não é trial nem assinatura.';
+  String get developmentAccessHint => 'Acesso temporário para testar. Não é trial nem assinatura.';
 
   @override
   String get backToApp => 'Voltar ao app';
@@ -2587,12 +2802,222 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get subscriptionPreview => 'Acesso de desenvolvimento';
 
   @override
-  String get subscriptionLoadFailed =>
-      'Não foi possível verificar seu acesso. Tente novamente.';
+  String get subscriptionLoadFailed => 'Não foi possível verificar seu acesso. Tente novamente.';
 
   @override
   String get subscriptionRetry => 'Verificar acesso';
 
   @override
   String get paywallStartingPoint => 'Seu ponto de partida';
+
+  @override
+  String get blockTapHint => 'Toque na peça e depois no espaço. Toque na peça encaixada para retirá-la.';
+
+  @override
+  String get blockOccupied => 'Ocupado';
+
+  @override
+  String get blockEmpty => 'Livre';
+
+  @override
+  String get urgeYes => 'Sim, passou';
+
+  @override
+  String get urgeNotYet => 'Ainda não';
+
+  @override
+  String get myReasons => 'Meus motivos';
+
+  @override
+  String get rememberReasons => 'O que fez você começar? Reserve um momento para lembrar por que essa mudança importa para você.';
+
+  @override
+  String trialFullAccess(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days dias grátis para usar o DesVape completo.',
+      one: '1 dia grátis para usar o DesVape completo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String startTrialDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Começar $days dias grátis',
+      one: 'Começar 1 dia grátis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bestChoice => 'Melhor escolha';
+
+  @override
+  String get billingPreviewBadge => 'Prévia · sem cobrança';
+
+  @override
+  String get quarterlyPlan => 'Trimestral';
+
+  @override
+  String get blockRemove => 'Retirar peça';
+
+  @override
+  String get blockOutside => 'Fora da forma';
+
+  @override
+  String get activityHubTitle => 'Ocupar minha cabeça';
+
+  @override
+  String get activityHubSubtitle => 'Atividades rápidas para mudar o foco por alguns minutos.';
+
+  @override
+  String get activityShortSession => 'Uma partida curta';
+
+  @override
+  String get activityDuration => 'Aproximadamente 2–4 minutos';
+
+  @override
+  String get activityContinue => 'Continuar jogando';
+
+  @override
+  String get pathsTitle => 'Caminhos';
+
+  @override
+  String get pathsDescription => 'Gire as peças e ligue a entrada à saída.';
+
+  @override
+  String get shapesTitle => 'Formas';
+
+  @override
+  String get shapesDescription => 'Encaixe todas as peças na silhueta.';
+
+  @override
+  String get gardenTitle => 'Jardim de Pares';
+
+  @override
+  String get gardenDescription => 'Encontre os pares e exercite a memória.';
+
+  @override
+  String get detailsTitle => 'Detalhes';
+
+  @override
+  String get detailsDescription => 'Encontre objetos escondidos na cena.';
+
+  @override
+  String get activityUndo => 'Desfazer';
+
+  @override
+  String get activityReset => 'Recomeçar';
+
+  @override
+  String get activityHint => 'Dica';
+
+  @override
+  String get activitySkip => 'Pular fase';
+
+  @override
+  String get activityEntry => 'Entrada';
+
+  @override
+  String get activityExit => 'Saída';
+
+  @override
+  String activityPhase(int current, int total) {
+    return 'Fase $current de $total';
+  }
+
+  @override
+  String pathCell(int row, int column) {
+    return 'Peça na linha $row, coluna $column. Toque para girar.';
+  }
+
+  @override
+  String gardenPairs(int found, int total) {
+    return '$found de $total pares encontrados';
+  }
+
+  @override
+  String get activityRetry => 'Tentar novamente';
+
+  @override
+  String get activitySaveError => 'Não foi possível salvar agora. Seu progresso nesta tela foi mantido.';
+
+  @override
+  String get activityAssetError => 'Não foi possível abrir a cena.';
+
+  @override
+  String get activityLevels => 'Fases';
+
+  @override
+  String get activitySkipped => 'Outro desafio, no seu ritmo.';
+
+  @override
+  String get activityComplete => 'Fase concluída';
+
+  @override
+  String get activityNext => 'Próxima fase';
+
+  @override
+  String get activityFinishSession => 'Encerrar por aqui';
+
+  @override
+  String get activityCheckIn => 'Como está a vontade agora?';
+
+  @override
+  String get activityPassed => 'Passou';
+
+  @override
+  String get activityReduced => 'Diminuiu';
+
+  @override
+  String get activityStrong => 'Ainda está forte';
+
+  @override
+  String get activityOneMore => 'Continuar por mais uma fase';
+
+  @override
+  String get activityOtherGame => 'Outro jogo';
+
+  @override
+  String get detailsSceneLabel => 'Cena ilustrada para explorar. Amplie para procurar os objetos.';
+
+  @override
+  String get detailsZoom => 'Amplie com dois dedos e explore a cena.';
+
+  @override
+  String get objectKey => 'Chave';
+
+  @override
+  String get objectBlueCup => 'Xícara azul';
+
+  @override
+  String get objectScissors => 'Tesoura';
+
+  @override
+  String get objectWateringCan => 'Regador';
+
+  @override
+  String get objectButterfly => 'Borboleta';
+
+  @override
+  String get objectApple => 'Maçã';
+
+  @override
+  String get objectBird => 'Pássaro';
+
+  @override
+  String get objectBook => 'Livro';
+
+  @override
+  String get objectOchreBook => 'Livro amarelo fechado';
+
+  @override
+  String get objectWhiteCup => 'Xícara branca';
+
+  @override
+  String get objectShell => 'Concha';
 }

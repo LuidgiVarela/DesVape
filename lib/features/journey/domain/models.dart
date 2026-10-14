@@ -150,11 +150,15 @@ class JourneySnapshot {
     required this.days,
     required this.sessions,
     required this.settings,
+    this.puffTimes = const [],
   });
   final UserProfile? profile;
   final List<DailyProgress> days;
   final List<QuitSession> sessions;
   final AppSettings settings;
+
+  /// Individual timestamps recorded since schema v5; no reconstructed history.
+  final List<DateTime> puffTimes;
   DailyProgress? day(DateTime date) {
     final key = dayKey(date);
     for (final day in days) {

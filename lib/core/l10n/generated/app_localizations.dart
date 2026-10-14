@@ -61,8 +61,7 @@ import 'app_localizations_pt.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -70,8 +69,7 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate =
-      _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -83,19 +81,174 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('pt'),
-    Locale('pt', 'BR'),
+    Locale('pt', 'BR')
   ];
+
+  /// No description provided for @reasonsPrivate.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Só seus. Guardados neste aparelho.'**
+  String get reasonsPrivate;
+
+  /// No description provided for @reasonsEmpty.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'O que faz essa jornada valer a pena para você?'**
+  String get reasonsEmpty;
+
+  /// No description provided for @reasonLabel.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Meu motivo'**
+  String get reasonLabel;
+
+  /// No description provided for @removeReason.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Remover motivo'**
+  String get removeReason;
+
+  /// No description provided for @addReason.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Adicionar motivo'**
+  String get addReason;
+
+  /// No description provided for @saveReasons.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Guardar meus motivos'**
+  String get saveReasons;
+
+  /// No description provided for @editReasons.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Editar meus motivos'**
+  String get editReasons;
+
+  /// No description provided for @rememberYourReasons.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Lembre por que você começou'**
+  String get rememberYourReasons;
+
+  /// No description provided for @mascotSoundLabel.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Som do pinguim'**
+  String get mascotSoundLabel;
+
+  /// No description provided for @mascotSoundHint.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Um piu discreto ao tocar.'**
+  String get mascotSoundHint;
+
+  /// No description provided for @recentPuffsLess.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Nos últimos 3 dias completos, menos puffs que nos 3 anteriores.'**
+  String get recentPuffsLess;
+
+  /// No description provided for @recentPuffsMore.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Nos últimos 3 dias completos, mais puffs que nos 3 anteriores. Um dia de cada vez.'**
+  String get recentPuffsMore;
+
+  /// No description provided for @recentPuffsSteady.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Seu total de puffs se manteve estável nos últimos dois períodos de 3 dias.'**
+  String get recentPuffsSteady;
+
+  /// No description provided for @puffTimingTitle.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Quando você mais vapeia'**
+  String get puffTimingTitle;
+
+  /// No description provided for @puffTimingEmpty.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Continue registrando para descobrir seus horários de maior uso.'**
+  String get puffTimingEmpty;
+
+  /// No description provided for @puffTimingScope.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Registros com horário · todo o histórico'**
+  String get puffTimingScope;
+
+  /// No description provided for @puffTimingBalanced.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Sem predomínio'**
+  String get puffTimingBalanced;
+
+  /// No description provided for @puffTimingBalancedBody.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Não há um período de maior uso definido.'**
+  String get puffTimingBalancedBody;
+
+  /// No description provided for @puffTimingOvernight.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Madrugada'**
+  String get puffTimingOvernight;
+
+  /// No description provided for @puffTimingMorning.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Manhã'**
+  String get puffTimingMorning;
+
+  /// No description provided for @puffTimingAfternoon.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Tarde'**
+  String get puffTimingAfternoon;
+
+  /// No description provided for @puffTimingEvening.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Noite'**
+  String get puffTimingEvening;
+
+  /// No description provided for @puffTimingOvernightBody.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'A madrugada é o seu período de maior uso.'**
+  String get puffTimingOvernightBody;
+
+  /// No description provided for @puffTimingMorningBody.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'A manhã é o seu período de maior uso.'**
+  String get puffTimingMorningBody;
+
+  /// No description provided for @puffTimingAfternoonBody.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'A tarde é o seu período de maior uso.'**
+  String get puffTimingAfternoonBody;
+
+  /// No description provided for @puffTimingEveningBody.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'A noite é o seu período de maior uso.'**
+  String get puffTimingEveningBody;
 
   /// No description provided for @authConfigMissing.
   ///
@@ -442,7 +595,7 @@ abstract class AppLocalizations {
   /// No description provided for @blockHint.
   ///
   /// In pt_BR, this message translates to:
-  /// **'Complete linhas horizontais. Arraste ou selecione a peça e toque onde ela começa.'**
+  /// **'Encaixe todas as peças nos espaços.'**
   String get blockHint;
 
   /// No description provided for @blockRound.
@@ -460,7 +613,7 @@ abstract class AppLocalizations {
   /// No description provided for @blockRetry.
   ///
   /// In pt_BR, this message translates to:
-  /// **'Jogar outra rodada'**
+  /// **'Jogar outro puzzle'**
   String get blockRetry;
 
   /// No description provided for @blockNoFit.
@@ -478,13 +631,13 @@ abstract class AppLocalizations {
   /// No description provided for @blockOption.
   ///
   /// In pt_BR, this message translates to:
-  /// **'Block Fit'**
+  /// **'Puzzle de encaixe'**
   String get blockOption;
 
   /// No description provided for @blockOptionHint.
   ///
   /// In pt_BR, this message translates to:
-  /// **'Organize, encaixe, respire · até 2 min'**
+  /// **'Uma forma de cada vez · 30–60 segundos'**
   String get blockOptionHint;
 
   /// No description provided for @blockNext.
@@ -496,7 +649,7 @@ abstract class AppLocalizations {
   /// No description provided for @blockDone.
   ///
   /// In pt_BR, this message translates to:
-  /// **'Linhas completas'**
+  /// **'Tudo se encaixou.'**
   String get blockDone;
 
   /// No description provided for @plusPill.
@@ -892,7 +1045,7 @@ abstract class AppLocalizations {
   /// No description provided for @chartQuitShort.
   ///
   /// In pt_BR, this message translates to:
-  /// **'Horas registradas · hoje parcial'**
+  /// **'Puffs por dia · hoje parcial'**
   String get chartQuitShort;
 
   /// No description provided for @mapShort.
@@ -904,7 +1057,7 @@ abstract class AppLocalizations {
   /// No description provided for @chartEmptyKey.
   ///
   /// In pt_BR, this message translates to:
-  /// **'Vazio: sem informação · ponto: zero'**
+  /// **'Vazio: sem informação · verde forte: zero'**
   String get chartEmptyKey;
 
   /// No description provided for @chartTimeEmptyKey.
@@ -1156,13 +1309,13 @@ abstract class AppLocalizations {
   /// No description provided for @lessIntensity.
   ///
   /// In pt_BR, this message translates to:
-  /// **'Menos'**
+  /// **'0 puffs'**
   String get lessIntensity;
 
   /// No description provided for @moreIntensity.
   ///
   /// In pt_BR, this message translates to:
-  /// **'Mais'**
+  /// **'Mais puffs'**
   String get moreIntensity;
 
   /// No description provided for @historyMap.
@@ -1186,19 +1339,19 @@ abstract class AppLocalizations {
   /// No description provided for @quitChartHint.
   ///
   /// In pt_BR, this message translates to:
-  /// **'Horas nos intervalos registrados, não dias sem uso confirmado. Hoje é parcial.'**
+  /// **'Puffs registrados por dia. Zero registrado é positivo; ausência de registro não confirma zero. Hoje é parcial.'**
   String get quitChartHint;
 
   /// No description provided for @heatmapPuffLegend.
   ///
   /// In pt_BR, this message translates to:
-  /// **'Mais intensidade = mais puffs. Contorno vazio = sem informação; ponto = zero registrado.'**
+  /// **'Menos puffs = verde mais forte. Zero registrado recebe o maior destaque.'**
   String get heatmapPuffLegend;
 
   /// No description provided for @heatmapQuitLegend.
   ///
   /// In pt_BR, this message translates to:
-  /// **'Mais intensidade = mais horas registradas. O mapa não indica dias livres de uso.'**
+  /// **'Menos puffs = verde mais forte. Zero registrado recebe o maior destaque.'**
   String get heatmapQuitLegend;
 
   /// No description provided for @hoursRecorded.
@@ -2044,7 +2197,7 @@ abstract class AppLocalizations {
   /// No description provided for @paywallCraving.
   ///
   /// In pt_BR, this message translates to:
-  /// **'Ferramentas para momentos de vontade'**
+  /// **'Supere momentos de vontade'**
   String get paywallCraving;
 
   /// No description provided for @paywallGoals.
@@ -2056,20 +2209,14 @@ abstract class AppLocalizations {
   /// No description provided for @paywallHistory.
   ///
   /// In pt_BR, this message translates to:
-  /// **'Histórico da sua jornada'**
+  /// **'Veja sua evolução ao longo do tempo'**
   String get paywallHistory;
 
   /// No description provided for @trialPreview.
   ///
   /// In pt_BR, this message translates to:
-  /// **'{days, plural, =1{1 dia grátis · prévia} other{{days} dias grátis · prévia}}'**
+  /// **'{days, plural, =1{1 dia grátis} other{{days} dias grátis}}'**
   String trialPreview(int days);
-
-  /// No description provided for @annualPlan.
-  ///
-  /// In pt_BR, this message translates to:
-  /// **'Anual'**
-  String get annualPlan;
 
   /// No description provided for @monthlyPlan.
   ///
@@ -2098,7 +2245,7 @@ abstract class AppLocalizations {
   /// No description provided for @billingTermsPreview.
   ///
   /// In pt_BR, this message translates to:
-  /// **'Na versão com cobrança: renovação automática após o trial, pelo preço exibido pela loja. Cancele quando quiser nas configurações da loja.'**
+  /// **'Após o período grátis, a assinatura será renovada automaticamente. Cancele quando quiser.'**
   String get billingTermsPreview;
 
   /// No description provided for @trialUnavailable.
@@ -2196,10 +2343,387 @@ abstract class AppLocalizations {
   /// In pt_BR, this message translates to:
   /// **'Seu ponto de partida'**
   String get paywallStartingPoint;
+
+  /// No description provided for @blockTapHint.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Toque na peça e depois no espaço. Toque na peça encaixada para retirá-la.'**
+  String get blockTapHint;
+
+  /// No description provided for @blockOccupied.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Ocupado'**
+  String get blockOccupied;
+
+  /// No description provided for @blockEmpty.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Livre'**
+  String get blockEmpty;
+
+  /// No description provided for @urgeYes.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Sim, passou'**
+  String get urgeYes;
+
+  /// No description provided for @urgeNotYet.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Ainda não'**
+  String get urgeNotYet;
+
+  /// No description provided for @myReasons.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Meus motivos'**
+  String get myReasons;
+
+  /// No description provided for @rememberReasons.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'O que fez você começar? Reserve um momento para lembrar por que essa mudança importa para você.'**
+  String get rememberReasons;
+
+  /// No description provided for @trialFullAccess.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'{days, plural, =1{1 dia grátis para usar o DesVape completo.} other{{days} dias grátis para usar o DesVape completo.}}'**
+  String trialFullAccess(int days);
+
+  /// No description provided for @startTrialDays.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'{days, plural, =1{Começar 1 dia grátis} other{Começar {days} dias grátis}}'**
+  String startTrialDays(int days);
+
+  /// No description provided for @bestChoice.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Melhor escolha'**
+  String get bestChoice;
+
+  /// No description provided for @billingPreviewBadge.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Prévia · sem cobrança'**
+  String get billingPreviewBadge;
+
+  /// No description provided for @quarterlyPlan.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Trimestral'**
+  String get quarterlyPlan;
+
+  /// No description provided for @blockRemove.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Retirar peça'**
+  String get blockRemove;
+
+  /// No description provided for @blockOutside.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Fora da forma'**
+  String get blockOutside;
+
+  /// No description provided for @activityHubTitle.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Ocupar minha cabeça'**
+  String get activityHubTitle;
+
+  /// No description provided for @activityHubSubtitle.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Atividades rápidas para mudar o foco por alguns minutos.'**
+  String get activityHubSubtitle;
+
+  /// No description provided for @activityShortSession.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Uma partida curta'**
+  String get activityShortSession;
+
+  /// No description provided for @activityDuration.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Aproximadamente 2–4 minutos'**
+  String get activityDuration;
+
+  /// No description provided for @activityContinue.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Continuar jogando'**
+  String get activityContinue;
+
+  /// No description provided for @pathsTitle.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Caminhos'**
+  String get pathsTitle;
+
+  /// No description provided for @pathsDescription.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Gire as peças e ligue a entrada à saída.'**
+  String get pathsDescription;
+
+  /// No description provided for @shapesTitle.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Formas'**
+  String get shapesTitle;
+
+  /// No description provided for @shapesDescription.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Encaixe todas as peças na silhueta.'**
+  String get shapesDescription;
+
+  /// No description provided for @gardenTitle.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Jardim de Pares'**
+  String get gardenTitle;
+
+  /// No description provided for @gardenDescription.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Encontre os pares e exercite a memória.'**
+  String get gardenDescription;
+
+  /// No description provided for @detailsTitle.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Detalhes'**
+  String get detailsTitle;
+
+  /// No description provided for @detailsDescription.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Encontre objetos escondidos na cena.'**
+  String get detailsDescription;
+
+  /// No description provided for @activityUndo.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Desfazer'**
+  String get activityUndo;
+
+  /// No description provided for @activityReset.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Recomeçar'**
+  String get activityReset;
+
+  /// No description provided for @activityHint.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Dica'**
+  String get activityHint;
+
+  /// No description provided for @activitySkip.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Pular fase'**
+  String get activitySkip;
+
+  /// No description provided for @activityEntry.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Entrada'**
+  String get activityEntry;
+
+  /// No description provided for @activityExit.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Saída'**
+  String get activityExit;
+
+  /// No description provided for @activityPhase.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Fase {current} de {total}'**
+  String activityPhase(int current, int total);
+
+  /// No description provided for @pathCell.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Peça na linha {row}, coluna {column}. Toque para girar.'**
+  String pathCell(int row, int column);
+
+  /// No description provided for @gardenPairs.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'{found} de {total} pares encontrados'**
+  String gardenPairs(int found, int total);
+
+  /// No description provided for @activityRetry.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Tentar novamente'**
+  String get activityRetry;
+
+  /// No description provided for @activitySaveError.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Não foi possível salvar agora. Seu progresso nesta tela foi mantido.'**
+  String get activitySaveError;
+
+  /// No description provided for @activityAssetError.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Não foi possível abrir a cena.'**
+  String get activityAssetError;
+
+  /// No description provided for @activityLevels.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Fases'**
+  String get activityLevels;
+
+  /// No description provided for @activitySkipped.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Outro desafio, no seu ritmo.'**
+  String get activitySkipped;
+
+  /// No description provided for @activityComplete.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Fase concluída'**
+  String get activityComplete;
+
+  /// No description provided for @activityNext.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Próxima fase'**
+  String get activityNext;
+
+  /// No description provided for @activityFinishSession.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Encerrar por aqui'**
+  String get activityFinishSession;
+
+  /// No description provided for @activityCheckIn.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Como está a vontade agora?'**
+  String get activityCheckIn;
+
+  /// No description provided for @activityPassed.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Passou'**
+  String get activityPassed;
+
+  /// No description provided for @activityReduced.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Diminuiu'**
+  String get activityReduced;
+
+  /// No description provided for @activityStrong.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Ainda está forte'**
+  String get activityStrong;
+
+  /// No description provided for @activityOneMore.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Continuar por mais uma fase'**
+  String get activityOneMore;
+
+  /// No description provided for @activityOtherGame.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Outro jogo'**
+  String get activityOtherGame;
+
+  /// No description provided for @detailsSceneLabel.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Cena ilustrada para explorar. Amplie para procurar os objetos.'**
+  String get detailsSceneLabel;
+
+  /// No description provided for @detailsZoom.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Amplie com dois dedos e explore a cena.'**
+  String get detailsZoom;
+
+  /// No description provided for @objectKey.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Chave'**
+  String get objectKey;
+
+  /// No description provided for @objectBlueCup.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Xícara azul'**
+  String get objectBlueCup;
+
+  /// No description provided for @objectScissors.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Tesoura'**
+  String get objectScissors;
+
+  /// No description provided for @objectWateringCan.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Regador'**
+  String get objectWateringCan;
+
+  /// No description provided for @objectButterfly.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Borboleta'**
+  String get objectButterfly;
+
+  /// No description provided for @objectApple.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Maçã'**
+  String get objectApple;
+
+  /// No description provided for @objectBird.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Pássaro'**
+  String get objectBird;
+
+  /// No description provided for @objectBook.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Livro'**
+  String get objectBook;
+
+  /// No description provided for @objectOchreBook.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Livro amarelo fechado'**
+  String get objectOchreBook;
+
+  /// No description provided for @objectWhiteCup.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Xícara branca'**
+  String get objectWhiteCup;
+
+  /// No description provided for @objectShell.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Concha'**
+  String get objectShell;
 }
 
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -2208,36 +2732,33 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['pt'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['pt'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
+
   // Lookup logic when language+country codes are specified.
   switch (locale.languageCode) {
-    case 'pt':
-      {
-        switch (locale.countryCode) {
-          case 'BR':
-            return AppLocalizationsPtBr();
-        }
-        break;
-      }
+    case 'pt': {
+  switch (locale.countryCode) {
+    case 'BR': return AppLocalizationsPtBr();
+   }
+  break;
+   }
   }
 
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'pt':
-      return AppLocalizationsPt();
+    case 'pt': return AppLocalizationsPt();
   }
 
   throw FlutterError(
     'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
     'an issue with the localizations generation tool. Please file an issue '
     'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.',
+    'that was used.'
   );
 }

@@ -2,7 +2,7 @@ enum SubscriptionStatus { unavailable, inactive, trial, active, expired }
 
 enum AccessStrategy { subscription, freemium }
 
-enum SubscriptionPlan { annual, monthly }
+enum SubscriptionPlan { quarterly, monthly }
 
 class Entitlement {
   const Entitlement({

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../context/presentation/quick_context_ui.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -17,12 +20,21 @@ import '../../journey/presentation/journey_format.dart';
 import '../../journey/presentation/journey_guidance.dart';
 import '../../../shared/widgets/mascot_view.dart';
 import '../../plans/presentation/plus_invitation.dart';
+import '../../profile/presentation/support_preferences_provider.dart';
+import '../../mascot/domain/mascot_state.dart';
 
-class TodayPage extends ConsumerWidget {
+class TodayPage extends ConsumerStatefulWidget {
   const TodayPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => JourneyView(
+  ConsumerState<TodayPage> createState() => _TodayPageState();
+}
+
+class _TodayPageState extends ConsumerState<TodayPage> {
+  int _puffReaction = 0;
+
+  @override
+  Widget build(BuildContext context) => JourneyView(
     builder: (context, data, now) {
       final s = AppLocalizations.of(context);
       final profile = data.profile;
@@ -55,10 +67,20 @@ class TodayPage extends ConsumerWidget {
               const PlusInvitation(),
             ],
           ),
-          const MascotView(),
           if (!quit) ...[
             HeroPanel(
               label: s.goalTitle,
+              visual: MascotView(
+                size: 208,
+                interactive: true,
+                mood: MascotState.context(data, now),
+                milestones: MascotState.milestones(data, now),
+                soundEnabled:
+                    ref.watch(supportPreferencesProvider).value?.soundEnabled ??
+                    false,
+                attention: _puffReaction,
+                reaction: today?.cravingsHandled ?? 0,
+              ),
               value: s.puffCounter(count, target),
               icon: Icons.track_changes_rounded,
               child: Column(
@@ -92,6 +114,17 @@ class TodayPage extends ConsumerWidget {
           ] else ...[
             HeroPanel(
               label: s.timeWithoutVape,
+              visual: MascotView(
+                size: 208,
+                interactive: true,
+                mood: MascotState.context(data, now),
+                milestones: MascotState.milestones(data, now),
+                soundEnabled:
+                    ref.watch(supportPreferencesProvider).value?.soundEnabled ??
+                    false,
+                attention: _puffReaction,
+                reaction: today?.cravingsHandled ?? 0,
+              ),
               value: started
                   ? compactDurationText(s, elapsed)
                   : s.scheduledStart(dateText(data.activeSession!.startedAt)),
@@ -105,7 +138,7 @@ class TodayPage extends ConsumerWidget {
                       const Icon(
                         Icons.workspace_premium_outlined,
                         size: 18,
-                        color: AppColors.lime,
+                        color: AppColors.supportWarm,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -165,6 +198,10 @@ class TodayPage extends ConsumerWidget {
           ),
           if (quit) ...[
             FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.supportWarm,
+                foregroundColor: AppColors.onSupportWarm,
+              ),
               onPressed: () => context.push('/vontade'),
               icon: const Icon(Icons.air_rounded),
               label: Text(s.cravingTitle),
@@ -174,6 +211,7 @@ class TodayPage extends ConsumerWidget {
           AsyncActionButton(
             key: const Key('recordPuff'),
             label: s.recordPuff,
+            tonal: true,
             secondary: quit,
             action: () async {
               if (quit) {
@@ -186,18 +224,26 @@ class TodayPage extends ConsumerWidget {
                 );
                 if (confirmed != true) return false;
               }
-              return controller.recordPuff();
+              final saved = await controller.recordPuff();
+              if (saved && mounted) setState(() => _puffReaction++);
+              if (saved && context.mounted) await askPuffTrigger(context, ref);
+              return saved;
             },
           ),
           if (data.undoableDay != null)
             AsyncActionButton(
               key: const Key('undoPuff'),
               label: s.undoPuff(dayText(data.undoableDay!.date)),
+              tertiary: true,
               secondary: true,
               action: controller.undoPuff,
             ),
           if (!quit) ...[
-            OutlinedButton.icon(
+            FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.supportWarm,
+                foregroundColor: AppColors.onSupportWarm,
+              ),
               onPressed: () => context.push('/vontade'),
               icon: const Icon(Icons.air_rounded),
               label: Text(s.cravingTitle),
