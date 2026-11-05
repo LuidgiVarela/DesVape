@@ -113,7 +113,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
       ],
       const SizedBox(height: 24),
       FilledButton(
-        onPressed: () => context.go('/entrar'),
+        onPressed: () => context.pushReplacement('/entrar'),
         child: Text(s.signIn),
       ),
       TextButton(
@@ -138,7 +138,37 @@ class _AuthPageState extends ConsumerState<AuthPage> {
       AuthFormMode.password => s.newPassword,
     };
     return Scaffold(
-      appBar: AppBar(title: Text(s.appName), automaticallyImplyLeading: false),
+      appBar: AppBar(
+        title: Text(s.appName),
+        leading: IconButton(
+          key: const Key('authBack'),
+          tooltip: mode == AuthFormMode.password
+              ? 'Cancelar recuperação'
+              : MaterialLocalizations.of(context).backButtonTooltip,
+          icon: const BackButtonIcon(),
+          onPressed: _busy
+              ? null
+              : () async {
+                  if (mode == AuthFormMode.password) {
+                    // Recovery is a guarded root: exiting must end that session first.
+                    setState(() => _busy = true);
+                    try {
+                      await ref.read(accountProvider.notifier).signOut();
+                    } catch (error) {
+                      if (mounted) {
+                        setState(() => _message = authFeedback(error, s));
+                      }
+                    } finally {
+                      if (mounted) setState(() => _busy = false);
+                    }
+                  } else if (context.canPop()) {
+                    context.pop();
+                  } else {
+                    context.go('/acesso');
+                  }
+                },
+        ),
+      ),
       body: _emailSent
           ? _sentView(s)
           : AppPage(
@@ -297,16 +327,20 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                 const SizedBox(height: 12),
                 if (mode == AuthFormMode.signIn) ...[
                   TextButton(
-                    onPressed: _busy ? null : () => context.go('/recuperar'),
+                    onPressed: _busy ? null : () => context.push('/recuperar'),
                     child: Text(s.forgotPassword),
                   ),
                   OutlinedButton(
-                    onPressed: _busy ? null : () => context.go('/criar-conta'),
+                    onPressed: _busy
+                        ? null
+                        : () => context.pushReplacement('/criar-conta'),
                     child: Text(s.signUp),
                   ),
                 ] else if (mode != AuthFormMode.password)
                   TextButton(
-                    onPressed: _busy ? null : () => context.go('/entrar'),
+                    onPressed: _busy
+                        ? null
+                        : () => context.pushReplacement('/entrar'),
                     child: Text(s.signIn),
                   ),
                 const SizedBox(height: 24),

@@ -4,26 +4,64 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/design/app_theme.dart';
 import '../core/l10n/generated/app_localizations.dart';
 import 'app_router.dart';
+import '../features/quick_access/presentation/quick_access_coordinator.dart';
+import '../core/notifications/notification_maintenance.dart';
+import '../features/settings/presentation/notification_preferences.dart';
+import '../features/plans/presentation/subscription_controller.dart';
 import '../features/journey/domain/models.dart';
 import '../features/journey/presentation/journey_controller.dart';
 
-class DesVapeApp extends ConsumerWidget {
+class DesVapeApp extends ConsumerStatefulWidget {
   const DesVapeApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => MaterialApp.router(
-    debugShowCheckedModeBanner: false,
-    onGenerateTitle: (context) => AppLocalizations.of(context).appName,
-    theme: AppTheme.light(),
-    darkTheme: AppTheme.dark(),
-    themeMode: switch (ref.watch(journeyProvider).value?.settings.appearance) {
-      AppAppearance.light => ThemeMode.light,
-      AppAppearance.dark => ThemeMode.dark,
-      _ => ThemeMode.system,
-    },
-    locale: const Locale('pt', 'BR'),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    routerConfig: ref.watch(appRouterProvider),
-  );
+  ConsumerState<DesVapeApp> createState() => _DesVapeAppState();
+}
+
+class _DesVapeAppState extends ConsumerState<DesVapeApp>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      ref.invalidate(notificationFrequencyProvider);
+      ref.read(subscriptionProvider.notifier).refresh();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.watch(notificationMaintenanceProvider);
+    ref.watch(quickAccessCoordinatorProvider);
+    return MaterialApp.router(
+      debugShowCheckedModeBanner: false,
+      onGenerateTitle: (context) => AppLocalizations.of(context).appName,
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: switch (ref
+          .watch(journeyProvider)
+          .value
+          ?.settings
+          .appearance) {
+        AppAppearance.light => ThemeMode.light,
+        AppAppearance.dark => ThemeMode.dark,
+        _ => ThemeMode.system,
+      },
+      locale: const Locale('pt', 'BR'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      routerConfig: ref.watch(appRouterProvider),
+    );
+  }
 }

@@ -1,10 +1,16 @@
 # DesVape
 
+## Pré-lançamento
+
+O app ainda tem bloqueadores de publicação. Consulte [checklist](docs/prelaunch-checklist.md), [configuração de serviços](docs/prelaunch-services.md) e [validação](docs/prelaunch-validation.md). RevenueCat e Apple nativo já estão integrados; exigem configuração dos consoles e homologação. Não publique com assinatura em preview, exclusão não homologada ou links jurídicos pendentes.
+
 App brasileiro para adultos que desejam reduzir ou parar o uso de vape/pod. A experiência é local-first, offline e sem promessas médicas, diagnósticos ou alegações de tratamento.
 
 ## MVP atual
 
-- Perfil separado de Configurações (engrenagem), frequência de notificações salva localmente, retrospectivas de meses fechados e entrada multiprovedor preparada. Detalhes, limitações e setup Apple/Google em [conta, configurações e retrospectivas](docs/account-settings-recap.md). Notificações ainda não são agendadas; compartilhar abre uma prévia, sem envio nativo.
+- Integração iOS de acesso rápido via Atalhos/Back Tap e Live Activity transitória (iOS 18+), com alternativa de abrir apoio diretamente. Configuração, limites reais e homologação pendente em [Acesso rápido iOS](docs/ios-quick-access.md).
+
+- Perfil separado de Configurações (engrenagem), frequência de notificações salva localmente, retrospectivas de meses fechados e entrada multiprovedor. Notificações locais agendadas com consentimento em janela renovável de 14 dias; compartilhar abre uma prévia, sem envio nativo. Setup atualizado em [serviços](docs/prelaunch-services.md).
 
 - Onboarding de quatro etapas: boas-vindas, objetivo, uso estimado e ponto de partida. Gasto/frequência opcionais; início automático e meta de redução editável no resumo.
 - Home focada na jornada, tempo compacto, próxima conquista e pill do Plus no topo. `MascotView` usa um modelo GLB 3D animado provisório, com redução de movimento e renderização offline; tecnologia, troca do asset e limitações em [mascot-3d.md](docs/mascot-3d.md).
@@ -15,7 +21,7 @@ App brasileiro para adultos que desejam reduzir ou parar o uso de vape/pod. A ex
 - Registro de retomada de uso: nova sequência sem apagar o histórico anterior.
 - Conta Supabase: cadastro, login, recuperação de senha e sessão em armazenamento seguro. Perfil com nome, foto da galeria com prévia/upload privado e fallback por iniciais; aparência automática/clara/escura persistida localmente.
 
-O MVP adota assinatura com trial, sem gratuito permanente. Após o onboarding aparece um paywall único, também acessível pela Home/Perfil. **Ainda não há cobrança ou trial real**: preços são placeholders sem valores; em debug existe uma saída explícita de desenvolvimento para testar o app inteiro. Entitlement e bloqueio de navegação são centralizados. Veja [assinatura, trial e modo de teste](docs/subscriptions.md). Supabase recebe apenas conta e perfil/foto; a jornada continua local. Não há social, ranking, IA, analytics nem Sentry.
+O MVP adota assinatura com trial, sem gratuito permanente. Após o onboarding aparece um paywall único, também acessível pela Home/Perfil. RevenueCat configurado usa offering atual, preços da Store, mensal/trimestral e restore. Trial iOS só é anunciado se a Store confirmar elegibilidade; não há compra simulada em produção. Em debug existe preview explícito. Entitlement e bloqueio de navegação são centralizados. Consulte a [configuração atual de serviços](docs/prelaunch-services.md). Supabase recebe conta e perfil/foto; RevenueCat recebe UID e dados de compra quando habilitado. A jornada continua local. Analytics está preparado sem coletor externo.
 
 **Configuração para contas:** veja [Supabase, SQL, Storage e callbacks](docs/supabase-setup.md). O banco anterior permanece no modo local de desenvolvimento; entrar em uma conta abre um banco separado, sem associar automaticamente os registros antigos. Não desinstale o app para atualizar.
 
@@ -32,7 +38,7 @@ As novas dependências são:
 - `image_picker`: seleção da foto pela galeria do sistema.
 - `test` (desenvolvimento): executar regras de negócio e repositório sem depender do runner de widgets.
 
-SQLite é empacotado via dependência transitiva `sqlite3` e seus hooks de build. O primeiro build precisa baixar bibliotecas nativas; a jornada instalada funciona offline. Conta e sincronização de perfil exigem conexão. `flutter_local_notifications` permanece preparado e não é inicializado no startup. As configurações pequenas ficam no mesmo banco; SharedPreferences pode existir transitivamente pelo SDK, mas não armazena a jornada nem a sessão Auth deste app.
+SQLite é empacotado via dependência transitiva `sqlite3` e seus hooks de build. A jornada instalada funciona offline. Conta e sincronização de perfil exigem conexão. `flutter_local_notifications` usa `timezone` com fuso IANA nativo; não solicita permissão na abertura. `url_launcher` abre links HTTPS externos. `purchases_flutter`, `sign_in_with_apple` e `crypto` implementam compras e Apple nativo. Preferências ficam no banco; SharedPreferences transitivo não armazena jornada nem sessão Auth.
 
 ## Estrutura
 

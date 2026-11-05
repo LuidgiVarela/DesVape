@@ -2,6 +2,8 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/observability/product_events.dart';
+
 import '../../account/presentation/account_controller.dart';
 import '../../journey/presentation/journey_controller.dart';
 import '../data/profile_repository.dart';
@@ -40,6 +42,9 @@ class AccountProfileController extends AsyncNotifier<AccountProfile> {
       }
       state = AsyncData(result);
       return true;
+    } catch (_) {
+      productTelemetry.failure(FailureArea.storage);
+      rethrow;
     } finally {
       _busy = false;
     }

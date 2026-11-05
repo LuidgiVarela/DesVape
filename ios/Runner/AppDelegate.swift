@@ -11,7 +11,14 @@ import AudioToolbox
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
     UNUserNotificationCenter.current().delegate = self
+    if let url = launchOptions?[.url] as? URL { QuickAccessBridge.shared.receive(url) }
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
+
+  override func application(_ app: UIApplication, open url: URL,
+                            options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
+    if QuickAccessBridge.shared.receive(url) { return true }
+    return super.application(app, open: url, options: options)
   }
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
@@ -19,7 +26,9 @@ import AudioToolbox
     guard let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "MascotSound") else { return }
     let channel = FlutterMethodChannel(name: "desvape/mascot_sound", binaryMessenger: registrar.messenger())
     let settings = FlutterMethodChannel(name: "desvape/app_settings", binaryMessenger: registrar.messenger())
+    QuickAccessBridge.shared.attach(to: registrar.messenger())
     settings.setMethodCallHandler { call, result in
+      if call.method == "timeZone" { result(TimeZone.current.identifier); return }
       guard call.method == "openSettings" else { result(FlutterMethodNotImplemented); return }
       guard let url = URL(string: UIApplication.openSettingsURLString) else {
         result(FlutterError(code: "unavailable", message: nil, details: nil)); return

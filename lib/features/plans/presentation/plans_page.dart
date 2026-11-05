@@ -9,6 +9,9 @@ import '../../../shared/widgets/journey_visuals.dart';
 import '../domain/entitlement.dart';
 import '../domain/plan_catalog.dart';
 import 'subscription_controller.dart';
+import '../../../core/config/app_config.dart';
+import '../../../core/config/external_links.dart';
+import '../../../core/observability/product_events.dart';
 
 class PlansPage extends ConsumerStatefulWidget {
   const PlansPage({super.key});
@@ -20,11 +23,29 @@ class _PlansPageState extends ConsumerState<PlansPage> {
   SubscriptionPlan _selected = SubscriptionPlan.quarterly;
   String? _feedback;
   @override
+  void initState() {
+    super.initState();
+    productTelemetry.event(ProductEvent.paywallViewed);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final s = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final state = ref.watch(subscriptionProvider);
     final access = ref.watch(hasAppAccessProvider);
+    final available = ref.watch(entitlementSourceProvider).billingAvailable;
+    final offersState = ref.watch(storeOffersProvider);
+    final offers = offersState.value ?? const <StoreOffer>[];
+    StoreOffer? offerFor(SubscriptionPlan plan) {
+      for (final offer in offers) {
+        if (offer.plan == plan) return offer;
+      }
+      return null;
+    }
+
+    final selectedOffer = offerFor(_selected);
+    final preview = !available && ref.watch(subscriptionPreviewProvider);
     void close() => context.canPop() ? context.pop() : context.go('/hoje');
     return Scaffold(
       appBar: AppBar(
@@ -42,7 +63,7 @@ class _PlansPageState extends ConsumerState<PlansPage> {
         children: [
           PageHeading(title: s.paywallTitle),
           Text(
-            s.trialFullAccess(SubscriptionConfig.trialDays),
+            preview ? s.trialFullAccess(SubscriptionConfig.trialDays) : 'Tenha o DesVape ao seu lado enquanto você reduz ou deixa o vape.',
             style: theme.textTheme.bodyLarge,
           ),
           const SizedBox(height: 24),
@@ -63,7 +84,9 @@ class _PlansPageState extends ConsumerState<PlansPage> {
             ),
           const SizedBox(height: 16),
           Text(
-            s.trialPreview(SubscriptionConfig.trialDays),
+            preview
+                ? s.trialPreview(SubscriptionConfig.trialDays)
+                : (selectedOffer?.eligibleTrialLabel ?? 'Acesso completo'),
             style: theme.textTheme.titleLarge,
           ),
           const SizedBox(height: 16),
@@ -112,12 +135,11 @@ class _PlansPageState extends ConsumerState<PlansPage> {
                                 ),
                               ),
                             Text(
-                              (plan == SubscriptionPlan.quarterly
-                                      ? SubscriptionConfig
-                                            .quarterlyPricePlaceholder
-                                      : SubscriptionConfig
-                                            .monthlyPricePlaceholder) ??
-                                  s.pricePending,
+                              offerFor(plan) == null
+                                  ? (preview
+                                        ? s.pricePending
+                                        : 'Plano indisponível no momento')
+                                  : '${offerFor(plan)!.price} / ${offerFor(plan)!.period}',
                               style: theme.textTheme.bodySmall,
                             ),
                           ],
@@ -131,22 +153,85 @@ class _PlansPageState extends ConsumerState<PlansPage> {
           // Preview is interactive, but never calls purchase or grants access.
           FilledButton(
             key: const Key('startTrial'),
-            onPressed: () => showAppSheet(
-              context,
-              title: s.trialUnavailable,
-              body: s.billingPreviewNotice,
-              closeLabel: s.backButton,
+            onPressed: state.loading || (available && selectedOffer == null)
+                ? null
+                : available
+                ? () async {
+                    try {
+                      await ref
+                          .read(subscriptionProvider.notifier)
+                          .purchase(_selected);
+                      if (context.mounted && ref.read(hasAppAccessProvider)) {
+                        context.go('/hoje');
+                      } else if (mounted) {
+                        setState(() => _feedback = 'A loja ainda não confirmou acesso ativo. Aguarde a confirmação ou tente restaurar suas compras.');
+                      }
+                    } on PurchaseCancelled {
+                      if (mounted) {
+                        setState(
+                          () => _feedback =
+                              'Compra cancelada. Nenhuma alteração foi feita.',
+                        );
+                      }
+                    } catch (_) {
+                      if (mounted) {
+                        setState(
+                          () => _feedback = 'Não foi possível concluir a compra. Tente novamente.',
+                        );
+                      }
+                    }
+                  }
+                : () => showAppSheet(
+                    context,
+                    title: s.trialUnavailable,
+                    body: s.billingPreviewNotice,
+                    closeLabel: s.backButton,
+                  ),
+            child: Text(
+              preview
+                  ? s.startTrialDays(SubscriptionConfig.trialDays)
+                  : selectedOffer?.eligibleTrialLabel != null
+                  ? 'Começar ${selectedOffer!.eligibleTrialLabel}'
+                  : available
+                  ? 'Assinar'
+                  : 'Assinaturas indisponíveis',
             ),
-            child: Text(s.startTrialDays(SubscriptionConfig.trialDays)),
           ),
           const SizedBox(height: 8),
-          Text(
-            s.billingPreviewBadge,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.labelSmall,
-          ),
+          if (preview)
+            Text(
+              s.billingPreviewBadge,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.labelSmall,
+            ),
           const SizedBox(height: 12),
-          Text(s.billingTermsPreview, style: theme.textTheme.bodySmall),
+          Text(
+            preview || selectedOffer?.eligibleTrialLabel != null
+                ? s.billingTermsPreview
+                : 'A assinatura será renovada automaticamente. Cancele quando quiser nos ajustes da loja.',
+            style: theme.textTheme.bodySmall,
+          ),
+          Wrap(
+            children: [
+              TextButton(
+                onPressed: () => openPublicLink(context, AppConfig.privacyUrl),
+                child: const Text('Privacidade'),
+              ),
+              TextButton(
+                onPressed: () => openPublicLink(context, AppConfig.termsUrl),
+                child: const Text('Termos de uso'),
+              ),
+            ],
+          ),
+          if (available &&
+              (offersState.hasError ||
+                  (!offersState.isLoading && offers.isEmpty)))
+            TextButton(
+              onPressed: () => ref.invalidate(storeOffersProvider),
+              child: const Text(
+                'Não foi possível carregar os planos. Tentar novamente',
+              ),
+            ),
           TextButton(
             key: const Key('restorePurchases'),
             onPressed: state.loading

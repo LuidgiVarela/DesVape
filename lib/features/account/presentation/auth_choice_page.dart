@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../domain/account_repository.dart';
 import 'account_controller.dart';
+import 'social_sign_in_button.dart';
 
 class AuthChoicePage extends ConsumerStatefulWidget {
   const AuthChoicePage({super.key});
@@ -15,18 +16,36 @@ class AuthChoicePage extends ConsumerStatefulWidget {
 
 class _AuthChoicePageState extends ConsumerState<AuthChoicePage> {
   bool _busy = false;
+  bool _waitingForGoogle = false;
+  bool get _locked => _busy || _waitingForGoogle;
   String? _feedback;
   Future<void> _social(SocialProvider provider) async {
-    if (_busy) return;
+    if (_locked) return;
     setState(() {
       _busy = true;
       _feedback = null;
     });
     try {
       await ref.read(accountProvider.notifier).signInProvider(provider);
+      if (mounted &&
+          !ref.read(accountProvider).signedIn &&
+          provider == SocialProvider.google) {
+        setState(() {
+          _waitingForGoogle = true;
+          _feedback = 'Conclua o acesso no navegador. Se fechou ou cancelou, volte às opções abaixo.';
+        });
+      }
+    } on ProviderCancelled {
       if (mounted) {
         setState(
-          () => _feedback = 'Conclua no navegador e volte ao DesVape. Se cancelou, escolha outra forma de entrar.',
+          () => _feedback =
+              'Você cancelou o acesso. Pode tentar novamente quando quiser.',
+        );
+      }
+    } on ProviderLaunchFailed {
+      if (mounted) {
+        setState(
+          () => _feedback = 'Não foi possível abrir o navegador. Tente novamente ou use e-mail.',
         );
       }
     } on ProviderUnavailable {
@@ -48,6 +67,10 @@ class _AuthChoicePageState extends ConsumerState<AuthChoicePage> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(accountProvider, (_, next) {
+      if (next.linkError && mounted) setState(() => _waitingForGoogle = false);
+    });
+    final repository = ref.watch(accountRepositoryProvider);
     final providers = defaultTargetPlatform == TargetPlatform.iOS
         ? [SocialProvider.apple, SocialProvider.google]
         : [SocialProvider.google, SocialProvider.apple];
@@ -64,34 +87,45 @@ class _AuthChoicePageState extends ConsumerState<AuthChoicePage> {
               'Não foi possível validar o retorno do login. Tente entrar novamente.',
             ),
           for (final provider in providers)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: OutlinedButton(
-                onPressed: _busy ? null : () => _social(provider),
-                child: Text(
-                  'Continuar com ${provider == SocialProvider.apple ? 'Apple' : 'Google'}',
+            if (kDebugMode ||
+                (repository is SocialAccountRepository &&
+                    (repository as SocialAccountRepository).available(
+                      provider,
+                    )))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: SocialSignInButton(
+                  provider: provider,
+                  onPressed: _locked ? null : () => _social(provider),
                 ),
               ),
-            ),
           if (_busy) const LinearProgressIndicator(),
           if (_feedback != null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 16),
-              child: Text(_feedback!),
+              child: Semantics(liveRegion: true, child: Text(_feedback!)),
+            ),
+          if (_waitingForGoogle)
+            TextButton(
+              onPressed: () => setState(() {
+                _waitingForGoogle = false;
+                _feedback = null;
+              }),
+              child: const Text('Voltar às opções de acesso'),
             ),
           const Center(child: Text('ou')),
           const SizedBox(height: 16),
           FilledButton(
-            onPressed: _busy ? null : () => context.push('/criar-conta'),
+            onPressed: _locked ? null : () => context.push('/criar-conta'),
             child: const Text('Continuar com e-mail'),
           ),
           TextButton(
-            onPressed: _busy ? null : () => context.push('/entrar'),
+            onPressed: _locked ? null : () => context.push('/entrar'),
             child: const Text('Já tem uma conta? Entrar'),
           ),
           if (ref.watch(allowGuestProvider))
             TextButton(
-              onPressed: _busy
+              onPressed: _locked
                   ? null
                   : () => ref.read(accountProvider.notifier).enterGuest(),
               child: const Text('Continuar sem conta • desenvolvimento'),

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../core/observability/product_events.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -38,6 +41,7 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
   @override
   void initState() {
     super.initState();
+    productTelemetry.event(ProductEvent.cravingActivitySelected);
     Future.microtask(_load);
   }
 

@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/generated/app_localizations.dart';
+import '../../../core/config/app_config.dart';
+import '../../../core/config/external_links.dart';
+import '../../account/presentation/delete_account_sheet.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/app_sheet.dart';
 import '../../../shared/widgets/async_action_button.dart';
@@ -99,6 +102,12 @@ class SettingsPage extends ConsumerWidget {
                       }
                     },
                   ),
+                  if (account.signedIn)
+                    TextButton(
+                      key: const Key('deleteAccount'),
+                      onPressed: () => showDeleteAccount(context, ref),
+                      child: const Text('Excluir conta'),
+                    ),
                 ],
               ),
             ),
@@ -140,20 +149,30 @@ class SettingsPage extends ConsumerWidget {
                     action: () async {
                       try {
                         await ref.read(subscriptionProvider.notifier).restore();
+                        if (context.mounted) {
+                          await info('Restaurar compras', ref.read(subscriptionProvider).entitlement.hasAccess
+                            ? 'Sua assinatura está ativa.' : 'Nenhuma assinatura ativa foi encontrada para esta conta.');
+                        }
                         return true;
                       } catch (_) {
                         if (context.mounted) {
                           await info(
                             'Restaurar compras',
-                            'A cobrança ainda não está integrada. Nenhuma compra foi alterada.',
+                            'Não foi possível verificar suas compras. Confira sua conexão e tente novamente. Nenhuma compra foi alterada.',
                           );
                         }
                         return false;
                       }
                     },
                   ),
-                  const Text(
-                    'Gerenciamento de assinatura disponível após integrar a loja.',
+                  TextButton(
+                    onPressed: () => openPublicLink(
+                      context,
+                      Theme.of(context).platform == TargetPlatform.iOS
+                          ? 'https://apps.apple.com/account/subscriptions'
+                          : 'https://play.google.com/store/account/subscriptions',
+                    ),
+                    child: const Text('Gerenciar assinatura na loja'),
                   ),
                 ],
               ),
@@ -171,13 +190,12 @@ class SettingsPage extends ConsumerWidget {
                     ),
                   ),
                   ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Excluir conta'),
-                    subtitle: const Text('Fluxo em preparação'),
-                    onTap: () => info(
-                      'Excluir conta',
-                      'A exclusão segura da conta remota ainda não está disponível nesta versão. Sair não exclui a conta nem os dados. Esse fluxo precisa ser concluído antes do lançamento.',
-                    ),
+                    title: const Text('Política de privacidade'),
+                    onTap: () => openPublicLink(context, AppConfig.privacyUrl),
+                  ),
+                  ListTile(
+                    title: const Text('Termos de uso'),
+                    onTap: () => openPublicLink(context, AppConfig.termsUrl),
                   ),
                   const ListTile(
                     contentPadding: EdgeInsets.zero,
@@ -195,11 +213,9 @@ class SettingsPage extends ConsumerWidget {
                   const Text('DesVape • 0.1.0 (1)'),
                   Text(s.productNotice),
                   TextButton(
-                    onPressed: () => info(
-                      'Documentos e suporte',
-                      'Política de privacidade, termos e canal público de suporte ainda precisam ser publicados antes do lançamento.',
-                    ),
-                    child: const Text('Privacidade, termos e suporte'),
+                    onPressed: () =>
+                        openPublicLink(context, AppConfig.supportUrl),
+                    child: const Text('Suporte'),
                   ),
                 ],
               ),

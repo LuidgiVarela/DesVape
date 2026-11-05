@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/observability/product_events.dart';
+
 import '../../journey/presentation/journey_controller.dart';
 import '../data/local_activity_repository.dart';
 import '../domain/activity_session.dart';
@@ -79,6 +81,7 @@ class ActivitySessionController extends Notifier<ActivitySession?> {
         throw StateError('Session scope changed');
       }
       state = session;
+      productTelemetry.event(ProductEvent.cravingStarted);
       return session;
     } finally {
       if (epoch == _epoch) _starting = null;

@@ -40,6 +40,33 @@ class BillingUnavailable implements Exception {
   const BillingUnavailable();
 }
 
+class PurchaseCancelled implements Exception {
+  const PurchaseCancelled();
+}
+
+/// Display data must be supplied by the store adapter, never by UI prices.
+class StoreOffer {
+  const StoreOffer({
+    required this.plan,
+    required this.price,
+    required this.period,
+    this.eligibleTrialLabel,
+  });
+  final SubscriptionPlan plan;
+  final String price, period;
+
+  /// Null unless the store positively confirms this user's eligibility.
+  final String? eligibleTrialLabel;
+}
+
+abstract interface class StoreOfferingSource {
+  Future<List<StoreOffer>> offerings();
+}
+
+abstract interface class EntitlementUpdates {
+  Stream<void> get changes;
+}
+
 /// The future RevenueCat adapter must bind its customer to this account scope,
 /// return verified status and never derive it from user metadata/local dates.
 abstract interface class EntitlementSource {
@@ -49,7 +76,7 @@ abstract interface class EntitlementSource {
   Future<Entitlement> purchase(SubscriptionPlan plan);
 }
 
-class PreviewEntitlementSource implements EntitlementSource {
+class UnavailableEntitlementSource implements EntitlementSource {
   @override
   bool get billingAvailable => false;
   @override
@@ -60,3 +87,5 @@ class PreviewEntitlementSource implements EntitlementSource {
   Future<Entitlement> purchase(SubscriptionPlan plan) async =>
       throw const BillingUnavailable();
 }
+
+class PreviewEntitlementSource extends UnavailableEntitlementSource {}

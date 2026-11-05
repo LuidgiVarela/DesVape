@@ -22,6 +22,8 @@ globalThis.step=seconds=>{for(let i=0;i<Math.round(seconds*120);i++){
 globalThis.pose=()=>{const h=model.getObjectByName('Head');return [...h.position.toArray(),...h.quaternion.toArray(),...model.getObjectByName('Body').scale.toArray()];};
 `,ctx);
 let event=0;
+for (const walking of [false,true]) {
+vm.runInContext(`walking=${walking}`,ctx);
 for(const mood of ['calm','bright','support']) {
  for(const clip of ['Hop','Wave','Curious','Attention','Celebrate','Craving']) {
   ctx.window.desvapeMascot.control({active:true,motion:true,mood,event:++event,clip});
@@ -37,9 +39,39 @@ for(const mood of ['calm','bright','support']) {
   assert.ok(vm.runInContext('idle.getEffectiveWeight()>.99',ctx));
  }
 }
+}
 ctx.window.desvapeMascot.control({active:true,motion:true,mood:'bright',event:++event,clip:'Celebrate'});
 ctx.step(2.2);
 assert.equal(vm.runInContext('oneShot',ctx),null,'settling starts before clip end');
 ctx.step(.4);
 assert.ok(vm.runInContext('idle.getEffectiveWeight()>.99',ctx));
-console.log('PASS: real GLB crossfades across 3 moods and 6 reactions, no pose snap, preserved idle phase and early settling.');
+for (const name of ['Walk','WalkBright','WalkSupport']) {
+ const clip=gltf.animations.find(c=>c.name===name);
+ assert.ok(clip, `${name} exists`);
+ for(const track of clip.tracks) {
+  const n=track.getValueSize(), v=track.values;
+  for(let i=0;i<n;i++)assert.ok(Math.abs(v[i]-v[v.length-n+i])<.00001,`${name}/${track.name}: closed seam`);
+ }
+ const left=clip.tracks.find(t=>t.name==='FootLeft.position');
+ const right=clip.tracks.find(t=>t.name==='FootRight.position');
+ assert.ok(Math.abs(left.values[2]-right.values[2])>.1,'feet alternate');
+}
+for (const nextMood of ['calm','support','bright','calm']) {
+ ctx.step(.7);
+ const before = ctx.pose();
+ ctx.window.desvapeMascot.control({active:true,motion:true,mood:nextMood,event});
+ vm.runInContext('mixer.update(0)',ctx);
+ assert.ok(before.every((v,i)=>Math.abs(v-ctx.pose()[i])<.0001),'walking mood change has no pose snap');
+ ctx.step(.7);
+ assert.ok(Math.abs(vm.runInContext('idle.getEffectiveTimeScale()',ctx)-1)<.001,'cadence settles to native rate');
+}
+const normal = gltf.animations.find(c=>c.name==='Walk');
+const tired = gltf.animations.find(c=>c.name==='WalkSupport');
+const bright = gltf.animations.find(c=>c.name==='WalkBright');
+assert.ok(bright.duration < normal.duration && normal.duration < tired.duration);
+const initial = (clip,track,index) => clip.tracks.find(t=>t.name===track).values[index];
+assert.ok(initial(tired,'EyeLeft.scale',1)<initial(normal,'EyeLeft.scale',1));
+assert.ok(initial(bright,'EyeLeft.scale',1)>initial(normal,'EyeLeft.scale',1));
+assert.ok(initial(tired,'Head.position',1)<initial(normal,'Head.position',1));
+assert.ok(initial(bright,'Head.position',1)>initial(normal,'Head.position',1));
+console.log('PASS: GLB reactions and walking crossfades, cadence interpolation, closed seams, alternating feet and distinct posture/eyes/speed.');

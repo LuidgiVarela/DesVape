@@ -14,6 +14,8 @@ import 'progress_summary.dart';
 import 'puff_timing_card.dart';
 import '../domain/puff_trend.dart';
 import 'session_timeline.dart';
+import '../domain/journey_evolution.dart';
+import 'journey_evolution_card.dart';
 import '../../../shared/widgets/app_sheet.dart';
 
 class ProgressPage extends StatelessWidget {
@@ -38,6 +40,9 @@ class ProgressPage extends StatelessWidget {
               PuffTrend.steady => s.recentPuffsSteady,
               null => s.progressRecentSummary,
             }, style: Theme.of(context).textTheme.bodyLarge),
+          ),
+          JourneyEvolutionCard(
+            evolution: JourneyEvolution.calculate(data, now),
           ),
           HistoryCharts(data: data, now: now, showMap: false),
           ProgressSummary(data: data, now: now),

@@ -125,6 +125,8 @@ class _Mascot3dViewState extends State<Mascot3dView>
         bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
       );
       final options = jsonEncode({
+        // Only Home exposes direct interaction; completion views keep their idle.
+        'walking': widget.interactive,
         'idle': Mascot3dConfig.idleClip,
         'positive': Mascot3dConfig.positiveClip,
         'attention': Mascot3dConfig.attentionClip,
@@ -201,7 +203,11 @@ class _Mascot3dViewState extends State<Mascot3dView>
       'motion': !MediaQuery.disableAnimationsOf(context),
       'mood': widget.mood.name,
       'event': _eventId,
-      'clip': _response?.clip,
+      'clip':
+          widget.interactive &&
+              const ['Hop', 'Curious', 'Wave'].contains(_response?.clip)
+          ? 'Hop'
+          : _response?.clip,
     });
     if (json == _lastControl) return;
     _lastControl = json;

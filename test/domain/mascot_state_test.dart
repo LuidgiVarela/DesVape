@@ -5,6 +5,43 @@ import 'package:test/test.dart';
 import '../support/fixtures.dart';
 
 void main() {
+  test(
+    'recent puff gives brief support, expires and respects undo/future time',
+    () {
+      JourneySnapshot data({int puffs = 1, DateTime? at}) => snapshot(
+        days: [
+          DailyProgress(
+            date: dayKey(start),
+            puffCount: puffs,
+            target: 160,
+            completedGoal: false,
+            consumptionRecorded: true,
+            cravingsHandled: 0,
+            createdAt: start,
+            updatedAt: start,
+            lastPuffAt: at ?? start,
+          ),
+        ],
+      );
+      expect(MascotState.context(data(), start), MascotMood.support);
+      expect(
+        MascotState.context(data(), start.add(const Duration(minutes: 4))),
+        MascotMood.support,
+      );
+      expect(
+        MascotState.context(data(), start.add(const Duration(minutes: 5))),
+        MascotMood.calm,
+      );
+      expect(MascotState.context(data(puffs: 0), start), MascotMood.calm);
+      expect(
+        MascotState.context(
+          data(at: start.add(const Duration(minutes: 1))),
+          start,
+        ),
+        MascotMood.calm,
+      );
+    },
+  );
   test('no context remains calm', () {
     expect(MascotState.context(snapshot(), start), MascotMood.calm);
   });

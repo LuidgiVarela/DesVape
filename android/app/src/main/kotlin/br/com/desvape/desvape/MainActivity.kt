@@ -22,6 +22,7 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "desvape/app_settings")
             .setMethodCallHandler { call, result ->
+                if (call.method == "timeZone") { result.success(java.util.TimeZone.getDefault().id); return@setMethodCallHandler }
                 if (call.method != "openSettings") { result.notImplemented(); return@setMethodCallHandler }
                 try {
                     startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))

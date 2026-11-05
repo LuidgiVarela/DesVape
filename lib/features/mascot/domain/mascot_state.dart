@@ -7,9 +7,20 @@ enum MascotEvent { tap, puff, craving, phase, milestone }
 
 /// Presentation only. Never changes targets, streaks or achievement rules.
 abstract final class MascotState {
+  static const recentPuffWindow = Duration(minutes: 5);
+
   static MascotMood context(JourneySnapshot data, DateTime now) {
     final profile = data.profile;
     if (profile == null) return MascotMood.calm;
+    // Brief visual recovery, not a failed-day classification. An undone puff
+    // disappears from the source data; future timestamps never activate it.
+    final recentPuff = data.days.any((day) {
+      final at = day.lastPuffAt;
+      if (at == null || day.puffCount == 0) return false;
+      final elapsed = now.difference(at);
+      return !elapsed.isNegative && elapsed < recentPuffWindow;
+    });
+    if (recentPuff) return MascotMood.support;
     if (profile.goalType == GoalType.quit) {
       final active = data.activeSession;
       if (active == null || now.isBefore(active.startedAt)) {

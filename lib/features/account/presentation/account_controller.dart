@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/config/app_config.dart';
+import '../../../core/observability/product_events.dart';
 import '../data/supabase_account_repository.dart';
 import '../domain/account_repository.dart';
 
@@ -43,7 +44,9 @@ class AccountController extends Notifier<AccountSession> {
       ref.read(accountRepositoryProvider) ??
       (throw StateError('Account service unavailable'));
   Future<bool> signUp(String email, String password) async {
+    productTelemetry.event(ProductEvent.signupStarted);
     final immediate = await _repo.signUp(email, password);
+    productTelemetry.event(ProductEvent.signupCompleted);
     state = _repo.current;
     return immediate;
   }
@@ -63,6 +66,8 @@ class AccountController extends Notifier<AccountSession> {
     final repo = _repo;
     if (state.signedIn) throw StateError('Already signed in');
     if (repo is! SocialAccountRepository) throw const ProviderUnavailable();
+    // Clear a failed callback notice when explicitly starting a new attempt.
+    state = AccountSession(guest: state.guest);
     await (repo as SocialAccountRepository).signInProvider(provider);
   }
 

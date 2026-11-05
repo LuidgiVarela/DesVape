@@ -4,14 +4,20 @@ import 'dart:io';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/l10n/generated/app_localizations.dart';
+import '../../../core/observability/product_events.dart';
 
 String authFeedback(Object error, AppLocalizations s) {
+  productTelemetry.failure(FailureArea.auth);
   if (error is SocketException ||
       error is TimeoutException ||
       error is AuthRetryableFetchException) {
     return s.authNetworkError;
   }
   if (error is AuthException) {
+    if (error is AuthPKCEGrantCodeExchangeError ||
+        error.statusCode == 'otp_expired') {
+      return s.authExpiredLink;
+    }
     return switch (error.code) {
       'invalid_credentials' => s.authInvalidCredentials,
       'email_not_confirmed' => s.authUnconfirmed,

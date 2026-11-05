@@ -4,8 +4,10 @@ import { RoomEnvironment } from '../../assets/mascot3d/vendor/RoomEnvironment.js
 
 let renderer, scene, camera, mixer, model, idle, positive, attention, frame, turntable;
 const actions = {};
-let mood = 'calm', currentEvent = 0, oneShot = null;
-const moodClip = () => ({bright:'Bright', support:'Support', calm:'Idle'}[mood] ?? 'Idle');
+let mood = 'calm', currentEvent = 0, oneShot = null, walking = false;
+const moodClip = () => walking
+  ? ({bright:'WalkBright', support:'WalkSupport', calm:'Walk'}[mood] ?? 'Walk')
+  : ({bright:'Bright', support:'Support', calm:'Idle'}[mood] ?? 'Idle');
 const blendSeconds = .32;
 function blendTo(next, restart = false) {
   if (!next) return;
@@ -21,13 +23,25 @@ function blendTo(next, restart = false) {
 }
 function returnToMood(immediate = false) {
   oneShot = null;
-  idle = actions[moodClip()] ?? idle;
+  const previous = idle;
+  const next = actions[moodClip()] ?? idle;
+  if (walking && idle && next !== idle) {
+    next.time = (idle.time / idle.getClip().duration) * next.getClip().duration;
+  }
+  idle = next;
   if (immediate) {
     mixer.stopAllAction();
     idle?.reset().setLoop(T.LoopRepeat, Infinity).play();
   } else {
     idle?.setLoop(T.LoopRepeat, Infinity);
     blendTo(idle);
+    // Match stride phase and interpolate cadence as well as pose. Three.js
+    // warps both clips' time scales during this short walking crossfade.
+    if (walking && previous !== idle &&
+        previous?.getClip().name.startsWith('Walk') &&
+        idle?.getClip().name.startsWith('Walk')) {
+      previous.crossFadeTo(idle, .48, true);
+    }
   }
 }
 let yaw = 0, targetYaw = 0;
@@ -100,6 +114,7 @@ function control(state) {
 }
 async function load(base64, options) {
   if (renderer) return;
+  walking = options.walking === true;
   try {
     renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
@@ -125,7 +140,7 @@ async function load(base64, options) {
     const height = bounds.getSize(new T.Vector3()).y;
     const framing = new T.Group(); scene.remove(model); framing.add(model); scene.add(framing);
     framing.position.copy(center).multiplyScalar(-1);
-    framing.rotation.y = -.12;
+    framing.rotation.y = walking ? .55 : -.12;
     // Independent parent: rotating the view never overwrites animation tracks.
     turntable = new T.Group(); scene.remove(framing);
     turntable.add(framing); scene.add(turntable);
@@ -133,7 +148,7 @@ async function load(base64, options) {
     camera.position.set(.15, .07, height * 2.05); camera.lookAt(0, 0, 0);
     mixer = new T.AnimationMixer(model);
     for (const clip of gltf.animations) actions[clip.name] = mixer.clipAction(clip);
-    const idleClip = T.AnimationClip.findByName(gltf.animations, options.idle);
+    const idleClip = T.AnimationClip.findByName(gltf.animations, walking ? moodClip() : options.idle);
     const positiveClip = T.AnimationClip.findByName(gltf.animations, options.positive);
     const attentionClip = T.AnimationClip.findByName(gltf.animations, options.attention);
     if (!idleClip) throw new Error('Idle clip missing');

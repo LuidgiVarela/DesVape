@@ -8,7 +8,12 @@ class ProfileRepository {
   ProfileRepository(this.db, this.remote);
   final AppDatabase db;
   final ProfileRemote? remote;
+  void _checkActive() {
+    if (db.accountErased) throw StateError('Account deleted');
+  }
+
   Future<AccountProfile> load() async {
+    _checkActive();
     await db.customStatement(
       '''INSERT OR IGNORE INTO account_profile_cache (id, display_name)
       SELECT 1, display_name FROM app_settings WHERE id = 1''',
@@ -46,6 +51,7 @@ class ProfileRepository {
       );
     }
     final fresh = await service.fetch();
+    _checkActive();
     await db.customStatement(
       '''UPDATE account_profile_cache SET
       display_name = CASE WHEN pending_name = 0 THEN ? ELSE display_name END,
@@ -59,6 +65,7 @@ class ProfileRepository {
       throw ArgumentError('Invalid photo');
     }
     final path = await remote!.uploadPhoto(bytes);
+    _checkActive();
     await load();
     await db.customStatement(
       'UPDATE account_profile_cache SET avatar_path = ?, photo = ? WHERE id = 1',

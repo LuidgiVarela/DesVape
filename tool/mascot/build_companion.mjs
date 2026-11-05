@@ -126,6 +126,38 @@ for (const name of ['Celebrate','Craving','Hop','Wave','Curious']) {
   if (name === 'Craving') vector('Body','scale',t,[[1,1,1],[1.07,.94,1.07],[.98,1.10,.98],[1,1.04,1],[1,1,1],[1,1,1]],a);
   clips.push(new T.AnimationClip(name,2.4,a));
 }
+// Four strides per loop, sampled densely. Periodic position AND velocity avoid
+// a visible seam; feet have a grounded stance and a smooth airborne swing.
+for (const [name, duration, energy] of [['Walk',5.4,1],['WalkBright',4.8,1.24],['WalkSupport',7.8,.55]]) {
+  const tired = name === 'WalkSupport', bright = name === 'WalkBright';
+  const a = [], times = Array.from({length:257},(_,i)=>duration*i/256);
+  const phases = times.map(t=>t/duration*Math.PI*8);
+  vector('Companion','position',times,phases.map(p=>[0,.014*energy*(1-Math.cos(2*p)),0]),a);
+  rotation('Body',times,phases.map(p=>[tired?.12:bright?.005:.045, .025*Math.sin(p), .035*energy*Math.sin(p)]),a);
+  vector('Body','scale',times,phases.map(p=>[1,(tired?.95:bright?1.025:1)+.008*Math.sin(p/2),bright?1.02:1]),a);
+  vector('Head','position',times,phases.map(p=>[0,(tired?.58:bright?.655:.63)+.005*Math.cos(2*p),.035]),a);
+  rotation('Head',times,phases.map(p=>[tired?.09:bright?-.065:-.025,.025*Math.sin(p),-.023*energy*Math.sin(p)+(tired?.10:0)]),a);
+  for (const [side,sign] of [['Left',-1],['Right',1]]) {
+    const wave = phases.map(p=>p+(sign===1?Math.PI:0));
+    vector(`Foot${side}`,'position',times,wave.map(p=>[
+      sign*.25,-.63+.065*energy*Math.pow(Math.max(0,Math.sin(p)),2),
+      .16+.105*energy*Math.cos(p)]),a);
+    rotation(`Foot${side}`,times,wave.map(p=>[.13*energy*Math.sin(p),0,0]),a);
+    rotation(`Arm${side}`,times,phases.map(p=>[
+      sign*.12*energy*Math.cos(p),0,sign*((tired?.025:bright?.24:.09)+.045*energy*Math.sin(p))]),a);
+  }
+  const blink = [0,duration*.43,duration*.445,duration*.46,duration*.48,duration];
+  for (const eye of ['EyeLeft','EyeRight']) {
+    const open = bright?1.22:tired?.65:1;
+    vector(eye,'scale',blink,[[1,open,1],[1,open,1],[1,.06,1],[1,.06,1],[1,open,1],[1,open,1]],a);
+  }
+  clips.push(new T.AnimationClip(name,duration,a));
+}
+// A short anticipation, clear lift, soft landing and settling. Same rig/model.
+const hop = clips.find(c=>c.name==='Hop');
+hop.tracks = hop.tracks.filter(t=>t.name!=='Companion.position');
+vector('Companion','position',[0,.15,.34,.52,.70,.84,1.02,1.30,2.4],
+  [[0,0,0],[0,-.025,0],[0,.15,0],[0,.20,0],[0,.09,0],[0,0,0],[0,.025,0],[0,0,0],[0,0,0]],hop.tracks);
 const data = await new GLTFExporter().parseAsync(scene, { binary: true, animations: clips, onlyVisible: true });
 await writeFile(new URL('../../assets/mascot3d/companion.glb', import.meta.url), Buffer.from(data));
 console.log(`companion.glb: ${data.byteLength} bytes, ${clips.map(c=>c.name).join('/')}`);

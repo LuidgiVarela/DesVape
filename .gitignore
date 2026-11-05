@@ -26,6 +26,11 @@ migrate_working_dir/
 config/local.json
 *.p12
 *.mobileprovision
+*.p8
+*.jks
+*.keystore
+android/key.properties
+supabase/.temp/
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal
@@ -41,6 +46,7 @@ config/local.json
 .pub-cache/
 .pub/
 /build/
+/build
 /coverage/
 
 # Symbolication related

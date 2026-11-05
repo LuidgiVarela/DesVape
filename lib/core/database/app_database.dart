@@ -5,6 +5,10 @@ import 'package:drift/drift.dart';
 class AppDatabase extends GeneratedDatabase {
   AppDatabase(super.executor);
 
+  /// Terminal for this open connection after confirmed remote account deletion.
+  /// Prevents late profile downloads from restoring erased cached content.
+  bool accountErased = false;
+
   @override
   int get schemaVersion => 8;
   @override

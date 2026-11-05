@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../core/observability/product_events.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -20,6 +23,12 @@ class OnboardingPage extends ConsumerStatefulWidget {
 }
 
 class _OnboardingPageState extends ConsumerState<OnboardingPage> {
+  @override
+  void initState() {
+    super.initState();
+    productTelemetry.event(ProductEvent.onboardingStarted);
+  }
+
   int _step = 0;
   GoalType? _goal;
   SpendPeriod _period = SpendPeriod.monthly;
@@ -99,18 +108,20 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       if (_step == 2) ...[
         Text(s.estimateHint),
         const SizedBox(height: AppSpacing.lg),
-        TextFormField(
-          key: const Key('estimatedPuffs'),
-          controller: _puffs,
-          decoration: InputDecoration(
-            labelText: s.puffsPerDay,
-            prefixIcon: Icon(Icons.equalizer_rounded),
+        _OnboardingField(
+          label: s.puffsPerDay,
+          child: TextFormField(
+            key: const Key('estimatedPuffs'),
+            controller: _puffs,
+            decoration: InputDecoration(
+              prefixIcon: Icon(Icons.equalizer_rounded),
+            ),
+            keyboardType: TextInputType.number,
+            validator: (v) {
+              final n = int.tryParse(v ?? '');
+              return n == null || n < 1 || n > 100000 ? s.invalidPuffs : null;
+            },
           ),
-          keyboardType: TextInputType.number,
-          validator: (v) {
-            final n = int.tryParse(v ?? '');
-            return n == null || n < 1 || n > 100000 ? s.invalidPuffs : null;
-          },
         ),
         const SizedBox(height: AppSpacing.lg),
         ExpansionTile(
@@ -120,40 +131,45 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
           collapsedShape: const Border(),
           maintainState: true,
           children: [
-            TextFormField(
-              key: const Key('estimatedSpend'),
-              controller: _spend,
-              decoration: InputDecoration(
-                labelText: s.spendPerPurchase,
-                prefixIcon: Icon(Icons.account_balance_wallet_outlined),
-                prefixText: 'R\$ ',
+            _OnboardingField(
+              label: s.spendPerPurchase,
+              child: TextFormField(
+                key: const Key('estimatedSpend'),
+                controller: _spend,
+                decoration: InputDecoration(
+                  prefixIcon: Icon(Icons.account_balance_wallet_outlined),
+                  prefixText: 'R\$ ',
+                ),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                validator: (_) =>
+                    _spendCents == null || _spendCents! > 100000000
+                    ? s.invalidSpend
+                    : null,
               ),
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              validator: (_) => _spendCents == null || _spendCents! > 100000000
-                  ? s.invalidSpend
-                  : null,
             ),
             const SizedBox(height: AppSpacing.lg),
-            DropdownButtonFormField<SpendPeriod>(
-              initialValue: _period,
-              isExpanded: true,
-              decoration: InputDecoration(
-                labelText: s.purchaseFrequency,
-                prefixIcon: Icon(Icons.calendar_today_outlined),
+            _OnboardingField(
+              label: s.purchaseFrequency,
+              child: DropdownButtonFormField<SpendPeriod>(
+                initialValue: _period,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  prefixIcon: Icon(Icons.calendar_today_outlined),
+                ),
+                items: SpendPeriod.values
+                    .map(
+                      (p) => DropdownMenuItem(
+                        value: p,
+                        child: Text(_periodLabel(s, p)),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (p) {
+                  if (p != null) setState(() => _period = p);
+                },
               ),
-              items: SpendPeriod.values
-                  .map(
-                    (p) => DropdownMenuItem(
-                      value: p,
-                      child: Text(_periodLabel(s, p)),
-                    ),
-                  )
-                  .toList(),
-              onChanged: (p) {
-                if (p != null) setState(() => _period = p);
-              },
             ),
           ],
         ),
@@ -161,21 +177,23 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       if (_step == 3 && _goal == GoalType.reduce) ...[
         Text(s.targetHint),
         const SizedBox(height: AppSpacing.lg),
-        TextFormField(
-          key: const Key('reduceTarget'),
-          controller: _target,
-          onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(
-            labelText: s.dailyTarget,
-            prefixIcon: Icon(Icons.track_changes_rounded),
+        _OnboardingField(
+          label: s.dailyTarget,
+          child: TextFormField(
+            key: const Key('reduceTarget'),
+            controller: _target,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              prefixIcon: Icon(Icons.track_changes_rounded),
+            ),
+            keyboardType: TextInputType.number,
+            validator: (v) {
+              final n = int.tryParse(v ?? '');
+              return n == null || n < 1 || n > int.parse(_puffs.text)
+                  ? s.invalidTarget
+                  : null;
+            },
           ),
-          keyboardType: TextInputType.number,
-          validator: (v) {
-            final n = int.tryParse(v ?? '');
-            return n == null || n < 1 || n > int.parse(_puffs.text)
-                ? s.invalidTarget
-                : null;
-          },
         ),
       ],
       if (_step == 3)
@@ -299,6 +317,27 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       ),
     );
   }
+}
+
+/// Labels stay outside the filled surface so long copy can wrap without
+/// intersecting the input border, including at larger accessibility sizes.
+class _OnboardingField extends StatelessWidget {
+  const _OnboardingField({required this.label, required this.child});
+
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      ExcludeSemantics(
+        child: Text(label, style: Theme.of(context).textTheme.titleSmall),
+      ),
+      const SizedBox(height: AppSpacing.sm),
+      Semantics(label: label, child: child),
+    ],
+  );
 }
 
 class _GoalChoice extends StatelessWidget {

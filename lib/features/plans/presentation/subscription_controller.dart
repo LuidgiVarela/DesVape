@@ -1,9 +1,15 @@
 import 'package:flutter/foundation.dart';
+
+import 'dart:async';
+
+import '../data/revenuecat_billing.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../account/presentation/account_controller.dart';
 import '../domain/entitlement.dart';
 import '../domain/plan_catalog.dart';
+import '../../../core/observability/product_events.dart';
 
 final accessStrategyProvider = Provider((ref) => SubscriptionConfig.strategy);
 final subscriptionPreviewProvider = Provider(
@@ -14,14 +20,25 @@ final subscriptionPreviewProvider = Provider(
         defaultValue: true,
       ),
 );
+final revenueCatBillingProvider = Provider((ref) {
+  final billing = RevenueCatBilling(RevenueCatConfig.environment);
+  ref.onDispose(billing.dispose);
+  return billing;
+});
 final entitlementSourceProvider = Provider<EntitlementSource>((ref) {
-  ref.watch(accountProvider.select((s) => s.localScope));
-  return PreviewEntitlementSource();
+  final owner = ref.watch(accountProvider.select((s) => s.id));
+  return ref.watch(revenueCatBillingProvider).bind(owner) ??
+      UnavailableEntitlementSource();
 });
 final subscriptionProvider =
     NotifierProvider<SubscriptionController, SubscriptionState>(
       SubscriptionController.new,
     );
+final storeOffersProvider = FutureProvider<List<StoreOffer>>((ref) async {
+  final source = ref.watch(entitlementSourceProvider);
+  if (source is! StoreOfferingSource) return const [];
+  return (source as StoreOfferingSource).offerings();
+});
 final hasAppAccessProvider = Provider(
   (ref) => ref
       .watch(subscriptionProvider)
@@ -30,18 +47,31 @@ final hasAppAccessProvider = Provider(
 
 class SubscriptionController extends Notifier<SubscriptionState> {
   Object? _generation;
+  bool _refreshing = false;
+  Future<void> refresh() async {
+    if (state.loading || _refreshing || _generation == null) return;
+    await _refresh(ref.read(entitlementSourceProvider), _generation!);
+  }
+
   @override
   SubscriptionState build() {
     ref.watch(accountProvider.select((s) => s.localScope));
     final source = ref.watch(entitlementSourceProvider);
     final generation = Object();
     _generation = generation;
+    if (source is EntitlementUpdates) {
+      final listener = (source as EntitlementUpdates).changes.listen(
+        (_) => unawaited(refresh()),
+      );
+      ref.onDispose(listener.cancel);
+    }
     Future<void>(() => _refresh(source, generation));
     return const SubscriptionState(loading: true);
   }
 
   Future<void> _refresh(EntitlementSource source, Object generation) async {
     if (!ref.mounted || !identical(_generation, generation)) return;
+    _refreshing = true;
     try {
       final entitlement = await source.load();
       if (ref.mounted && identical(_generation, generation)) {
@@ -49,11 +79,17 @@ class SubscriptionController extends Notifier<SubscriptionState> {
           entitlement: entitlement,
           developmentAccess: state.developmentAccess,
         );
+        if (entitlement.hasAccess) {
+          productTelemetry.event(ProductEvent.subscriptionActive);
+        }
       }
     } catch (_) {
+      productTelemetry.failure(FailureArea.subscription);
       if (ref.mounted && identical(_generation, generation)) {
         state = const SubscriptionState(failed: true);
       }
+    } finally {
+      if (identical(_generation, generation)) _refreshing = false;
     }
   }
 
@@ -66,6 +102,34 @@ class SubscriptionController extends Notifier<SubscriptionState> {
     );
   }
 
+  Future<void> purchase(SubscriptionPlan plan) async {
+    if (state.loading) return;
+    final generation = _generation;
+    final previous = state;
+    state = SubscriptionState(
+      entitlement: previous.entitlement,
+      loading: true,
+      developmentAccess: previous.developmentAccess,
+    );
+    try {
+      final next = await ref.read(entitlementSourceProvider).purchase(plan);
+      if (ref.mounted && identical(_generation, generation)) {
+        state = SubscriptionState(entitlement: next);
+        if (next.hasAccess) {
+          productTelemetry.event(ProductEvent.purchaseCompleted);
+          productTelemetry.event(
+            next.status == SubscriptionStatus.trial
+                ? ProductEvent.trialStarted
+                : ProductEvent.subscriptionActive,
+          );
+        }
+      }
+    } catch (_) {
+      if (ref.mounted && identical(_generation, generation)) state = previous;
+      rethrow;
+    }
+  }
+
   Future<void> restore() async {
     if (state.loading) return;
     final generation = _generation;
@@ -76,6 +140,7 @@ class SubscriptionController extends Notifier<SubscriptionState> {
       developmentAccess: previous.developmentAccess,
     );
     try {
+      productTelemetry.event(ProductEvent.restorePurchase);
       final entitlement = await ref.read(entitlementSourceProvider).restore();
       if (ref.mounted && identical(_generation, generation)) {
         state = SubscriptionState(

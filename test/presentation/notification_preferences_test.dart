@@ -13,6 +13,12 @@ class FakePermission extends LocalNotifications {
   FakePermission() : super(FlutterLocalNotificationsPlugin());
   int requests = 0;
   bool granted = true;
+  NotificationFrequency scheduled = NotificationFrequency.off;
+  @override
+  Future<void> reschedule(NotificationFrequency value) async {
+    scheduled = value;
+  }
+
   @override
   Future<bool> requestPermission() async {
     requests++;
@@ -44,6 +50,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(permission.requests, 1);
       expect(
+        permission.scheduled,
+        granted ? NotificationFrequency.twice : NotificationFrequency.off,
+      );
+      expect(
         await repository.notificationFrequency(),
         granted ? NotificationFrequency.twice : NotificationFrequency.off,
       );
@@ -51,6 +61,7 @@ void main() {
       await tester.tap(find.text('Desligadas'));
       await tester.pumpAndSettle();
       expect(permission.requests, 1);
+      expect(permission.scheduled, NotificationFrequency.off);
       expect(
         await repository.notificationFrequency(),
         NotificationFrequency.off,

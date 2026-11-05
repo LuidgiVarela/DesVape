@@ -1,4 +1,10 @@
 import 'package:flutter/material.dart';
+
+
+import 'package:flutter/foundation.dart';
+
+import 'core/observability/product_events.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/desvape_app.dart';
@@ -11,6 +17,15 @@ import 'features/account/presentation/account_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  FlutterError.onError = (details) {
+    productTelemetry.failure(FailureArea.unhandled);
+    if (kDebugMode) FlutterError.presentError(details);
+  };
+  PlatformDispatcher.instance.onError = (_, _) {
+    productTelemetry.failure(FailureArea.unhandled);
+    return !kDebugMode;
+  };
+  productTelemetry.event(ProductEvent.appOpen);
   SupabaseClient? client;
   var issue = AccountStartupIssue.configuration;
   if (AppConfig.configured) {

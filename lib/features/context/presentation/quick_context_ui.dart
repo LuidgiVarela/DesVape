@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../core/observability/product_events.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -24,6 +27,7 @@ String triggerLabel(PuffTrigger value) => const [
 ][value.index];
 
 Future<void> openCravingReasons(BuildContext context, WidgetRef ref) async {
+  productTelemetry.event(ProductEvent.cravingActivitySelected);
   final session = await ref.read(activitySessionProvider.notifier).ensure();
   final repo = ref.read(contextRepositoryProvider);
   await repo.activity(session.id, 'reasons', ref.read(clockProvider)());

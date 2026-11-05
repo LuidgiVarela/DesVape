@@ -41,6 +41,9 @@ class _NotificationPreferencesState
         return;
       }
       // Never display an enabled preference following denial.
+      await ref
+          .read(localNotificationsProvider)
+          .reschedule(granted ? next : NotificationFrequency.off);
       await repo.saveFrequency(granted ? next : NotificationFrequency.off);
       ref.invalidate(notificationFrequencyProvider);
       if (mounted) setState(() => _denied = !granted);
@@ -82,7 +85,7 @@ class _NotificationPreferencesState
             ),
             const SizedBox(height: 8),
             const Text(
-              'Preferência salva neste aparelho. Os lembretes ainda não estão sendo enviados.',
+              'Lembretes às 9h, 15h e/ou 20h, conforme a frequência. Sem cobrança.',
             ),
             if (_busy) const LinearProgressIndicator(),
             if (_error != null) Text(_error!),

@@ -16,6 +16,7 @@ import '../features/plans/presentation/subscription_controller.dart';
 import '../features/progress/presentation/progress_page.dart';
 import '../features/today/presentation/today_page.dart';
 import 'app_shell.dart';
+import '../features/quick_access/presentation/quick_puff_page.dart';
 import 'splash_page.dart';
 import '../features/account/presentation/account_controller.dart';
 import '../features/account/presentation/auth_page.dart';
@@ -68,6 +69,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           : null;
     },
     routes: [
+      GoRoute(
+        path: '/acesso-rapido/puff',
+        builder: (_, state) =>
+            QuickPuffPage(key: ValueKey(state.uri.toString())),
+      ),
       GoRoute(path: '/acesso', builder: (_, _) => const AuthChoicePage()),
       GoRoute(path: '/configuracoes', builder: (_, _) => const SettingsPage()),
       GoRoute(path: '/retrospectivas', builder: (_, _) => const RecapPage()),

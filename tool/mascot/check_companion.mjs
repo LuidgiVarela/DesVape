@@ -5,7 +5,7 @@ import { AnimationMixer, Box3, Vector3 } from '../../assets/mascot3d/vendor/thre
 const bytes = await readFile(new URL('../../assets/mascot3d/companion.glb', import.meta.url));
 const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
 const gltf = await new GLTFLoader().parseAsync(buffer, '');
-assert.deepEqual(gltf.animations.map(c => c.name), ['Idle', 'Positive', 'Attention', 'Bright', 'Support', 'Celebrate', 'Craving', 'Hop', 'Wave', 'Curious']);
+assert.deepEqual(gltf.animations.map(c => c.name), ['Idle', 'Positive', 'Attention', 'Bright', 'Support', 'Celebrate', 'Craving', 'Hop', 'Wave', 'Curious', 'Walk', 'WalkBright', 'WalkSupport']);
 for (const name of ['Beak','FaceLeft','FaceRight','FootLeft','FootRight']) {
   assert.ok(gltf.scene.getObjectByName(name)?.isMesh, `penguin requires ${name}`);
 }

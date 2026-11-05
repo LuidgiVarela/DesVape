@@ -33,6 +33,14 @@ class ProviderUnavailable implements Exception {
   const ProviderUnavailable();
 }
 
+class ProviderCancelled implements Exception {
+  const ProviderCancelled();
+}
+
+class ProviderLaunchFailed implements Exception {
+  const ProviderLaunchFailed();
+}
+
 /// Optional capability implemented by the same Supabase account repository.
 abstract interface class SocialAccountRepository {
   bool available(SocialProvider provider);

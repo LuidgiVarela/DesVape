@@ -1,4 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:flutter/foundation.dart';
+
+import 'native_apple_auth.dart';
 
 import '../../../core/config/app_config.dart';
 import '../domain/account_repository.dart';
@@ -9,7 +12,10 @@ class SupabaseAccountRepository
   final SupabaseClient client;
   @override
   bool available(SocialProvider provider) => switch (provider) {
-    SocialProvider.apple => AppConfig.appleSignIn,
+    SocialProvider.apple =>
+      AppConfig.appleSignIn &&
+          !kIsWeb &&
+          defaultTargetPlatform == TargetPlatform.iOS,
     SocialProvider.google => AppConfig.googleSignIn,
   };
   @override
@@ -20,14 +26,16 @@ class SupabaseAccountRepository
       throw StateError('Already signed in');
     }
     AppConfig.recoveryLink = false;
+    if (provider == SocialProvider.apple) {
+      await NativeAppleAuth(client).signIn();
+      return;
+    }
     final launched = await client.auth.signInWithOAuth(
-      provider == SocialProvider.apple
-          ? OAuthProvider.apple
-          : OAuthProvider.google,
+      OAuthProvider.google,
       redirectTo: AppConfig.callback,
       authScreenLaunchMode: LaunchMode.externalApplication,
     );
-    if (!launched) throw const ProviderUnavailable();
+    if (!launched) throw const ProviderLaunchFailed();
     // Navigation waits for onAuthStateChange; opening a browser is not login.
   }
 
@@ -47,6 +55,10 @@ class SupabaseAccountRepository
   Stream<AccountSession> get changes => client.auth.onAuthStateChange.map((
     event,
   ) {
+    if (event.event == AuthChangeEvent.passwordRecovery &&
+        event.session != null) {
+      AppConfig.recoveryLink = true;
+    }
     if (event.event == AuthChangeEvent.signedOut) {
       AppConfig.recoveryLink = false;
     }
