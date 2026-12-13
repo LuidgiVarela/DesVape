@@ -18,9 +18,15 @@ O snapshot contém `server_time, utc_day, revision, balance, daily_coin_limit, e
 
 Cada mutação confirmada retorna `request_id, revision, operation, arguments, delta, balance_after, occurred_at, utc_day`. As operações são `reward`, `purchase` e `equip`. Equipar gera delta zero. Cada conta começa na revisão 0. A última equipagem confirmada na categoria prevalece entre aparelhos.
 
-1. Gerar um UUID por intenção e guardar com o UID e os argumentos antes do envio. Reutilizar exatamente esses dados após timeout, perda de conexão, `40001` ou `40P01`, com espera progressiva limitada. Nunca transferir ações entre contas.
+1. Gerar um UUID por intenção e preservar o UID e os argumentos antes do envio. Em qualquer reenvio após timeout, perda de conexão, `40001` ou `40P01`, reutilizar exatamente esses dados. Nunca transferir ações entre contas.
 2. Um reenvio confirmado retorna o recibo original, mesmo após virar o dia ou mudar o preço. Reusar um UUID confirmado com outros parâmetros gera `request_conflict`. Erros revertem a operação inteira e não reservam UUID. Encerrar a intenção em caso de recusa de negócio.
 3. Recarregar o snapshot na abertura, retorno ao app, troca de conta, virada UTC e após mutações. Descartar respostas de outro UID ou versões anteriores. Um recibo antigo não representa o saldo atual. A revisão cobre apenas mutações da conta. Atualizar catálogo e missões mesmo se a revisão não mudar. Para histórico incremental, avançar `p_after` até a última revisão recebida.
+
+### Integração Flutter
+
+O controller de `lib/features/gamification` carrega o último snapshot confirmado do SQLite v9 e sincroniza no login, na retomada e após mutações. O saldo é nulo até existir um snapshot confirmado. Uma falha de rede mantém o último valor conhecido e sinaliza a indisponibilidade no estado. Uma confirmação já recebida estabelece uma revisão mínima persistente para a próxima leitura.
+
+Chamar `submit` com uma intenção tipada. Apenas `RewardRequest` entra na fila persistente, com o dia UTC original. Login, retomada ou `sync()` repetem o envio de pendências. Uma recusa definitiva encerra a tentativa. Não há monitoramento contínuo da conectividade. Compras e equipagens exigem comunicação com o servidor e não entram na fila. Se a resposta se perder, reconciliar o snapshot e o histórico antes de uma nova intenção. Um reenvio manual da mesma ação deve reutilizar o UUID na conta de origem.
 
 ### Erros
 

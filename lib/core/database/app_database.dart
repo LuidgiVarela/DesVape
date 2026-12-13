@@ -10,7 +10,7 @@ class AppDatabase extends GeneratedDatabase {
   bool accountErased = false;
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
   @override
   Iterable<TableInfo<Table, Object?>> get allTables => const [];
   @override
@@ -29,6 +29,7 @@ class AppDatabase extends GeneratedDatabase {
       await _addSupportPreferences();
       await _addNotificationPreferences();
       await _addQuickContext();
+      await _addGamification();
     },
     onUpgrade: (m, from, to) async {
       if (from < 2) await _addPersonalSettings();
@@ -38,11 +39,26 @@ class AppDatabase extends GeneratedDatabase {
       if (from < 6) await _addSupportPreferences();
       if (from < 7) await _addNotificationPreferences();
       if (from < 8) await _addQuickContext();
+      if (from < 9) await _addGamification();
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },
   );
+
+  Future<void> _addGamification() async {
+    await customStatement('''CREATE TABLE IF NOT EXISTS gamification_cache (
+      owner TEXT PRIMARY KEY NOT NULL,
+      snapshot TEXT,
+      min_revision INTEGER NOT NULL DEFAULT 0 CHECK(min_revision >= 0)
+    )''');
+    await customStatement('''CREATE TABLE IF NOT EXISTS pending_rewards (
+      owner TEXT NOT NULL,
+      request_id TEXT NOT NULL,
+      arguments TEXT NOT NULL,
+      PRIMARY KEY(owner, request_id)
+    )''');
+  }
 
   Future<void> _addQuickContext() async {
     await customStatement('ALTER TABLE puff_events ADD COLUMN trigger TEXT');

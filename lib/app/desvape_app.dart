@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,6 +12,7 @@ import '../features/settings/presentation/notification_preferences.dart';
 import '../features/plans/presentation/subscription_controller.dart';
 import '../features/journey/domain/models.dart';
 import '../features/journey/presentation/journey_controller.dart';
+import '../features/gamification/presentation/gamification_providers.dart';
 
 class DesVapeApp extends ConsumerStatefulWidget {
   const DesVapeApp({super.key});
@@ -37,11 +40,13 @@ class _DesVapeAppState extends ConsumerState<DesVapeApp>
     if (state == AppLifecycleState.resumed) {
       ref.invalidate(notificationFrequencyProvider);
       ref.read(subscriptionProvider.notifier).refresh();
+      unawaited(ref.read(gamificationProvider.notifier).sync());
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(gamificationProvider.notifier);
     ref.watch(notificationMaintenanceProvider);
     ref.watch(quickAccessCoordinatorProvider);
     return MaterialApp.router(
