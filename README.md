@@ -120,6 +120,8 @@ O projeto usa Swift Package Manager. Para iPhone físico, abra `ios/Runner.xcwor
 
 ## Android
 
+Para configurar um checkout novo no Windows e alternar entre Windows e Mac, consulte o [guia de desenvolvimento no Windows](docs/windows-development-setup.md).
+
 Instale Android Studio ou as ferramentas de linha de comando, JDK 17, SDK Platform 36 e NDK `28.2.13676358`. A API mínima é 24; compile/target são 36.
 
 ```sh

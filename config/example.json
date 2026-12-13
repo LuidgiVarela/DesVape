@@ -1,5 +1,11 @@
 {
   "SUPABASE_URL": "https://YOUR_PROJECT.supabase.co",
   "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_REPLACE_ME",
-  "ALLOW_DEV_GUEST": "false"
+  "ALLOW_DEV_GUEST": "false",
+  "ENABLE_APPLE_SIGN_IN": "false",
+  "REVENUECAT_IOS_PUBLIC_KEY": "",
+  "REVENUECAT_ANDROID_PUBLIC_KEY": "",
+  "REVENUECAT_ENTITLEMENT_ID": "",
+  "SUBSCRIPTION_DEV_PREVIEW": "false",
+  "SCREENSHOT_DEMO": "false"
 }
