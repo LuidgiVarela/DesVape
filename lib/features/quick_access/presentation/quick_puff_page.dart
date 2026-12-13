@@ -86,7 +86,7 @@ class _QuickPuffPageState extends ConsumerState<QuickPuffPage> {
             FilledButton(
               key: const Key('quickPuffConfirm'),
               onPressed: _saving || _saved || profile == null ? null : _confirm,
-              child: _saving
+              child: _saving && !_saved
                   ? const SizedBox(
                       width: 20,
                       height: 20,

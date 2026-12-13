@@ -77,15 +77,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/acesso', builder: (_, _) => const AuthChoicePage()),
       GoRoute(path: '/configuracoes', builder: (_, _) => const SettingsPage()),
       GoRoute(path: '/retrospectivas', builder: (_, _) => const RecapPage()),
-      GoRoute(path: '/entrar', builder: (_, _) => const AuthPage()),
-      GoRoute(
-        path: '/criar-conta',
-        builder: (_, _) => const AuthPage(mode: AuthFormMode.signUp),
-      ),
-      GoRoute(
-        path: '/recuperar',
-        builder: (_, _) => const AuthPage(mode: AuthFormMode.recover),
-      ),
+      _authFormRoute('/entrar', AuthFormMode.signIn),
+      _authFormRoute('/criar-conta', AuthFormMode.signUp),
+      _authFormRoute('/recuperar', AuthFormMode.recover),
       GoRoute(
         path: '/nova-senha',
         builder: (_, _) => const AuthPage(mode: AuthFormMode.password),
@@ -181,3 +175,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   ref.onDispose(refresh.dispose);
   return router;
 });
+
+// Use the platform transition even when go_router falls back to a plain page.
+GoRoute _authFormRoute(String path, AuthFormMode mode) => GoRoute(
+  path: path,
+  pageBuilder: (_, state) => MaterialPage<void>(
+    key: state.pageKey,
+    child: AuthPage(mode: mode),
+  ),
+);

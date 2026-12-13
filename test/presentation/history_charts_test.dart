@@ -43,7 +43,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('quit charts describe intervals rather than clean days', (
+  testWidgets('quit charts distinguish missing data from a recorded zero', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -51,21 +51,35 @@ void main() {
         snapshot(
           goal: GoalType.quit,
           sessions: [QuitSession(id: 1, startedAt: DateTime(2026, 10, 10, 6))],
+          days: [
+            progressDay(start),
+            progressDay(DateTime(2026, 10, 9), puffs: 1),
+          ],
         ),
       ),
     );
     await tester.pumpAndSettle();
+    final tooltips = tester.widgetList<Tooltip>(find.byType(Tooltip));
     expect(
-      tester
-          .widgetList<Tooltip>(find.byType(Tooltip))
-          .where((tip) => tip.message!.contains('6,0 h de registro')),
+      tooltips.where((tip) => tip.message?.contains('0 puffs') == true),
       hasLength(2),
+    );
+    expect(
+      tooltips.where((tip) => tip.message?.contains('1 puff') == true),
+      hasLength(2),
+    );
+    expect(
+      tooltips.where((tip) => tip.message?.contains('Sem informação') == true),
+      hasLength(31),
     );
     final info = find.byKey(const Key('chartInfo'));
     await tester.ensureVisible(info);
     await tester.tap(info);
     await tester.pumpAndSettle();
-    expect(find.textContaining('não dias sem uso confirmado'), findsOneWidget);
+    expect(
+      find.textContaining('ausência de registro não confirma zero'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('charts tolerate 320px width and doubled text', (tester) async {

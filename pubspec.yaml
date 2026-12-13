@@ -36,6 +36,7 @@ dev_dependencies:
 
 flutter:
   assets:
+    - assets/brand/google-sign-in.png
     - assets/activities/
     - assets/mascot3d/companion.glb
     - assets/mascot3d/sounds/

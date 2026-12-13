@@ -26,7 +26,7 @@ void main() {
       await tapVisible(tester, find.byKey(const Key('finishOnboarding')));
       expect(find.text('Continue sua jornada'), findsOneWidget);
       final profile = h.container.read(journeyProvider).requireValue.profile!;
-      expect(profile.quitStartDate, h.now.value);
+      expect(profile.quitStartDate, h.now.value.toUtc());
       expect(profile.estimatedSpendCents, 0);
       expect(
         tester
@@ -85,8 +85,14 @@ void main() {
     expect(s.nextQuitMilestone(2), 'Próxima conquista: 2 dias');
     expect(s.durationLabel(1, 1, 1), '1 dia, 1 hora e 1 minuto');
     expect(s.durationLabel(0, 2, 3), '0 dias, 2 horas e 3 minutos');
+    expect(s.durationLabel(0, 0, 0), '0 dias, 0 horas e 0 minutos');
     expect(s.remainingPuffs(1), startsWith('1 puff restante'));
     expect(s.remainingPuffs(0), startsWith('0 puffs restantes'));
+    expect(s.cravingsToday(0), '0 vontades atravessadas hoje');
+    expect(s.withinDays(0), '0 dias dentro da meta');
+    expect(s.bestStreak(0), 'Melhor sequência: 0 dias');
+    expect(s.dayRecord(0, 9), '0 puffs · meta 9');
+    expect(s.secondsRemaining(0), contains('0 segundos'));
     expect(s.summaryPuffs(1), 'Consumo inicial: 1 puff/dia');
     expect(s.cravingsToday(1), '1 vontade atravessada hoje');
     expect(s.quitDaysAward(1), '1 dia sem vape');

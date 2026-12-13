@@ -240,6 +240,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       },
       child: Scaffold(
         body: AppPage(
+          key: ValueKey(_step),
           children: [
             Text(s.appName, style: text.titleLarge),
             const SizedBox(height: AppSpacing.lg),

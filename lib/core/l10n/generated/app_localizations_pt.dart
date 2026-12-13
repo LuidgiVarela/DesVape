@@ -620,6 +620,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count dias',
       one: '1 dia',
+      zero: '0 dias',
     );
     return '$_temp0';
   }
@@ -874,6 +875,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$value puffs/dia',
       one: '1 puff/dia',
+      zero: '0 puffs/dia',
     );
     return 'Meta inicial: $_temp0';
   }
@@ -914,6 +916,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count puffs restantes para sua meta de hoje.',
       one: '1 puff restante para sua meta de hoje.',
+      zero: '0 puffs restantes para sua meta de hoje.',
     );
     return '$_temp0';
   }
@@ -953,6 +956,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count vontades atravessadas hoje',
       one: '1 vontade atravessada hoje',
+      zero: '0 vontades atravessadas hoje',
     );
     return '$_temp0';
   }
@@ -967,6 +971,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count dias dentro da meta',
       one: '1 dia dentro da meta',
+      zero: '0 dias dentro da meta',
     );
     return '$_temp0';
   }
@@ -978,6 +983,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count dias',
       one: '1 dia',
+      zero: '0 dias',
     );
     return 'Melhor sequência: $_temp0';
   }
@@ -989,18 +995,21 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$days dias',
       one: '1 dia',
+      zero: '0 dias',
     );
     String _temp1 = intl.Intl.pluralLogic(
       hours,
       locale: localeName,
       other: '$hours horas',
       one: '1 hora',
+      zero: '0 horas',
     );
     String _temp2 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
       other: '$minutes minutos',
       one: '1 minuto',
+      zero: '0 minutos',
     );
     return '$_temp0, $_temp1 e $_temp2';
   }
@@ -1066,6 +1075,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count puffs',
       one: '1 puff',
+      zero: '0 puffs',
     );
     return '$_temp0 · meta $target';
   }
@@ -1174,6 +1184,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$seconds segundos',
       one: '1 segundo',
+      zero: '0 segundos',
     );
     return '$_temp0';
   }
@@ -2129,6 +2140,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$count dias',
       one: '1 dia',
+      zero: '0 dias',
     );
     return '$_temp0';
   }
@@ -2383,6 +2395,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$value puffs/dia',
       one: '1 puff/dia',
+      zero: '0 puffs/dia',
     );
     return 'Meta inicial: $_temp0';
   }
@@ -2423,6 +2436,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$count puffs restantes para sua meta de hoje.',
       one: '1 puff restante para sua meta de hoje.',
+      zero: '0 puffs restantes para sua meta de hoje.',
     );
     return '$_temp0';
   }
@@ -2462,6 +2476,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$count vontades atravessadas hoje',
       one: '1 vontade atravessada hoje',
+      zero: '0 vontades atravessadas hoje',
     );
     return '$_temp0';
   }
@@ -2476,6 +2491,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$count dias dentro da meta',
       one: '1 dia dentro da meta',
+      zero: '0 dias dentro da meta',
     );
     return '$_temp0';
   }
@@ -2487,6 +2503,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$count dias',
       one: '1 dia',
+      zero: '0 dias',
     );
     return 'Melhor sequência: $_temp0';
   }
@@ -2498,18 +2515,21 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$days dias',
       one: '1 dia',
+      zero: '0 dias',
     );
     String _temp1 = intl.Intl.pluralLogic(
       hours,
       locale: localeName,
       other: '$hours horas',
       one: '1 hora',
+      zero: '0 horas',
     );
     String _temp2 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
       other: '$minutes minutos',
       one: '1 minuto',
+      zero: '0 minutos',
     );
     return '$_temp0, $_temp1 e $_temp2';
   }
@@ -2575,6 +2595,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$count puffs',
       one: '1 puff',
+      zero: '0 puffs',
     );
     return '$_temp0 · meta $target';
   }
@@ -2683,6 +2704,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$seconds segundos',
       one: '1 segundo',
+      zero: '0 segundos',
     );
     return '$_temp0';
   }

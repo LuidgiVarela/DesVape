@@ -31,6 +31,7 @@ class AccountController extends Notifier<AccountSession> {
       onError: (Object error) => state = AccountSession(
         id: state.id,
         email: state.email,
+        guest: state.guest,
         recovery: state.recovery,
         linkError: true,
         providers: state.providers,

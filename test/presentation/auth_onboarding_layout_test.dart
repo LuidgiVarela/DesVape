@@ -8,6 +8,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../app_test.dart' show revealControl;
+
 void main() {
   for (final dark in [false, true]) {
     Widget app(Widget child) => ProviderScope(
@@ -76,8 +78,7 @@ void main() {
       await tester.pumpWidget(app(const OnboardingPage()));
       await tester.pumpAndSettle();
       Future<void> tap(Finder finder) async {
-        await tester.ensureVisible(finder);
-        await tester.pumpAndSettle();
+        await revealControl(tester, finder);
         await tester.tap(finder);
         await tester.pumpAndSettle();
       }

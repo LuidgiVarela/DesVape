@@ -6,7 +6,7 @@ import 'package:desvape/features/journey/presentation/journey_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../app_test.dart' show startApp, tapVisible;
+import '../app_test.dart' show startApp, tapVisible, waitForControl;
 import '../support/fixtures.dart';
 
 void main() {
@@ -21,10 +21,12 @@ void main() {
             supportedLocales: AppLocalizations.supportedLocales,
             theme: ThemeData(brightness: brightness),
             home: Scaffold(
-              body: Center(
-                child: SizedBox(
-                  width: 320,
-                  child: BlockFitPuzzle(onSolved: () {}),
+              body: SingleChildScrollView(
+                child: Center(
+                  child: SizedBox(
+                    width: 320,
+                    child: BlockFitPuzzle(onSolved: () {}),
+                  ),
                 ),
               ),
             ),
@@ -83,10 +85,12 @@ void main() {
           home: Scaffold(
             body: MediaQuery(
               data: const MediaQueryData(disableAnimations: true),
-              child: Center(
-                child: SizedBox(
-                  width: 320,
-                  child: BlockFitPuzzle(onSolved: () {}),
+              child: SingleChildScrollView(
+                child: Center(
+                  child: SizedBox(
+                    width: 320,
+                    child: BlockFitPuzzle(onSolved: () {}),
+                  ),
                 ),
               ),
             ),
@@ -110,14 +114,14 @@ void main() {
   ) async {
     final h = await startApp(tester, profile: reduceInput);
     h.container.read(appRouterProvider).push('/vontade/encaixar');
-    await tester.pumpAndSettle();
+    await waitForControl(tester, find.byKey(const Key('block-piece-0')));
     h.now.value = h.now.value.add(const Duration(minutes: 3));
     for (final move in [(0, 1), (1, 10), (2, 13)]) {
       await tapVisible(tester, find.byKey(Key('block-piece-${move.$1}')));
       await tapVisible(tester, find.byKey(Key('block-cell-${move.$2}')));
     }
     await tester.pump(const Duration(milliseconds: 500));
-    await tester.pumpAndSettle();
+    await waitForControl(tester, find.text('E agora?'));
     await tapVisible(tester, find.byKey(const Key('after-strong')));
     expect(find.byKey(const Key('completeCraving')), findsNothing);
     await tapVisible(tester, find.byKey(const Key('blockReasons')));

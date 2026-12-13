@@ -1,20 +1,17 @@
 import 'dart:async';
 
+import 'package:desvape/app/app_router.dart';
 import 'package:desvape/core/config/app_config.dart';
-import 'package:desvape/core/design/app_theme.dart';
-import 'package:desvape/core/l10n/generated/app_localizations.dart';
 import 'package:desvape/features/account/data/supabase_account_repository.dart';
 import 'package:desvape/features/account/domain/account_repository.dart';
-import 'package:desvape/features/account/presentation/account_controller.dart';
-import 'package:desvape/features/account/presentation/auth_choice_page.dart';
 import 'package:desvape/features/account/presentation/auth_page.dart';
 import 'package:desvape/features/account/presentation/social_sign_in_button.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../app_test.dart' show startApp;
 import 'social_account_test.dart';
 
 class PendingGoogle extends FakeSocial {
@@ -32,41 +29,17 @@ Future<GoRouter> start(
   String initial = '/acesso',
   bool dark = false,
 }) async {
-  final router = GoRouter(
-    initialLocation: initial,
-    routes: [
-      GoRoute(path: '/acesso', builder: (_, _) => const AuthChoicePage()),
-      GoRoute(
-        path: '/criar-conta',
-        builder: (_, _) => const AuthPage(mode: AuthFormMode.signUp),
-      ),
-      GoRoute(path: '/entrar', builder: (_, _) => const AuthPage()),
-      GoRoute(
-        path: '/recuperar',
-        builder: (_, _) => const AuthPage(mode: AuthFormMode.recover),
-      ),
-    ],
-  );
-  addTearDown(router.dispose);
+  tester.platformDispatcher.platformBrightnessTestValue = dark
+      ? Brightness.dark
+      : Brightness.light;
+  addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+  final app = await startApp(tester, guest: false, accountRepository: repo);
   addTearDown(repo.events.close);
-  await tester.pumpWidget(
-    ProviderScope(
-      overrides: [
-        accountRepositoryProvider.overrideWithValue(repo),
-        allowGuestProvider.overrideWithValue(false),
-      ],
-      child: MaterialApp.router(
-        routerConfig: router,
-        theme: (dark ? AppTheme.dark() : AppTheme.light()).copyWith(
-          platform: TargetPlatform.iOS,
-        ),
-        locale: const Locale('pt', 'BR'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-      ),
-    ),
-  );
-  await tester.pumpAndSettle();
+  final router = app.container.read(appRouterProvider);
+  if (initial != '/acesso') {
+    router.go(initial);
+    await tester.pumpAndSettle();
+  }
   return router;
 }
 
@@ -102,13 +75,37 @@ void main() {
     await tester.tap(find.byKey(const Key('authBack')));
     await tester.pumpAndSettle();
     expect(find.text('Continuar com e-mail'), findsOneWidget);
-    router.push('/entrar');
+    await tester.tap(find.text('Já tem uma conta? Entrar'));
     await tester.pumpAndSettle();
-    router.push('/recuperar');
+    final forgot = find.text('Esqueci minha senha');
+    await tester.ensureVisible(forgot);
+    await tester.tap(forgot);
     await tester.pumpAndSettle();
-    await tester.dragFrom(const Offset(1, 250), const Offset(600, 0));
+    expect(find.byKey(const Key('authPassword')), findsNothing);
+    final recovery = ModalRoute.of(tester.element(find.byType(AuthPage)))!;
+    expect(recovery.popGestureEnabled, isTrue);
+    final swipe = await tester.startGesture(const Offset(5, 100));
+    await swipe.moveBy(const Offset(800, 0));
+    await tester.pump();
+    expect(recovery.popGestureInProgress, isTrue);
+    await swipe.up();
     await tester.pumpAndSettle();
-    expect(router.routeInformationProvider.value.uri.path, '/entrar');
+    expect(
+      tester.widget<AuthPage>(find.byType(AuthPage)).mode,
+      AuthFormMode.signIn,
+    );
+    expect(router.canPop(), isTrue);
+    await tester.tap(find.byKey(const Key('authBack')));
+    await tester.pumpAndSettle();
+    expect(find.text('Continuar com e-mail'), findsOneWidget);
+  }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
+
+  testWidgets('Android offers Google without the iOS-only Apple action', (
+    tester,
+  ) async {
+    await start(tester, FakeSocial());
+    expect(find.text('Continuar com Google'), findsOneWidget);
+    expect(find.text('Continuar com Apple'), findsNothing);
   });
   testWidgets('direct email root has a safe fallback to access', (
     tester,
@@ -145,7 +142,22 @@ void main() {
           isTrue,
         );
         expect(tester.takeException(), isNull);
+        await tester.tap(find.text('Continuar com Google'));
+        await tester.pumpAndSettle();
+        repo.events.addError(
+          const AuthException('expired', code: 'otp_expired'),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.textContaining('Não foi possível validar o retorno'),
+          findsOneWidget,
+        );
+        expect(
+          find.textContaining('Conclua o acesso no navegador'),
+          findsNothing,
+        );
       },
+      variant: const TargetPlatformVariant({TargetPlatform.iOS}),
     );
   }
 }

@@ -11,8 +11,7 @@ class SocialSignInButton extends StatelessWidget {
   });
   final SocialProvider provider;
   final VoidCallback? onPressed;
-  static const googleLogo =
-      'https://developers.google.com/static/identity/images/g-logo.png';
+  static const googleLogo = 'assets/brand/google-sign-in.png';
 
   @override
   Widget build(BuildContext context) {
@@ -58,13 +57,11 @@ class SocialSignInButton extends StatelessWidget {
                       ),
                     ),
                   )
-                : Image.network(
+                : Image.asset(
                     googleLogo,
                     width: 24,
                     height: 24,
                     fit: BoxFit.contain,
-                    errorBuilder: (_, _, _) =>
-                        const SizedBox(width: 24, height: 24),
                   ),
           ),
           const SizedBox(width: 12),

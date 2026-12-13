@@ -24,7 +24,7 @@ class MetricCard extends StatelessWidget {
               ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
         const SizedBox(height: 12),
-        child,
+        Material(type: MaterialType.transparency, child: child),
       ],
     ),
   );

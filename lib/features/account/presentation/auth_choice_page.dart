@@ -68,12 +68,19 @@ class _AuthChoicePageState extends ConsumerState<AuthChoicePage> {
   @override
   Widget build(BuildContext context) {
     ref.listen(accountProvider, (_, next) {
-      if (next.linkError && mounted) setState(() => _waitingForGoogle = false);
+      if (next.linkError && mounted) {
+        setState(() {
+          _waitingForGoogle = false;
+          _feedback = null;
+        });
+      }
     });
     final repository = ref.watch(accountRepositoryProvider);
-    final providers = defaultTargetPlatform == TargetPlatform.iOS
-        ? [SocialProvider.apple, SocialProvider.google]
-        : [SocialProvider.google, SocialProvider.apple];
+    final providers = [
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS)
+        SocialProvider.apple,
+      SocialProvider.google,
+    ];
     return Scaffold(
       body: AppPage(
         children: [
@@ -83,8 +90,11 @@ class _AuthChoicePageState extends ConsumerState<AuthChoicePage> {
           const Text('Seu ritmo. Seu progresso.'),
           const SizedBox(height: 40),
           if (ref.watch(accountProvider).linkError)
-            const Text(
-              'Não foi possível validar o retorno do login. Tente entrar novamente.',
+            Semantics(
+              liveRegion: true,
+              child: const Text(
+                'Não foi possível validar o retorno do login. Tente entrar novamente.',
+              ),
             ),
           for (final provider in providers)
             if (kDebugMode ||

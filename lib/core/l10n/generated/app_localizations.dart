@@ -1279,7 +1279,7 @@ abstract class AppLocalizations {
   /// No description provided for @shortDays.
   ///
   /// In pt_BR, this message translates to:
-  /// **'{count, plural, =1{1 dia} other{{count} dias}}'**
+  /// **'{count, plural, =0{0 dias} =1{1 dia} other{{count} dias}}'**
   String shortDays(int count);
 
   /// No description provided for @milestoneRemaining.
@@ -1747,7 +1747,7 @@ abstract class AppLocalizations {
   /// No description provided for @summaryTarget.
   ///
   /// In pt_BR, this message translates to:
-  /// **'Meta inicial: {value, plural, =1{1 puff/dia} other{{value} puffs/dia}}'**
+  /// **'Meta inicial: {value, plural, =0{0 puffs/dia} =1{1 puff/dia} other{{value} puffs/dia}}'**
   String summaryTarget(int value);
 
   /// No description provided for @summarySpend.
@@ -1783,7 +1783,7 @@ abstract class AppLocalizations {
   /// No description provided for @remainingPuffs.
   ///
   /// In pt_BR, this message translates to:
-  /// **'{count, plural, =1{1 puff restante para sua meta de hoje.} other{{count} puffs restantes para sua meta de hoje.}}'**
+  /// **'{count, plural, =0{0 puffs restantes para sua meta de hoje.} =1{1 puff restante para sua meta de hoje.} other{{count} puffs restantes para sua meta de hoje.}}'**
   String remainingPuffs(int count);
 
   /// No description provided for @overTarget.
@@ -1837,7 +1837,7 @@ abstract class AppLocalizations {
   /// No description provided for @cravingsToday.
   ///
   /// In pt_BR, this message translates to:
-  /// **'{count, plural, =1{1 vontade atravessada hoje} other{{count} vontades atravessadas hoje}}'**
+  /// **'{count, plural, =0{0 vontades atravessadas hoje} =1{1 vontade atravessada hoje} other{{count} vontades atravessadas hoje}}'**
   String cravingsToday(int count);
 
   /// No description provided for @personalProgress.
@@ -1849,19 +1849,19 @@ abstract class AppLocalizations {
   /// No description provided for @withinDays.
   ///
   /// In pt_BR, this message translates to:
-  /// **'{count, plural, =1{1 dia dentro da meta} other{{count} dias dentro da meta}}'**
+  /// **'{count, plural, =0{0 dias dentro da meta} =1{1 dia dentro da meta} other{{count} dias dentro da meta}}'**
   String withinDays(int count);
 
   /// No description provided for @bestStreak.
   ///
   /// In pt_BR, this message translates to:
-  /// **'Melhor sequência: {count, plural, =1{1 dia} other{{count} dias}}'**
+  /// **'Melhor sequência: {count, plural, =0{0 dias} =1{1 dia} other{{count} dias}}'**
   String bestStreak(int count);
 
   /// No description provided for @durationLabel.
   ///
   /// In pt_BR, this message translates to:
-  /// **'{days, plural, =1{1 dia} other{{days} dias}}, {hours, plural, =1{1 hora} other{{hours} horas}} e {minutes, plural, =1{1 minuto} other{{minutes} minutos}}'**
+  /// **'{days, plural, =0{0 dias} =1{1 dia} other{{days} dias}}, {hours, plural, =0{0 horas} =1{1 hora} other{{hours} horas}} e {minutes, plural, =0{0 minutos} =1{1 minuto} other{{minutes} minutos}}'**
   String durationLabel(int days, int hours, int minutes);
 
   /// No description provided for @timeWithoutVape.
@@ -1951,7 +1951,7 @@ abstract class AppLocalizations {
   /// No description provided for @dayRecord.
   ///
   /// In pt_BR, this message translates to:
-  /// **'{count, plural, =1{1 puff} other{{count} puffs}} · meta {target}'**
+  /// **'{count, plural, =0{0 puffs} =1{1 puff} other{{count} puffs}} · meta {target}'**
   String dayRecord(int count, int target);
 
   /// No description provided for @dayInProgress.
@@ -2119,7 +2119,7 @@ abstract class AppLocalizations {
   /// No description provided for @secondsRemaining.
   ///
   /// In pt_BR, this message translates to:
-  /// **'{seconds, plural, =1{1 segundo} other{{seconds} segundos}}'**
+  /// **'{seconds, plural, =0{0 segundos} =1{1 segundo} other{{seconds} segundos}}'**
   String secondsRemaining(int seconds);
 
   /// No description provided for @cravingReady.

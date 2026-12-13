@@ -5,7 +5,8 @@ import 'package:desvape/features/journey/presentation/journey_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../app_test.dart' show startApp, tapVisible;
+import '../app_test.dart'
+    show revealControl, startApp, tapVisible, waitForControl;
 import '../support/fixtures.dart';
 
 void main() {
@@ -17,16 +18,17 @@ void main() {
         addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
         final h = await startApp(tester, profile: reduceInput);
         h.container.read(appRouterProvider).go('/vontade');
-        await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('before-strong')));
-        await tester.pumpAndSettle();
+        final strong = find.byKey(const Key('before-strong'));
+        await waitForControl(tester, strong);
+        await revealControl(tester, strong);
+        await tester.runAsync(() => tester.tap(strong));
+        await waitForControl(tester, find.text('Ocupar minha cabeça'));
         expect(find.text('Ocupar minha cabeça'), findsOneWidget);
         expect(find.text('Uma partida curta'), findsOneWidget);
         await tapVisible(tester, find.byKey(const Key('support-caminhos')));
         await tapVisible(tester, find.byKey(const Key('path-cell-4')));
         await tester.pump(const Duration(milliseconds: 600));
-        await tester.pumpAndSettle();
-        expect(find.text('Fase concluída'), findsOneWidget);
+        await waitForControl(tester, find.text('Fase concluída'));
         expect(h.container.read(journeyProvider).requireValue.days, isEmpty);
         expect(
           h.container
@@ -41,7 +43,7 @@ void main() {
         await tapVisible(tester, find.byKey(const Key('gameSkip')));
         expect(find.text('E agora?'), findsOneWidget);
         await tapVisible(tester, find.byKey(const Key('after-medium')));
-        expect(find.text('Continuar por mais uma fase'), findsOneWidget);
+        await waitForControl(tester, find.text('Continuar por mais uma fase'));
         expect(h.container.read(journeyProvider).requireValue.days, isEmpty);
         expect(tester.takeException(), isNull);
       },

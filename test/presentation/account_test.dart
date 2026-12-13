@@ -49,6 +49,28 @@ class FakeAccountRepository implements AccountRepository {
 }
 
 void main() {
+  test('a failed callback preserves the local guest scope', () async {
+    final repo = FakeAccountRepository();
+    final container = ProviderContainer(
+      overrides: [
+        accountRepositoryProvider.overrideWithValue(repo),
+        allowGuestProvider.overrideWithValue(true),
+      ],
+    );
+    addTearDown(() async {
+      container.dispose();
+      await repo.events.close();
+    });
+    container.read(accountProvider.notifier).enterGuest();
+    final scope = container.read(accountProvider).localScope;
+    repo.events.addError(StateError('Invalid callback'));
+    final state = container.read(accountProvider);
+    expect(state.linkError, isTrue);
+    expect(state.guest, isTrue);
+    expect(state.signedIn, isFalse);
+    expect(state.localScope, scope);
+  });
+
   test(
     'signup awaits email, login establishes identity, recovery and logout work',
     () async {

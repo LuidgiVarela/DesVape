@@ -104,7 +104,10 @@ void main() {
     expect(find.text('Continuar com e-mail'), findsOneWidget);
     repo.events.addError(const AuthException('expired', code: 'otp_expired'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Este link expirou'), findsOneWidget);
+    expect(
+      find.textContaining('Não foi possível validar o retorno'),
+      findsOneWidget,
+    );
     expect(find.byKey(const Key('authPassword')), findsNothing);
     expect(tester.takeException(), isNull);
   });

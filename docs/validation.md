@@ -1,6 +1,42 @@
 # Validação do DesVape
 
-## Caminhos, oito cenas e mascote — 11/10/2026 (atual)
+## Android no Windows — 12/12/2026
+
+Checkpoint `d9e08fac6e6040db99d731f183c1697d106f2a8b`, Flutter 3.47.7, Pixel 10 virtual, Android 16/API 36. A suíte passou com **240 testes**, incluindo duas regressões novas. O analyzer, o APK debug com a configuração local e os nove testes do handler de exclusão passaram. Os scripts Node validaram o GLB, a cadência de caminhada, as transições, o bridge do viewer e os seis arquivos de áudio.
+
+| Falhas do checkpoint | Causa e correção |
+| --- | --- |
+| 7 em Perfil, Configurações e paywall | O fundo do `MetricCard` escondia o plano de pintura dos `ListTile`. Um `Material` transparente dentro do cartão restaura a tinta e mantém o acabamento. |
+| 4 de onboarding | Nos testes de integração e fonte ampliada, o helper precisava alcançar os controles de uma lista lazy. O app também volta ao topo ao trocar de etapa. As verificações de rótulo, formulário e conclusão continuam. |
+| 2 na Central e Caminhos, 4 nos fluxos de Formas/Jardim e 1 no registro e desfazer da Home | Os testes precisavam selecionar a rolagem vertical da tela e esperar a combinação de timers, animação de sheets e I/O do Drift. Continuam conferindo conclusão de fase, intensidade, limites de registro, persistência e descarte. |
+| 3 de arraste em Formas | O harness prendia grade, peças e controles a uma coluna de altura fixa. O teste usa uma área rolável como a página real e continua exigindo zero overflow, preview, encaixe e retorno da peça inválida. |
+| 1 de gesto de volta no iOS | A rota era construída como `NoTransitionPage`, sem detector de gesto. As páginas empilhadas de e-mail têm `MaterialPage` explícita. O teste usa o roteador de produção e simula a plataforma iOS. |
+| 1 de gráficos do objetivo parar | A fixture esperava um indicador antigo de horas. O contrato atual exibe puffs registrados. O teste distingue dia desconhecido, zero confirmado e registro positivo. |
+| 1 de recuperação | O teste esperava a mensagem do formulário de recuperação na tela de acesso. A tela usa mensagem de callback inválido. O callback também limpa a instrução de seguir no navegador após uma falha. |
+| 1 de horário de início | O repositório armazena UTC. A expectativa compara com o mesmo instante em UTC. |
+| 1 de pluralização | A regra ICU de português também classifica zero como singular. As mensagens que podem receber zero têm casos `=0` explícitos para dias, duração, puffs e outros contadores. |
+| 1 do registro rápido | O indicador de progresso seguia animado enquanto o app aguardava a decisão sobre o gatilho opcional. O botão já salvo mostra “Registrado” nessa etapa. O teste continua verificando escrita única e volta à Home. |
+
+### Serviços e emulador
+
+- O JSON local permanece ignorado. Supabase Auth retornou HTTP 200 nos settings, com e-mail e Google habilitados e confirmação de e-mail obrigatória. A tentativa anônima de consultar `profiles` foi recusada com HTTP 401. `delete-account` respondeu HTTP 405 a um GET de diagnóstico. Nenhum cadastro, envio de e-mail, exclusão, deploy ou mudança de política foi executado no projeto remoto.
+- No emulador, o login com dados fictícios recebeu a rejeição esperada e o fluxo Google abriu `accounts.google.com`. O Android entregou o link de recuperação sem código ao app, que permaneceu no acesso. Em modo avião, o formulário mostrou o erro de conexão e a rede foi restaurada após o teste. Autorização Google, entrega e consumo de links de e-mail, restauração de sessão autenticada e RLS entre duas contas exigem homologação com contas descartáveis controladas.
+- Em modo convidado, o registro com gatilho sobreviveu ao encerramento do processo e foi desfeito pela Home. A revisão incluiu gráficos, perfil, configurações, motivos, retrospectiva vazia, alternância de tema, permissões de notificação, Central, Caminhos e Formas. A jornada de teste ficou no SQLite local. Os três endpoints legais retornaram HTTP 200.
+- A captura do splash mostrou recorte do símbolo branco pela máscara circular do Android 12+. Um recurso com margem preserva o desenho e a cor originais na abertura. O recurso da notificação continua separado. [Área visível do ícone de splash](https://developer.android.com/develop/ui/views/launch/splash-screen#splash_screen_dimensions)
+- O mascote 3D renderizou via WebView com aceleração do host. As capturas sucessivas confirmaram movimento na Home e depois de três retornos do segundo plano no mesmo processo. Os testes do asset e do viewer cobrem os estados, caminhada, pausa e transições. Em uma amostra debug do `gfxinfo`, 49 de 631 quadros da janela tiveram atraso, com p95 de 32 ms. O PSS do processo foi de aproximadamente 457 a 466 MiB entre as duas amostras. Esses números incluem a UI e as transições do teste. A validação de áudio, bateria e memória em uso prolongado fica para aparelho físico em profile.
+- O JSON desta rodada contém Supabase, sem chave do RevenueCat ou entitlement. A prévia debug exibiu os planos mensal/trimestral sem valores e a restauração informou indisponibilidade. Os testes cobrem a falha fechada, a troca de conta e a separação entre prévia e entitlement verificado. As flags de convidado, acesso de desenvolvimento e demo usam `kDebugMode`. A configuração atual aceita as chaves públicas de plataforma para billing. Para homologar na loja, configure produtos, entitlement e offering, preços e ofertas nos consoles e use testadores sandbox. A decisão sobre oferta introdutória e trial segue em aberto. [Configuração dos serviços](prelaunch-services.md)
+- Os arquivos iOS foram preservados. A validação de gesto usa um teste Flutter com plataforma iOS simulada no Windows. Build, assinatura e testes em aparelho iOS ficam para o Mac.
+
+### Arquivos desta rodada
+
+- Android: `android/app/src/main/res/values-v31/styles.xml` e `android/app/src/main/res/drawable-v31/ic_splash.xml`.
+- Flutter: `lib/app/app_router.dart`, `lib/shared/widgets/metric_card.dart`, `onboarding_page.dart`, `quick_puff_page.dart`, `account_controller.dart`, `auth_choice_page.dart` e `social_sign_in_button.dart`.
+- Traduções: `lib/core/l10n/app_pt.arb`, `app_pt_BR.arb`, `generated/app_localizations.dart` e `generated/app_localizations_pt.dart`.
+- Asset: `assets/brand/google-sign-in.png`, declarado em `pubspec.yaml`. O lockfile segue no checkpoint.
+- Testes: `test/app_test.dart` e, em `test/presentation/`, `account_test.dart`, `activity_hub_test.dart`, `auth_navigation_social_test.dart`, `auth_onboarding_layout_test.dart`, `block_fit_flow_test.dart`, `history_charts_test.dart`, `password_recovery_test.dart` e `subscription_flow_test.dart`.
+- Documentação: `docs/validation.md`. O diff em `docs/windows-development-setup.md` veio da configuração anterior.
+
+## Caminhos, oito cenas e mascote — 11/10/2026 (anterior)
 
 - Portais laterais alinhados às células; lógica de Caminhos preservada. Teste de trecho conectado e testes de alinhamento em todas as fases/ambos os temas adicionados.
 - Detalhes ampliado para oito cenas e 40 alvos. Assets inspecionados e testes verificam existência, IDs, regiões e conclusão. Mascote PNG local na Home/Central; animação separada com redução de movimento, TickerMode e lifecycle. Proposta visual ainda sujeita à aprovação do usuário.

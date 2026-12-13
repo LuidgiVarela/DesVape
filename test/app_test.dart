@@ -5,6 +5,8 @@ import 'package:desvape/core/notifications/local_notifications.dart';
 import 'package:desvape/features/journey/data/local_journey_repository.dart';
 import 'package:desvape/features/journey/domain/models.dart';
 import 'package:desvape/features/journey/presentation/journey_controller.dart';
+import 'package:desvape/features/craving/presentation/block_fit_puzzle.dart';
+import 'package:desvape/features/craving/presentation/memory_puzzle.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -73,17 +75,49 @@ Future<Harness> startApp(
 Future<void> tapVisible(WidgetTester tester, Finder finder) async {
   // Legacy flow tests skip optional collection; quick-context tests exercise it.
   await skipOptionalContext(tester);
+  await revealControl(tester, finder);
+  await tester.runAsync(() => tester.tap(finder));
+  await settleWithIo(tester);
+  await skipOptionalContext(tester);
+}
+
+Future<void> revealControl(WidgetTester tester, Finder finder) async {
   if (finder.evaluate().isEmpty) {
-    await tester.scrollUntilVisible(finder, 200);
+    final scrollable = find
+        .byWidgetPredicate(
+          (widget) =>
+              widget is Scrollable &&
+              widget.axisDirection == AxisDirection.down &&
+              widget.physics is! NeverScrollableScrollPhysics,
+        )
+        .hitTestable()
+        .first;
+    await tester.scrollUntilVisible(finder, 200, scrollable: scrollable);
   }
   await tester.ensureVisible(finder);
-  await tester.pumpAndSettle();
-  await tester.runAsync(() async {
-    await tester.tap(finder);
-    await Future<void>.delayed(const Duration(milliseconds: 20));
-  });
-  await tester.pumpAndSettle();
-  await skipOptionalContext(tester);
+  await settleWithIo(tester);
+}
+
+Future<void> settleWithIo(WidgetTester tester) async {
+  for (var frame = 0; frame < 120; frame++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+    if (!tester.binding.hasScheduledFrame) return;
+  }
+  fail('Widget frames did not settle while processing local I/O');
+}
+
+Future<void> waitForControl(WidgetTester tester, Finder finder) async {
+  // Game timers run on the test clock. Drift also needs turns on the real loop.
+  for (var attempt = 0; attempt < 40 && finder.evaluate().isEmpty; attempt++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+  expect(finder, findsOneWidget);
 }
 
 Future<void> skipOptionalContext(WidgetTester tester) async {
@@ -91,11 +125,8 @@ Future<void> skipOptionalContext(WidgetTester tester) async {
     final button = find.byKey(Key(key));
     if (button.evaluate().isNotEmpty) {
       await tester.ensureVisible(button);
-      await tester.runAsync(() async {
-        await tester.tap(button);
-        await Future<void>.delayed(const Duration(milliseconds: 20));
-      });
-      await tester.pumpAndSettle();
+      await tester.runAsync(() => tester.tap(button));
+      await settleWithIo(tester);
     }
   }
 }
@@ -193,7 +224,7 @@ void main() {
       await tapVisible(tester, find.byKey(Key('block-cell-${move.$2}')));
     }
     await tester.pump(const Duration(milliseconds: 500));
-    await tester.pumpAndSettle();
+    await waitForControl(tester, find.text('E agora?'));
     expect(h.container.read(journeyProvider).requireValue.days, isEmpty);
     await confirmCraving(tester);
     expect(
@@ -440,16 +471,29 @@ void main() {
   testWidgets(
     'daily guidance follows existing records and undo without a new program',
     (tester) async {
-      await startApp(tester, profile: reduceInput);
+      final app = await startApp(tester, profile: reduceInput);
       final observe = find.text('Observe seu ritmo. Registre sem se julgar.');
-      await tester.scrollUntilVisible(observe, 150);
+      await revealControl(tester, observe);
       expect(observe, findsOneWidget);
       await tapVisible(tester, find.byKey(const Key('recordPuff')));
+      expect(
+        app.container.read(journeyProvider).requireValue.day(start)!.puffCount,
+        1,
+      );
       await tester.scrollUntilVisible(
         find.text('Se a vontade vier, escolha uma pausa.'),
         -150,
       );
       await tapVisible(tester, find.byKey(const Key('undoPuff')));
+      expect(
+        app.container
+                .read(journeyProvider)
+                .requireValue
+                .day(start)
+                ?.puffCount ??
+            0,
+        0,
+      );
       await tester.scrollUntilVisible(observe, -150);
       expect(observe, findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -518,7 +562,12 @@ void main() {
         harness.container.read(appRouterProvider).push('/vontade');
         await tester.pumpAndSettle();
         await tapVisible(tester, find.byKey(Key('support-$option')));
+        await waitForControl(
+          tester,
+          find.byType(option == 'distrair' ? MemoryPuzzle : BlockFitPuzzle),
+        );
         await tapVisible(tester, find.text('Voltar sem registrar'));
+        expect(find.text('Hoje, no seu ritmo'), findsOneWidget);
         expect(
           harness.container.read(journeyProvider).requireValue.days,
           isEmpty,
