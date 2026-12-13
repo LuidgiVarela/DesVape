@@ -28,6 +28,14 @@ O controller de `lib/features/gamification` carrega o último snapshot confirmad
 
 Chamar `submit` com uma intenção tipada. Apenas `RewardRequest` entra na fila persistente, com o dia UTC original. Login, retomada ou `sync()` repetem o envio de pendências. Uma recusa definitiva encerra a tentativa. Não há monitoramento contínuo da conectividade. Compras e equipagens exigem comunicação com o servidor e não entram na fila. Se a resposta se perder, reconciliar o snapshot e o histórico antes de uma nova intenção. Um reenvio manual da mesma ação deve reutilizar o UUID na conta de origem.
 
+### Conclusões elegíveis
+
+Cada tentativa de puzzle recebe um callback próprio. Somente `onSolved` solicita `puzzle_completed`. Pular, reabrir, visitar uma fase, repetir a gravação do progresso e carregar histórico não geram eventos. Uma nova partida resolvida é outra tentativa, sujeita aos limites do servidor.
+
+A respiração solicita `pause_completed` ao terminar os 60 segundos do temporizador existente, antes do check-in. O resultado declarado não é enviado à gamificação. O registro de vontade superada continua separado.
+
+A primeira conclusão cria uma solicitação e fixa a data UTC do relógio do aparelho. Repetições do mesmo callback compartilham o envio. A fila guarda os argumentos originais e o UUID por conta. O servidor valida o dia e pode rejeitar uma solicitação atrasada ou com relógio incorreto. Não há recálculo a partir de atividades anteriores. Uma atividade iniciada como convidado ou em outra sessão não é transferida para a conta atual.
+
 ### Erros
 
 Ler `code` e `message` do erro PostgREST. Não exibir SQL bruto.

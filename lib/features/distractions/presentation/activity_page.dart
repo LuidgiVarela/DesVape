@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/observability/product_events.dart';
@@ -20,6 +22,7 @@ import 'paths_puzzle.dart';
 import '../../context/presentation/quick_context_ui.dart';
 import '../../context/presentation/context_providers.dart';
 import '../../journey/presentation/journey_controller.dart';
+import '../../gamification/presentation/recovery_rewards.dart';
 
 class ActivityPage extends ConsumerStatefulWidget {
   const ActivityPage({required this.game, super.key});
@@ -32,6 +35,8 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
   int? _level;
   String? _contextId;
   int _attempt = 0;
+  late final RecoveryRewards _rewards;
+  late CompletionReward _reward;
   bool _busy = false, _boundary = false, _checkIn = false, _skipped = false;
   String? _error;
   UrgeResult? _answer;
@@ -41,6 +46,8 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
   @override
   void initState() {
     super.initState();
+    _rewards = ref.read(recoveryRewardsProvider);
+    _reward = _rewards.puzzle(widget.game);
     productTelemetry.event(ProductEvent.cravingActivitySelected);
     Future.microtask(_load);
   }
@@ -106,6 +113,7 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
     setState(() {
       _level = _level! + 1;
       _attempt++;
+      _reward = _rewards.puzzle(widget.game);
       _boundary = false;
       _checkIn = false;
       _answer = null;
@@ -142,26 +150,37 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
     }
   }
 
+  // Only puzzle callbacks signal a solution. Skip and persistence retries
+  // also call _finish, but must never create reward requests.
+  VoidCallback get _onSolved {
+    final reward = _reward;
+    return () {
+      if (!mounted || !identical(reward, _reward) || _busy || _boundary) return;
+      unawaited(reward());
+      unawaited(_finish());
+    };
+  }
+
   Widget _game() => switch (widget.game) {
     ActivityGame.paths => PathsPuzzle(
       key: ValueKey(_attemptId),
       level: _level!,
-      onSolved: _finish,
+      onSolved: _onSolved,
     ),
     ActivityGame.shapes => BlockFitPuzzle(
       key: ValueKey(_attemptId),
       levelIndex: _level!,
-      onSolved: _finish,
+      onSolved: _onSolved,
     ),
     ActivityGame.garden => MemoryPuzzle(
       key: ValueKey(_attemptId),
       levelIndex: _level!,
-      onSolved: _finish,
+      onSolved: _onSolved,
     ),
     ActivityGame.details => DetailsPuzzle(
       key: ValueKey(_attemptId),
       level: _level!,
-      onSolved: _finish,
+      onSolved: _onSolved,
     ),
   };
   Future<void> _levels() async {
@@ -199,6 +218,7 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
         setState(() {
           _level = level;
           _attempt++;
+          _reward = _rewards.puzzle(widget.game);
           _boundary = false;
           _checkIn = false;
           _answer = null;

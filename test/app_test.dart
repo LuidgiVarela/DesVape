@@ -3,6 +3,7 @@ import 'package:desvape/app/desvape_app.dart';
 import 'package:desvape/core/database/app_database.dart';
 import 'package:desvape/core/notifications/local_notifications.dart';
 import 'package:desvape/features/journey/data/local_journey_repository.dart';
+import 'package:desvape/features/gamification/presentation/recovery_rewards.dart';
 import 'package:desvape/features/journey/domain/models.dart';
 import 'package:desvape/features/journey/presentation/journey_controller.dart';
 import 'package:desvape/features/craving/presentation/block_fit_puzzle.dart';
@@ -32,6 +33,7 @@ Future<Harness> startApp(
   bool guest = true,
   bool previewAccess = true,
   AccountRepository? accountRepository,
+  RecoveryRewards? rewards,
 }) async {
   final db = AppDatabase(NativeDatabase.memory());
   final repository = LocalJourneyRepository(db);
@@ -42,6 +44,7 @@ Future<Harness> startApp(
       localDatabaseProvider.overrideWithValue(db),
       allowGuestProvider.overrideWithValue(true),
       accountRepositoryProvider.overrideWithValue(accountRepository),
+      if (rewards != null) recoveryRewardsProvider.overrideWithValue(rewards),
       clockProvider.overrideWithValue(() => now.value),
       localNotificationsProvider.overrideWith(
         (ref) => throw StateError('Unexpected notification initialization'),

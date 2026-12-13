@@ -14,6 +14,7 @@ import '../../context/presentation/quick_context_ui.dart';
 import '../../context/presentation/context_providers.dart';
 import '../../../shared/widgets/journey_visuals.dart';
 import '../../journey/presentation/journey_controller.dart';
+import '../../gamification/presentation/recovery_rewards.dart';
 import 'memory_puzzle.dart';
 import 'block_fit_puzzle.dart';
 import 'pause_dial.dart';
@@ -31,6 +32,8 @@ class CravingPage extends ConsumerStatefulWidget {
 class _CravingPageState extends ConsumerState<CravingPage>
     with WidgetsBindingObserver {
   late final DateTime _startedAt;
+  late final RecoveryRewards _rewards;
+  late CompletionReward _reward;
   String? _contextId;
   Timer? _timer;
   int _elapsed = 0;
@@ -45,6 +48,12 @@ class _CravingPageState extends ConsumerState<CravingPage>
     super.initState();
     productTelemetry.event(ProductEvent.cravingActivitySelected);
     _startedAt = ref.read(clockProvider)();
+    _rewards = ref.read(recoveryRewardsProvider);
+    _reward = switch (widget.activity) {
+      SupportActivity.breathing => _rewards.pause(),
+      SupportActivity.puzzle => _rewards.puzzle(ActivityGame.garden),
+      SupportActivity.fitting => _rewards.puzzle(ActivityGame.shapes),
+    };
     Future.microtask(_prepareContext);
     WidgetsBinding.instance.addObserver(this);
     if (widget.activity != SupportActivity.fitting) {
@@ -71,7 +80,10 @@ class _CravingPageState extends ConsumerState<CravingPage>
       ref.read(clockProvider)(),
     );
     if (elapsed != _elapsed) setState(() => _elapsed = elapsed);
-    if (_ready) _timer?.cancel();
+    if (_ready) {
+      _timer?.cancel();
+      if (widget.activity == SupportActivity.breathing) unawaited(_reward());
+    }
   }
 
   @override
@@ -118,13 +130,17 @@ class _CravingPageState extends ConsumerState<CravingPage>
                 onSolved: () {
                   setState(() => _solved = true);
                   _timer?.cancel();
+                  unawaited(_reward());
                 },
               ),
             if (!puzzle && !_ready)
               BlockFitPuzzle(
                 key: ValueKey(_levelIndex),
                 levelIndex: _levelIndex,
-                onSolved: () => setState(() => _solved = true),
+                onSolved: () {
+                  setState(() => _solved = true);
+                  unawaited(_reward());
+                },
               ),
             const SizedBox(height: 16),
             if (puzzle && !_ready)
@@ -215,6 +231,7 @@ class _CravingPageState extends ConsumerState<CravingPage>
               key: const Key('replayBlock'),
               onPressed: () => setState(() {
                 _levelIndex++;
+                _reward = _rewards.puzzle(ActivityGame.shapes);
                 _solved = false;
                 _showAlternatives = false;
                 ref.read(activitySessionProvider.notifier).abandon();

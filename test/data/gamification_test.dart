@@ -7,6 +7,8 @@ import 'package:desvape/core/database/app_database.dart';
 import 'package:desvape/features/account/data/erase_local_account.dart';
 import 'package:desvape/features/account/domain/account_repository.dart';
 import 'package:desvape/features/account/presentation/account_controller.dart';
+import 'package:desvape/features/distractions/domain/activity_session.dart';
+import 'package:desvape/features/gamification/presentation/recovery_rewards.dart';
 import 'package:desvape/features/gamification/data/gamification_cache.dart';
 import 'package:desvape/features/gamification/data/gamification_repository.dart';
 import 'package:desvape/features/gamification/domain/gamification.dart';
@@ -296,6 +298,69 @@ void repositoryTests() {
       subscription.close();
     }
   }
+
+  test('one puzzle event persists offline and replays the original UUID even when sync fails', () async {
+    final calls = <Json>[];
+    var online = false;
+    final c = scope((name, args) async {
+      if (name == 'gamification_sync') {
+        if (online) throw TimeoutException('lost sync');
+        return snapshot(1);
+      }
+      calls.add(args);
+      if (!online) throw const SocketException('offline');
+      return receipt(
+        RewardRequest.puzzle(
+          args['p_day'] as String,
+          PuzzleGame.paths,
+          requestId: args['p_request_id'] as String,
+        ),
+        2,
+      );
+    });
+    (c.read(accountProvider.notifier) as Accounts).setUser('A');
+    await waitFor(c, (s) => s.snapshot != null);
+    final completed = c
+        .read(recoveryRewardsProvider)
+        .puzzle(ActivityGame.paths);
+    await Future.wait([completed(), completed()]);
+    await completed();
+    expect(calls, hasLength(1));
+    expect((await cache.pending()).single.params, calls.single);
+    expect(c.read(coinBalanceProvider), 10);
+    online = true;
+    await c.read(gamificationProvider.notifier).sync();
+    await completed();
+    expect(calls, hasLength(2));
+    expect(calls.first, calls.last);
+    expect(await cache.pending(), isEmpty);
+    expect(c.read(gamificationProvider).issue, GamificationIssue.unavailable);
+    expect(c.read(gamificationProvider).snapshot?.revision, 1);
+  });
+
+  test('old pause callback and offline outbox never cross accounts', () async {
+    final calls = <String>[];
+    GamificationRpc rpc(String owner) => (name, args) async {
+      if (name == 'gamification_sync') return snapshot(1);
+      calls.add(owner);
+      throw const SocketException('offline');
+    };
+    final c = scope(rpc('A'), b: rpc('B'));
+    final accounts = c.read(accountProvider.notifier) as Accounts;
+    accounts.setUser('A');
+    await waitFor(c, (s) => s.snapshot != null);
+    final rewards = c.read(recoveryRewardsProvider);
+    final oldPause = rewards.pause();
+    await rewards.pause()();
+    accounts.setUser('B');
+    await waitFor(c, (s) => s.snapshot != null && s.issue == null);
+    await oldPause();
+    expect(calls, ['A']);
+    expect(await cache.pending(), hasLength(1));
+    expect(await GamificationCache(db, 'B').pending(), isEmpty);
+    await c.read(recoveryRewardsProvider).pause()();
+    expect(calls, ['A', 'B']);
+  });
 
   testWidgets('app starts sync on login and refreshes when resumed', (
     tester,
