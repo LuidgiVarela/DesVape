@@ -1,4 +1,5 @@
 import * as T from '../../assets/mascot3d/vendor/three.module.min.js';
+import { mergeGeometries } from '../../assets/mascot3d/vendor/BufferGeometryUtils.js';
 
 const fabric = color => new T.MeshStandardMaterial({color, roughness: .92});
 function mesh(parent, geometry, material, x = 0, y = 0, z = 0) {
@@ -297,29 +298,75 @@ export function frameMascot(camera, height, hat) {
   camera.lookAt(0, lift, 0);
 }
 
+// Knit stripes, stitches and pom-poms are rigid relative to their anchor.
+// Bake their transforms and linear colours once, retaining the original normals.
+// Keep reflective, transparent, mirrored and double-sided parts independent.
+function batchFabric(group) {
+  const parts = [];
+  group.updateMatrixWorld(true);
+  group.traverse(part => {
+    const m = part.material;
+    if (part.isMesh && m.isMeshStandardMaterial && m.roughness === .92 &&
+        !m.transparent && m.side === T.FrontSide && part.matrixWorld.determinant() > 0) {
+      parts.push(part);
+    }
+  });
+  if (parts.length < 2) return;
+  const geometries = parts.map(part => {
+    const geo = part.geometry.clone().applyMatrix4(part.matrixWorld);
+    geo.deleteAttribute('uv');
+    const count = geo.attributes.position.count;
+    if (!geo.index) geo.setIndex(Array.from({length:count}, (_,i) => i));
+    const colors = new Float32Array(count * 3);
+    for (let i = 0; i < colors.length; i += 3) part.material.color.toArray(colors, i);
+    geo.setAttribute('color', new T.BufferAttribute(colors, 3));
+    return geo;
+  });
+  const combined = mergeGeometries(geometries);
+  if (!combined) return;
+  for (const part of parts) part.removeFromParent();
+  const material = fabric(0xffffff);
+  material.vertexColors = true;
+  mesh(group, combined, material);
+}
+
 export function wardrobe(model) {
   const slots = {head:'Head', face:'Head', neck:'Body'};
   const attached = new Map();
+  // Bounded to one recently removed item per slot for A/B previews.
+  const spare = new Map();
   return function equip(equipment) {
     for (const [slot, node] of Object.entries(slots)) {
       const item = items.get(equipment?.[slot]);
       const next = item?.slot === slot ? item : undefined;
       const previous = attached.get(slot);
       if (previous?.item === next) continue;
+      let reusable;
+      if (spare.get(slot)?.item === next && next) {
+        reusable = spare.get(slot).group;
+        spare.delete(slot);
+      }
       if (previous) {
         previous.group.removeFromParent();
-        const resources = new Set();
-        previous.group.traverse(part => {
-          if (part.isMesh) resources.add(part.geometry).add(part.material);
-        });
-        for (const resource of resources) resource.dispose();
+        const evicted = spare.get(slot);
+        if (evicted) {
+          const resources = new Set();
+          evicted.group.traverse(part => {
+            if (part.isMesh) resources.add(part.geometry).add(part.material);
+          });
+          for (const resource of resources) resource.dispose();
+        }
+        spare.set(slot, previous);
         attached.delete(slot);
       }
       const parent = model.getObjectByName(node);
       if (!parent || !next) continue;
-      const group = new T.Group();
-      group.name = equipment[slot];
-      next.build(group);
+      const group = reusable ?? new T.Group();
+      if (!reusable) {
+        group.name = equipment[slot];
+        next.build(group);
+        batchFabric(group);
+      }
       parent.add(group);
       attached.set(slot, {item:next, group});
     }

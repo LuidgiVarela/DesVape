@@ -113,7 +113,7 @@ A Home renderiza uma malha **glTF 2.0 binária (GLB)** com materiais, normais, i
 - Flutter: `MascotView` → `Mascot3dView`, via `webview_flutter 4.14.1` (WKWebView no iOS, WebView no Android).
 - WebGL2: Three.js r180, `GLTFLoader`, `RoomEnvironment`. Código vendorizado com licença MIT em `assets/mascot3d/vendor/`. Nenhum CDN ou servidor local.
 - Asset: `assets/mascot3d/companion.glb`, **66.744 bytes**, 17 meshes e 21.328 triângulos renderizados.
-- Viewer: `viewer.html` + `viewer.bundle.js` (~620 KiB). Fontes em `tool/mascot/viewer.mjs`. Somente HTML, bundle, GLB e licença entram nos assets Flutter; fontes vendor/exporter não entram no app.
+- Viewer em `viewer.html` e `viewer.bundle.js` (~634 KiB), com fontes em `tool/mascot/viewer.mjs`. O app inclui a prévia transparente `companion-still.png` (576 × 576). As fontes vendor/exporter ficam fora do app.
 - Configuração única: `lib/shared/widgets/mascot_3d_config.dart` (caminhos, clips, timeout).
 - O antigo PNG vegetal não é mais usado nem incluído no bundle. A animação 2D antiga também não é usada pelo mascote atual.
 
@@ -127,7 +127,7 @@ O hero da Home reserva 180×180 px centralizados para o modelo; contador e progr
 - `Positive` (1,8 s): aceno de cabeça e abertura breve dos braços, voltando ao idle. A Home fornece o contador de vontades superadas do dia; incremento durante a sessão pode disparar a reação, sem inventar novas conquistas ou alterar regras. Abrir o app com histórico existente não celebra artificialmente.
 - Redução de movimento: pose inicial 3D estática, sem loop. Continua sendo geometria renderizada, não imagem.
 - Lifecycle, TickerMode/rota e rolagem fora da tela interrompem o loop. `visibilitychange` também protege o renderer web.
-- Falha de WebGL, asset ou timeout: ícone neutro discreto; contador, progresso e CTA continuam funcionando. Não volta ao mascote vegetal.
+- Durante o carregamento ou em falha do WebGL, aparece a pose estática do próprio GLB. Para atualizar a imagem, capture o canvas transparente de 384 × 384 com DPR 1,5, `walking: true`, humor `calm`, sem acessórios e com movimento desativado. O primeiro quadro com os itens equipados inicia a transição de 220 ms. A redução de movimento desativa a transição.
 
 ## Privacidade e segurança
 
@@ -157,7 +157,26 @@ Bundle gerado com esbuild 0.25.11 (ferramenta de desenvolvimento, não dependên
 
 ## Performance e limites
 
-Renderização limitada a 30 fps, DPR no máximo 1,5, sem sombras em tempo real, sem pós-processamento, sem texturas grandes; ambiente de luz criado uma vez. Uma única WebView decorativa na Home; pausada fora de tela. Essas são medidas preventivas, **não uma garantia de consumo igual ao antigo PNG**: há custo adicional de WebView/GPU. FPS, memória, bateria e retorno de contexto precisam ser medidos em aparelho iOS e Android de entrada com `flutter run --profile`. O simulador não substitui essa medição.
+O renderizador limita a 60 fps e DPR 1,5. A Home e a loja podem manter uma WebView por rota enquanto as abas estiverem montadas. A rota oculta pausa o loop. A rolagem preserva o contexto e a troca de itens reaproveita até uma peça anterior por categoria. Os tecidos opacos rígidos compartilham uma geometria por acessório.
+
+### Medição local de 14/12/2026
+
+Comparação com `dd8249a` em Release x64 instrumentado, API 36, 60 Hz, 4 vCPUs, 5 GiB de RAM e GPU do host. A compilação temporária usou a estratégia de acesso gratuito e a mesma conta nas duas versões. O percurso incluiu quatro rolagens de ida e volta na Home, abertura de Meu pinguim, seis seleções de acessórios e seis trocas de aba.
+
+| Segunda execução, cache aquecido | Antes | Depois |
+| --- | ---: | ---: |
+| Criação da prévia até o primeiro quadro WebGL enviado na loja | 798 ms | 650 ms |
+| Mesmo intervalo na Home | 1.177 ms | 1.341 ms |
+| Rasterização Flutter p95 na rolagem | 15,30 ms | 13,53 ms |
+| Rasterização Flutter p95 na seleção de peças | 13,68 ms | 11,41 ms |
+| Rasterização Flutter p95 na troca de abas | 16,06 ms | 15,92 ms |
+| PSS do processo com a loja aberta | 155.972 KiB | 155.450 KiB |
+
+O tempo até o primeiro quadro usa o próximo callback de animação após o primeiro desenho do canvas. Na primeira execução após instalar, a loja passou de 848 para 617 ms e a Home de 1.728 para 1.265 ms. Houve variação entre rodadas, inclusive mais quadros lentos na primeira abertura da loja. A amostra não demonstra ganho consistente na partida da Home ou na memória. A medição antecedeu o ajuste final de escala da imagem estática e o refinamento do relógio da jornada, validados em debug e em testes de widget.
+
+### Validação pendente em aparelhos físicos
+
+Use `flutter run --profile -d <id> --dart-define-from-file=config/local.json` em Android de entrada e iPhone, com uma conta de teste com acesso. Compare a mesma combinação de peças, resolução e frequência de tela. Registre no DevTools os tempos de UI e rasterização (p95) durante a rolagem, alternância das abas e experimentação. Meça separadamente o primeiro quadro do WebGL e a cadência da animação. Repita a abertura e o fechamento da loja e confira memória do processo e da WebView, suspensão em segundo plano, retomada, redução de movimento, consumo de bateria e telas de 60 e 120 Hz.
 
 Prévia gráfica automatizada neste ambiente foi bloqueada pelo sandbox do macOS (MachPortRendezvous). Não alegar aprovação visual ou performance aferida com base apenas no build e nos testes de asset.
 

@@ -3,8 +3,9 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 const source = (await readFile(new URL('./viewer.mjs', import.meta.url), 'utf8')).replace(/^import .*;$/gm, '');
 let scheduled=0;
+const callbacks=[];
 const sounds=[];
-const context=vm.createContext({window:{addEventListener(){},MascotBridge:{postMessage(v){sounds.push(v);}}},document:{hidden:false,addEventListener(){}},T:{LoopOnce:2200,LoopRepeat:2201},requestAnimationFrame(){return ++scheduled;},cancelAnimationFrame(){}});
+const context=vm.createContext({window:{addEventListener(){},MascotBridge:{postMessage(v){sounds.push(v);}}},document:{hidden:false,addEventListener(){}},T:{LoopOnce:2200,LoopRepeat:2201},requestAnimationFrame(fn){callbacks.push(fn);return ++scheduled;},cancelAnimationFrame(){}});
 vm.runInContext(source+`
 globalThis.plays={};
 for(const name of ['Idle','Bright','Support','Hop','Attention','Celebrate','Craving']) {
@@ -39,11 +40,17 @@ assert.equal(context.plays.Support,2);
 control({active:true,motion:false,mood:'bright',event:4,clip:'Celebrate'});
 assert.equal(context.plays.Celebrate,0);
 assert.deepEqual(sounds,['sound:1','sound:2','sound:3']);
+callbacks.at(-1)();
+assert.equal(sounds.at(-1),'presented','static pose also signals first draw');
 const frames=scheduled;
-control({active:false,motion:true,event:5,clip:'Celebrate'});
+control({active:false,motion:true,event:5,clip:'Celebrate',equipment:{neck:'scarf'}});
+assert.equal(equipmentUpdates.length,2,'hidden viewer skips equipment construction');
 assert.equal(scheduled,frames);
 control({active:true,motion:true,event:5,clip:'Celebrate'});
 assert.equal(context.plays.Celebrate,0);
+const running = scheduled;
+control({active:true,motion:true,event:5,equipment:{head:'pink_beanie'}});
+assert.equal(scheduled,running,'selection keeps the animation clock running');
 for(const hz of [59.94,60,120]) {
  context.renderCount=0;
  vm.runInContext(`stop();for(let i=1;i<=${Math.floor(hz)};i++)loop(i*1000/${hz});`,context);
@@ -59,4 +66,6 @@ assert.ok(vm.runInContext('Math.abs(turntable.rotation.y)<.001',context));
 control({active:true,motion:false,event:5});
 context.window.desvapeMascot.rotate(-.3);
 assert.equal(vm.runInContext('turntable.rotation.y',context),-.3);
+assert.equal(scheduled,callbacks.length);
+assert.equal(callbacks.filter(fn=>fn.name!=='loop').length,1,'first draw reported once');
 console.log('PASS: moods, event/audio deduplication, contextual return, reduced motion, pause, 60 FPS pacing and rotation.');

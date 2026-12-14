@@ -72,7 +72,10 @@ void main() {
       await tester.pumpAndSettle();
       final renderer = tester.widget<Mascot3dView>(find.byType(Mascot3dView));
       expect(renderer.modelAsset, MascotView.defaultAsset);
-      expect(find.byType(Image), findsNothing);
+      expect(
+        tester.widget<Image>(find.byType(Image)).image,
+        const AssetImage('assets/mascot3d/companion-still.png'),
+      );
       expect(tester.getSize(find.byType(MascotView)), const Size(72, 72));
       expect(tester.takeException(), isNull);
     }

@@ -28,6 +28,9 @@ assert.equal(equip({head:'scarf', neck:'scarf', face:'unknown'}), false);
 assert.equal(hat.parent, null);
 assert.equal(glasses.parent, null);
 assert.equal(node('scarf'), scarf);
+equip(all);
+assert.equal(node(all.head),hat,'a recently removed hat is reusable');
+assert.equal(node(all.face),glasses);
 equip({});
 assert.equal(scarf.parent, null);
 

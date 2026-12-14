@@ -49,11 +49,19 @@ function returnToMood(immediate = false) {
 let yaw = 0, targetYaw = 0;
 const frameInterval = 1000 / 60;
 let active = false, motion = false, visible = !document.hidden, ready = false;
-let last = 0, previousRender = 0;
+let last = 0, previousRender = 0, presented = false;
 const notify = type => window.MascotBridge?.postMessage(type);
 const fail = () => { stop(); notify('error'); };
 function stop() { cancelAnimationFrame(frame); frame = null; last = 0; previousRender = 0; }
-function render() { if (ready) renderer.render(scene, camera); }
+function render() {
+  if (!ready) return;
+  renderer.render(scene, camera);
+  if (!presented) {
+    presented = true;
+    // Fade the native placeholder only after the equipped frame is submitted.
+    requestAnimationFrame(() => notify('presented'));
+  }
+}
 function loop(time) {
   if (!active || !motion || !visible || !ready) { stop(); return; }
   frame = requestAnimationFrame(loop);
@@ -70,16 +78,16 @@ function loop(time) {
   mixer.update(delta); render();
 }
 function sync() {
-  stop();
-  if (!ready || !active || !visible) return;
+  if (!ready || !active || !visible) { stop(); return; }
   if (!motion) {
+    stop();
     yaw = targetYaw = 0;
     if (turntable) turntable.rotation.y = 0;
     returnToMood(true); mixer.setTime(0);
     render(); return;
   }
   if (!idle?.isRunning() && !oneShot?.isRunning()) returnToMood();
-  frame = requestAnimationFrame(loop);
+  if (frame == null) frame = requestAnimationFrame(loop);
 }
 function rotate(value) {
   if (!ready || !active || !visible) return;
@@ -92,7 +100,7 @@ function rotate(value) {
   }
 }
 function control(state) {
-  if (equip && state.equipment) {
+  if (equip && state.active && state.equipment) {
     const hat = equip(state.equipment);
     if (hat !== wearingHat) {
       wearingHat = hat;
@@ -134,14 +142,17 @@ async function load(base64, options) {
     renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); fail(); });
     scene = new T.Scene();
     const pmrem = new T.PMREMGenerator(renderer), room = new RoomEnvironment();
-    const environment = pmrem.fromScene(room, .04);
+    // Small, mostly matte surfaces only need a low-resolution reflection map.
+    const environment = pmrem.fromScene(room, .04, .1, 100, {size: 64});
     scene.environment = environment.texture;
     scene.environmentIntensity = .35;
     room.dispose(); pmrem.dispose();
     scene.add(new T.HemisphereLight(0xf8f4df, 0x426760, 1.1));
     const key = new T.DirectionalLight(0xfff1db, 2.2); key.position.set(-3, 4, 5); scene.add(key);
     const rim = new T.DirectionalLight(0x9dcfc0, 1.2); rim.position.set(3, 2, -2); scene.add(rim);
-    const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+    const raw = atob(base64);
+    const bytes = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; ++i) bytes[i] = raw.charCodeAt(i);
     const gltf = await new GLTFLoader().parseAsync(bytes.buffer, '');
     model = gltf.scene; scene.add(model);
     const bounds = new T.Box3().setFromObject(model);
@@ -169,11 +180,13 @@ async function load(base64, options) {
       if (event.action === oneShot) returnToMood();
     });
     ready = true;
+    let width = 0, height = 0;
     const resize = () => {
-      if (!innerWidth || !innerHeight) return;
+      if (!innerWidth || !innerHeight || (width === innerWidth && height === innerHeight)) return;
+      width = innerWidth; height = innerHeight;
       renderer.setSize(innerWidth, innerHeight, false);
       camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-      if (active && visible) render();
+      if (active && visible && !motion) render();
     };
     new ResizeObserver(resize).observe(document.body); resize();
     // Native bridge decides lifecycle, route visibility and reduce motion.

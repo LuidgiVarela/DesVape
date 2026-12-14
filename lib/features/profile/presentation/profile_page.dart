@@ -14,6 +14,7 @@ class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
   @override
   Widget build(BuildContext context) => JourneyView(
+    liveClock: false,
     builder: (context, data, now) {
       final s = AppLocalizations.of(context);
       final profile = data.profile;

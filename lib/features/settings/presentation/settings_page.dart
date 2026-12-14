@@ -37,6 +37,7 @@ class SettingsPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Configurações')),
       body: JourneyView(
+        liveClock: false,
         builder: (context, data, now) => AppPage(
           children: [
             MetricCard(
