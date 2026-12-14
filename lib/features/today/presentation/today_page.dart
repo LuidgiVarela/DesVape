@@ -23,6 +23,7 @@ import '../../plans/presentation/plus_invitation.dart';
 import '../../profile/presentation/support_preferences_provider.dart';
 import '../../mascot/domain/mascot_state.dart';
 import '../../gamification/presentation/gamification_providers.dart';
+import '../../gamification/presentation/home_rewards.dart';
 
 class TodayPage extends ConsumerStatefulWidget {
   const TodayPage({super.key});
@@ -73,17 +74,22 @@ class _TodayPageState extends ConsumerState<TodayPage> {
           if (!quit) ...[
             HeroPanel(
               label: s.goalTitle,
-              visual: MascotView(
-                equipment: equipment,
-                size: 208,
-                interactive: true,
-                mood: MascotState.context(data, now),
-                milestones: MascotState.milestones(data, now),
-                soundEnabled:
-                    ref.watch(supportPreferencesProvider).value?.soundEnabled ??
-                    false,
-                attention: _puffReaction,
-                reaction: today?.cravingsHandled ?? 0,
+              visual: MascotHomeRewards(
+                child: MascotView(
+                  equipment: equipment,
+                  size: 208,
+                  interactive: true,
+                  mood: MascotState.context(data, now),
+                  milestones: MascotState.milestones(data, now),
+                  soundEnabled:
+                      ref
+                          .watch(supportPreferencesProvider)
+                          .value
+                          ?.soundEnabled ??
+                      false,
+                  attention: _puffReaction,
+                  reaction: today?.cravingsHandled ?? 0,
+                ),
               ),
               value: s.puffCounter(count, target),
               icon: Icons.track_changes_rounded,
@@ -118,17 +124,22 @@ class _TodayPageState extends ConsumerState<TodayPage> {
           ] else ...[
             HeroPanel(
               label: s.timeWithoutVape,
-              visual: MascotView(
-                equipment: equipment,
-                size: 208,
-                interactive: true,
-                mood: MascotState.context(data, now),
-                milestones: MascotState.milestones(data, now),
-                soundEnabled:
-                    ref.watch(supportPreferencesProvider).value?.soundEnabled ??
-                    false,
-                attention: _puffReaction,
-                reaction: today?.cravingsHandled ?? 0,
+              visual: MascotHomeRewards(
+                child: MascotView(
+                  equipment: equipment,
+                  size: 208,
+                  interactive: true,
+                  mood: MascotState.context(data, now),
+                  milestones: MascotState.milestones(data, now),
+                  soundEnabled:
+                      ref
+                          .watch(supportPreferencesProvider)
+                          .value
+                          ?.soundEnabled ??
+                      false,
+                  attention: _puffReaction,
+                  reaction: today?.cravingsHandled ?? 0,
+                ),
               ),
               value: started
                   ? compactDurationText(s, elapsed)
@@ -270,6 +281,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
             ),
           ],
           const SizedBox(height: AppSpacing.lg),
+          DailyMissionsCard(now: now),
           MetricCard(
             title: s.personalProgress,
             child: Column(

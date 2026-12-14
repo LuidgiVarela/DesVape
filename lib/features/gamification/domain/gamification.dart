@@ -73,6 +73,8 @@ class GamificationSnapshot {
       revision = j['revision'] as int,
       dailyCoinLimit = j['daily_coin_limit'] as int,
       earnedToday = j['earned_today'] as int,
+      dailyComboCoins = j['daily_combo_coins'] as int?,
+      dailyComboEarned = j['daily_combo_earned'] as int? ?? 0,
       missions = List.unmodifiable(
         (j['missions'] as List<Object?>).map(
           (m) => DailyMission.fromJson(m as Json),
@@ -104,6 +106,8 @@ class GamificationSnapshot {
   final DateTime serverTime;
   final String utcDay;
   final int balance, revision, dailyCoinLimit, earnedToday;
+  final int? dailyComboCoins;
+  final int dailyComboEarned;
   final List<DailyMission> missions;
   final Set<PuzzleGame> rewardedGames;
   final List<Cosmetic> catalog;
@@ -123,6 +127,8 @@ class GamificationSnapshot {
     'revision': revision,
     'daily_coin_limit': dailyCoinLimit,
     'earned_today': earnedToday,
+    if (dailyComboCoins != null) 'daily_combo_coins': dailyComboCoins,
+    if (dailyComboEarned != 0) 'daily_combo_earned': dailyComboEarned,
     'missions': missions.map((m) => m.toJson()).toList(),
     'rewarded_games': rewardedGames.map((g) => g.name).toList(),
     'catalog': catalog.map((c) => c.toJson()).toList(),

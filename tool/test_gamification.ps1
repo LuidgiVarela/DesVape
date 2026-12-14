@@ -34,6 +34,9 @@ try {
     Invoke-GamificationSql (Join-Path $migrations '202612130002_gamification_rpc.sql')
     Invoke-GamificationSql (Join-Path $tests 'integrity.sql')
     Invoke-GamificationSql (Join-Path $tests 'concurrency.sql')
+    Invoke-GamificationSql (Join-Path $migrations '202612130003_gamification_cosmetics.sql')
+    Invoke-GamificationSql (Join-Path $migrations '202612130004_gamification_daily_missions.sql')
+    Invoke-GamificationSql (Join-Path $tests 'daily_missions.sql')
 } finally {
     docker stop --timeout 3 $instance | Out-Null
     if ($LASTEXITCODE -ne 0) { Write-Warning "Check disposable container $instance" }

@@ -63,6 +63,7 @@ class PreviewShopRpc {
   final equipment = {'head': 'pink_beanie'};
   int balance = 85;
   int revision = 1;
+  bool pauseDone = false;
   final receipts = <String, Json>{};
 
   Future<Object?> call(String name, Json params) async {
@@ -75,20 +76,31 @@ class PreviewShopRpc {
         'balance': balance,
         'revision': revision,
         'daily_coin_limit': 15,
-        'earned_today': 0,
-        'missions': <Json>[],
-        'rewarded_games': <String>[],
+        'earned_today': pauseDone ? 15 : 5,
+        'missions': [
+          const DailyMission(MissionType.puzzle, 5, 1, 1, 5).toJson(),
+          DailyMission(
+            MissionType.pause,
+            5,
+            1,
+            pauseDone ? 1 : 0,
+            pauseDone ? 5 : 0,
+          ).toJson(),
+        ],
+        'daily_combo_coins': 5,
+        'daily_combo_earned': pauseDone ? 5 : 0,
+        'rewarded_games': ['paths'],
         'catalog': catalog.map((item) => item.toJson()).toList(),
         'inventory': inventory.toList(),
         'equipped': Map.of(equipment),
       };
     }
-    final operation = name == 'gamification_purchase'
-        ? Operation.purchase
-        : Operation.equip;
-    if (name != 'gamification_purchase' && name != 'gamification_equip') {
-      throw const GamificationException(GamificationIssue.rejected);
-    }
+    final operation = switch (name) {
+      'gamification_purchase' => Operation.purchase,
+      'gamification_equip' => Operation.equip,
+      'gamification_reward' => Operation.reward,
+      _ => throw const GamificationException(GamificationIssue.rejected),
+    };
     final id = params['p_request_id'] as String;
     if (receipts[id] case final receipt?) return receipt;
     final itemId = params['p_item_id'] as String?;
@@ -115,7 +127,7 @@ class PreviewShopRpc {
       }
       delta = -item.price;
       balance += delta;
-    } else {
+    } else if (operation == Operation.equip) {
       final slot = params['p_category'] as String;
       if (itemId == null) {
         equipment.remove(slot);
@@ -127,6 +139,16 @@ class PreviewShopRpc {
           'item_not_owned_or_wrong_category',
         );
       }
+    } else {
+      if (pauseDone || params['p_mission'] != 'pause_completed') {
+        throw const GamificationException(
+          GamificationIssue.rejected,
+          'daily_limit',
+        );
+      }
+      pauseDone = true;
+      delta = 10;
+      balance += delta;
     }
     return receipts[id] = <String, dynamic>{
       'request_id': id,
