@@ -58,10 +58,34 @@ class PreviewShopRpc {
     Cosmetic('pink_beanie', 'head', 'Gorro rosa', 30, true),
     Cosmetic('sunglasses', 'face', 'Óculos escuros', 45, true),
     Cosmetic('scarf', 'neck', 'Cachecol', 60, true),
+    Cosmetic('lilac_beanie', 'head', 'Gorro lilás', 30, true),
+    Cosmetic('blue_cap', 'head', 'Boné azul', 60, true),
+    Cosmetic('duck_hat', 'head', 'Chapéu de patinho', 100, true),
+    Cosmetic('pink_bow', 'head', 'Laço rosa', 45, true),
+    Cosmetic('gold_crown', 'head', 'Coroa dourada', 300, true),
+    Cosmetic('heart_glasses', 'face', 'Óculos de coração', 75, true),
+    Cosmetic('round_glasses', 'face', 'Óculos redondos', 60, true),
+    Cosmetic('pink_scarf', 'neck', 'Cachecol rosa', 60, true),
+    Cosmetic('lilac_scarf', 'neck', 'Cachecol lilás', 60, true),
+    Cosmetic('bow_tie', 'neck', 'Gravata borboleta', 75, true),
+    Cosmetic('heart_necklace', 'neck', 'Colar de coração', 120, true),
+    Cosmetic('rainbow_scarf', 'neck', 'Cachecol arco-íris', 150, true),
   ];
-  final inventory = {'pink_beanie'};
-  final equipment = {'head': 'pink_beanie'};
-  int balance = 85;
+  final inventory = {
+    'pink_beanie',
+    'duck_hat',
+    'round_glasses',
+    'rainbow_scarf',
+    'pink_bow',
+    'heart_glasses',
+    'heart_necklace',
+  };
+  final equipment = {
+    'head': 'pink_bow',
+    'face': 'heart_glasses',
+    'neck': 'heart_necklace',
+  };
+  int balance = 385;
   int revision = 1;
   bool pauseDone = false;
   final receipts = <String, Json>{};

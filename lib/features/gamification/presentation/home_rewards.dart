@@ -8,6 +8,7 @@ import '../../../core/design/app_tokens.dart';
 import '../../../shared/widgets/metric_card.dart';
 import '../domain/gamification.dart';
 import 'gamification_providers.dart';
+import 'reward_burst.dart';
 
 class MascotHomeRewards extends ConsumerStatefulWidget {
   const MascotHomeRewards({required this.child, super.key});
@@ -86,6 +87,8 @@ class _MascotHomeRewardsState extends ConsumerState<MascotHomeRewards> {
           width: double.infinity,
           child: Center(child: widget.child),
         ),
+        if (_earned > 0 && TickerMode.valuesOf(context).enabled)
+          Positioned.fill(child: RewardBurst(key: ValueKey(_earned))),
         if (balance != null)
           Positioned(
             top: 0,
@@ -128,9 +131,19 @@ class _MascotHomeRewardsState extends ConsumerState<MascotHomeRewards> {
                         ],
                       ),
                       if (_earned > 0)
-                        Text(
-                          '+$_earned moedas',
-                          style: const TextStyle(color: AppColors.onHero),
+                        TweenAnimationBuilder<double>(
+                          key: ValueKey(_earned),
+                          tween: Tween(begin: .75, end: 1),
+                          duration: MediaQuery.disableAnimationsOf(context)
+                              ? Duration.zero
+                              : const Duration(milliseconds: 360),
+                          curve: Curves.easeOutBack,
+                          builder: (_, scale, child) =>
+                              Transform.scale(scale: scale, child: child),
+                          child: Text(
+                            '+$_earned moedas',
+                            style: const TextStyle(color: AppColors.onHero),
+                          ),
                         ),
                     ],
                   ),
