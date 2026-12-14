@@ -14,8 +14,12 @@ O Drift v10 conserva as tabelas anteriores e adiciona estado e operações no ar
 - Desfazer referencia o UUID exato do puff. A linha do tempo usa limites em ordem cronológica. O histórico anterior à coleta de horários não ganha amostras artificiais. Cada conclusão nova conta uma vez por sessão. Jogos unem fases concluídas e preservam o maior desbloqueio. A última revisão vence por preferência e fase atual.
 - Excluir a conta remove a jornada remota por cascata a partir de `auth.users` e limpa o arquivo ativo pelo fluxo de exclusão. Cópias locais em outros aparelhos precisam de limpeza nesses aparelhos.
 
-## Homologação
+## Homologação de 14/12/2026
 
-1. Executar `powershell -ExecutionPolicy Bypass -File tool/test_gamification.ps1` em PostgreSQL descartável via Docker, `flutter analyze` e `flutter test`.
-2. Antes da distribuição, verificar backup recuperável e histórico do projeto. Confirmar com `supabase db push --dry-run` que somente `202612130006_journey_sync.sql` está pendente. Aplicar somente com autorização específica. Sem a RPC, os dados locais e as operações pendentes persistem.
-3. Usar contas de teste em Android e iOS para validar ativação, restauração, edição simultânea offline, reenvio, troca de conta e exclusão. Verificar a política de privacidade publicada antes de liberar o recurso. Evitar registrar corpos de RPC em logs.
+O dry-run listou só `202612130006_journey_sync.sql`. Após a aplicação, o histórico incluiu a migration e o dry-run ficou vazio. A assinatura de 1.068 definições em `public`, `auth`, `storage` e `gamification` coincidiu antes e depois, incluindo tabelas, colunas, constraints, funções, triggers, políticas e configuração dos buckets.
+
+No Supabase remoto, contas descartáveis confirmaram isolamento, rejeição de campos extras, idempotência, conflito de UUID e revisões consecutivas em gravações concorrentes. Dois perfis Android com arquivos privados independentes validaram a ativação, importação de registros existentes, restauração, registro offline, reenvio após reconexão e desfazer de outro aparelho. A exclusão pela interface zerou o perfil, a carteira e a jornada remotos, além do Drift ativo.
+
+O APK Android usou o acesso de desenvolvimento do paywall. O puzzle Caminhos e a pausa de respiração geraram 15 moedas no backend, com o bônus diário. Uma segunda conta recebeu crédito de teste para validar compra, equipagem e prévia dos 15 acessórios do catálogo real. Essa conta fica no emulador para avaliação manual e pode ser removida em **Configurações → Excluir conta**.
+
+`flutter analyze`, os 267 testes Flutter e `tool/test_gamification.ps1` passaram. A distribuição ainda requer homologação em iOS e atualização da política publicada para descrever o armazenamento opcional no Supabase, os campos enviados e a exclusão. Evite registrar corpos da RPC em logs.
