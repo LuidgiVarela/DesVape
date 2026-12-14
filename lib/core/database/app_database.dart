@@ -10,7 +10,7 @@ class AppDatabase extends GeneratedDatabase {
   bool accountErased = false;
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
   @override
   Iterable<TableInfo<Table, Object?>> get allTables => const [];
   @override
@@ -30,6 +30,7 @@ class AppDatabase extends GeneratedDatabase {
       await _addNotificationPreferences();
       await _addQuickContext();
       await _addGamification();
+      await _addJourneySync();
     },
     onUpgrade: (m, from, to) async {
       if (from < 2) await _addPersonalSettings();
@@ -40,11 +41,36 @@ class AppDatabase extends GeneratedDatabase {
       if (from < 7) await _addNotificationPreferences();
       if (from < 8) await _addQuickContext();
       if (from < 9) await _addGamification();
+      if (from < 10) await _addJourneySync();
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },
   );
+
+  Future<void> _addJourneySync() async {
+    await customStatement('''CREATE TABLE IF NOT EXISTS journey_sync_state (
+      id INTEGER PRIMARY KEY CHECK(id=1), owner TEXT NOT NULL,
+      enabled INTEGER NOT NULL CHECK(enabled IN (0,1)),
+      cursor INTEGER NOT NULL DEFAULT 0, applied INTEGER NOT NULL DEFAULT 0,
+      undo_id TEXT
+    )''');
+    await customStatement('''CREATE TABLE IF NOT EXISTS journey_changes (
+      seq INTEGER PRIMARY KEY AUTOINCREMENT, op_id TEXT UNIQUE NOT NULL,
+      revision INTEGER UNIQUE, kind TEXT NOT NULL, data TEXT NOT NULL,
+      day TEXT, stamp INTEGER, local_puff_id INTEGER, local_key TEXT,
+      imported INTEGER NOT NULL DEFAULT 0, reference TEXT
+    )''');
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS journey_day ON journey_changes(day,revision)',
+    );
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS journey_kind ON journey_changes(kind,stamp)',
+    );
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS journey_reference ON journey_changes(reference,kind)',
+    );
+  }
 
   Future<void> _addGamification() async {
     await customStatement('''CREATE TABLE IF NOT EXISTS gamification_cache (

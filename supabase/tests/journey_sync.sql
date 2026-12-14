@@ -6,6 +6,20 @@ do $$
 begin
   assert not has_function_privilege('anon','public.journey_sync(uuid,bigint,jsonb)','execute');
   assert (select bool_and(relrowsecurity) from pg_class where relnamespace='journey'::regnamespace and relkind='r');
+  assert journey.valid('goal','{"mode":"reduce","puffs":20,"spend":9000,"period":"weekly","start":0,"target":10,"created":1797177600000000,"at":1797177600000000}');
+  assert journey.valid('goal','{"mode":"quit","puffs":20,"spend":9000,"period":"monthly","start":1797177600000000,"target":0,"created":1797177600000000,"at":1797177600000000}');
+  assert journey.valid('baseline','{"day":"2026-12-13","puffs":0,"recorded":0,"handled":2,"target":0,"created":1,"at":2}');
+  assert journey.valid('sample','{"at":1797177600000000}');
+  assert journey.valid('boundary','{"at":1797177600000000}');
+  assert journey.valid('confirm','{"day":"2026-12-13","at":1797177600000000,"target":2}');
+  assert journey.valid('session','{"session":"aaaaaaaa-aaaa-aaaa-aaaa-000000001111","started":1797177600000,"answered":0,"result":"open"}');
+  assert journey.valid('game','{"game":"details","current":7,"unlocked":7,"completed":8}');
+  assert not journey.valid('game','{"game":"details","current":8,"unlocked":8,"completed":9}');
+  assert journey.valid('completion','{"session":"aaaaaaaa-aaaa-aaaa-aaaa-000000001111","day":"2026-12-13","at":1,"target":2}');
+  assert journey.valid('receipt','{"session":"aaaaaaaa-aaaa-aaaa-aaaa-000000001111","at":1}');
+  assert journey.valid('sound','{"sound":0}') and journey.valid('appearance','{"appearance":"system"}');
+  assert journey.valid('avatar','{"avatar":3}') and not journey.valid('avatar','{"avatar":4}');
+  assert not journey.valid('goal','{}') and not journey.valid('reason','{"reason":"private"}');
 end $$;
 set local role authenticated;
 do $$

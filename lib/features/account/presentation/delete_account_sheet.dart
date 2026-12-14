@@ -85,7 +85,7 @@ class _DeleteSheetState extends State<_DeleteSheet> {
           ),
           const SizedBox(height: 16),
           const Text(
-            'Sua conta, perfil e foto serão excluídos. A jornada, motivos e registros desta conta neste aparelho serão apagados. Isso não pode ser desfeito. Dados locais em outros aparelhos precisam ser apagados lá.',
+            'Sua conta, perfil, foto e jornada sincronizada serão excluídos. A jornada, motivos e registros desta conta neste aparelho serão apagados. Isso não pode ser desfeito. Dados locais em outros aparelhos precisam ser apagados lá.',
           ),
           const SizedBox(height: 12),
           const Text(

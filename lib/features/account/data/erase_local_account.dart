@@ -6,6 +6,8 @@ Future<void> eraseLocalAccount(AppDatabase db) async {
   await db.transaction(() async {
     // Explicit allowlist: only the database of the authenticated account.
     for (final table in const [
+      'journey_changes',
+      'journey_sync_state',
       'pending_rewards',
       'gamification_cache',
       'craving_context',

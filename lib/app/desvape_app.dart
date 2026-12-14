@@ -12,6 +12,7 @@ import '../features/settings/presentation/notification_preferences.dart';
 import '../features/plans/presentation/subscription_controller.dart';
 import '../features/journey/domain/models.dart';
 import '../features/journey/presentation/journey_controller.dart';
+import '../features/journey/presentation/journey_sync_controller.dart';
 import '../features/gamification/presentation/gamification_providers.dart';
 
 class DesVapeApp extends ConsumerStatefulWidget {
@@ -37,6 +38,9 @@ class _DesVapeAppState extends ConsumerState<DesVapeApp>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    ref
+        .read(journeySyncProvider.notifier)
+        .foreground(state == AppLifecycleState.resumed);
     if (state == AppLifecycleState.resumed) {
       ref.invalidate(notificationFrequencyProvider);
       ref.read(subscriptionProvider.notifier).refresh();
@@ -47,6 +51,7 @@ class _DesVapeAppState extends ConsumerState<DesVapeApp>
   @override
   Widget build(BuildContext context) {
     ref.watch(gamificationProvider.notifier);
+    ref.watch(journeySyncProvider.notifier);
     ref.watch(notificationMaintenanceProvider);
     ref.watch(quickAccessCoordinatorProvider);
     return MaterialApp.router(

@@ -48,6 +48,15 @@ class JourneyController extends AsyncNotifier<JourneySnapshot> {
   Future<JourneySnapshot> build() =>
       ref.watch(journeyRepositoryProvider).load();
 
+  Future<void> refreshFromDisk() async {
+    final repository = ref.read(journeyRepositoryProvider);
+    final data = await repository.load();
+    if (ref.mounted &&
+        identical(repository, ref.read(journeyRepositoryProvider))) {
+      state = AsyncData(data);
+    }
+  }
+
   /// Serialize UI mutations. Repository transactions provide storage atomicity.
   Future<bool> _write(
     Future<void> Function(JourneyRepository, DateTime) operation,

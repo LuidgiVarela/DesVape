@@ -4,6 +4,7 @@ import '../../../core/database/app_database.dart';
 import '../domain/journey_repository.dart';
 import '../domain/models.dart';
 import 'row_mapping.dart';
+import 'journey_changes.dart';
 
 class LocalJourneyRepository implements JourneyRepository {
   LocalJourneyRepository(this.db);
@@ -46,19 +47,27 @@ class LocalJourneyRepository implements JourneyRepository {
   });
 
   @override
-  Future<void> savePersonalDetails(String name, int avatarIndex) async {
+  Future<void> savePersonalDetails(
+    String name,
+    int avatarIndex,
+  ) => db.transaction(() async {
     final clean = AppSettings.validatePersonalDetails(name, avatarIndex);
     await db.customStatement(
       'UPDATE app_settings SET display_name = ?, avatar_index = ? WHERE id = 1',
       [clean, avatarIndex],
     );
-  }
+    await db.appendJourney('avatar', {'avatar': avatarIndex});
+  });
 
   @override
-  Future<void> saveAppearance(AppAppearance appearance) => db.customStatement(
-    'UPDATE app_settings SET appearance = ? WHERE id = 1',
-    [appearance.name],
-  );
+  Future<void> saveAppearance(AppAppearance appearance) =>
+      db.transaction(() async {
+        await db.customStatement(
+          'UPDATE app_settings SET appearance = ? WHERE id = 1',
+          [appearance.name],
+        );
+        await db.appendJourney('appearance', {'appearance': appearance.name});
+      });
 
   @override
   Future<void> completeOnboarding(OnboardingInput input, DateTime now) =>
@@ -87,6 +96,7 @@ class LocalJourneyRepository implements JourneyRepository {
             stamp,
           ],
         );
+        await db.appendGoal();
         if (input.goal == GoalType.quit) {
           await db.customStatement(
             'INSERT INTO quit_sessions (started_at) VALUES (?)',
@@ -120,10 +130,16 @@ class LocalJourneyRepository implements JourneyRepository {
     await _ensureDay(now, profile);
     final stamp = now.microsecondsSinceEpoch;
     // A single persistent undo slot, always referring to the most recent tap.
-    await db.customStatement(
+    final event = await db.customInsert(
       'INSERT INTO puff_events (recorded_at) VALUES (?)',
-      [stamp],
+      variables: [Variable(stamp)],
     );
+    await db.appendJourney('puff', {
+      'day': dayKey(now),
+      'target': profile.reduceTargetPerDay ?? 0,
+      'at': stamp,
+      'sample': 1,
+    }, puffId: event);
     await db.customStatement('UPDATE daily_progress SET last_puff_at = NULL');
     await db.customStatement(
       '''UPDATE daily_progress SET
@@ -165,11 +181,26 @@ class LocalJourneyRepository implements JourneyRepository {
     final stamp = day.lastPuffAt!.microsecondsSinceEpoch;
     // Match only the single undoable event, including equal-clock rapid taps.
     // Old v4 undo slots have no event; deleting zero rows is intentional.
-    await db.customStatement(
-      '''DELETE FROM puff_events WHERE id =
-      (SELECT id FROM puff_events WHERE recorded_at = ? ORDER BY id DESC LIMIT 1)''',
-      [stamp],
-    );
+    final op = await db.customSelect(
+      '''SELECT op_id,local_puff_id FROM journey_changes
+      JOIN journey_sync_state ON undo_id=op_id''',
+    ).getSingleOrNull();
+    if (op != null) {
+      await db.appendJourney('undo', {
+        'ref': op.data['op_id'],
+        'day': day.date,
+        'at': now.microsecondsSinceEpoch,
+      });
+      await db.customStatement('DELETE FROM puff_events WHERE id=?', [
+        op.data['local_puff_id'],
+      ]);
+    } else {
+      await db.customStatement(
+        '''DELETE FROM puff_events WHERE id =
+        (SELECT id FROM puff_events WHERE recorded_at = ? ORDER BY id DESC LIMIT 1)''',
+        [stamp],
+      );
+    }
     await db.customStatement(
       '''UPDATE daily_progress SET puff_count = MAX(0, puff_count - 1),
       consumption_recorded = recorded_before_last_puff,
@@ -204,6 +235,11 @@ class LocalJourneyRepository implements JourneyRepository {
   Future<void> confirmToday(DateTime now) => db.transaction(() async {
     final profile = await _profile();
     await _ensureDay(now, profile);
+    await db.appendJourney('confirm', {
+      'day': dayKey(now),
+      'target': profile.reduceTargetPerDay ?? 0,
+      'at': now.microsecondsSinceEpoch,
+    });
     await db.customStatement(
       '''UPDATE daily_progress SET consumption_recorded = 1,
       completed_goal = (puff_count <= target), last_puff_at = NULL,
@@ -219,12 +255,21 @@ class LocalJourneyRepository implements JourneyRepository {
         if (completionId.isEmpty) throw ArgumentError('Empty completion id');
         final existing = await db
             .customSelect(
-              'SELECT id FROM craving_completions WHERE id = ?',
-              variables: [Variable<String>(completionId)],
+              'SELECT id FROM craving_completions WHERE id IN (?,?) LIMIT 1',
+              variables: [
+                Variable(completionId),
+                Variable(opaqueId(completionId)),
+              ],
             )
             .getSingleOrNull();
         if (existing != null) return;
         await _ensureDay(now, profile);
+        await db.appendJourney('completion', {
+          'day': dayKey(now),
+          'target': profile.reduceTargetPerDay ?? 0,
+          'at': now.microsecondsSinceEpoch,
+          'session': opaqueId(completionId),
+        }, localKey: completionId);
         await db.customStatement(
           'INSERT INTO craving_completions (id, completed_at) VALUES (?,?)',
           [completionId, now.microsecondsSinceEpoch],

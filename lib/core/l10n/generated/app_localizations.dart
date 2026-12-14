@@ -517,7 +517,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountEmailHint.
   ///
   /// In pt_BR, this message translates to:
-  /// **'Sua jornada fica neste aparelho, separada por conta. Ainda não há sincronização de progresso.'**
+  /// **'A sincronização da jornada é opcional e pode ser ativada nas Configurações.'**
   String get accountEmailHint;
 
   /// No description provided for @profilePending.
@@ -1381,7 +1381,7 @@ abstract class AppLocalizations {
   /// No description provided for @localProfileLabel.
   ///
   /// In pt_BR, this message translates to:
-  /// **'Sua jornada, no seu aparelho'**
+  /// **'Sua jornada'**
   String get localProfileLabel;
 
   /// No description provided for @currentGoalLabel.
@@ -2149,7 +2149,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileLocal.
   ///
   /// In pt_BR, this message translates to:
-  /// **'Sua jornada fica neste aparelho. Na conta, apenas nome e foto são sincronizados.'**
+  /// **'Escolha nas Configurações se quer sincronizar sua jornada entre aparelhos.'**
   String get profileLocal;
 
   /// No description provided for @notificationsNotEnabled.

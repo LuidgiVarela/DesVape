@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:desvape/core/database/app_database.dart';
 import 'package:desvape/features/account/data/erase_local_account.dart';
 import 'package:desvape/features/context/data/context_repository.dart';
@@ -10,8 +12,13 @@ import '../support/fixtures.dart';
 
 void main() {
   test('erases scoped journey, triggers, reasons, avatar and settings without damaging schema', () async {
-    final db = AppDatabase(NativeDatabase.memory());
-    addTearDown(db.close);
+    final dir = await Directory.systemTemp.createTemp('erase-account');
+    final file = File('${dir.path}/account.db');
+    var db = AppDatabase(NativeDatabase(file));
+    addTearDown(() async {
+      await db.close();
+      await dir.delete(recursive: true);
+    });
     final repo = LocalJourneyRepository(db);
     await repo.completeOnboarding(reduceInput, start);
     await repo.recordPuff(start);
@@ -39,7 +46,15 @@ void main() {
           .read<String>('reasons'),
       '[]',
     );
-    await repo.completeOnboarding(reduceInput, start);
-    expect((await repo.load()).profile, isNotNull);
+    await expectLater(
+      repo.completeOnboarding(reduceInput, start),
+      throwsStateError,
+    );
+    await db.close();
+    db = AppDatabase(NativeDatabase(file));
+    final reopened = LocalJourneyRepository(db);
+    expect((await reopened.load()).profile, isNull);
+    await reopened.completeOnboarding(reduceInput, start);
+    expect((await reopened.load()).profile, isNotNull);
   });
 }

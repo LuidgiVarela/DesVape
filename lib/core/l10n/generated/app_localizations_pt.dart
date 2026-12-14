@@ -219,7 +219,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get guestAccount => 'Modo local de desenvolvimento';
 
   @override
-  String get accountEmailHint => 'Sua jornada fica neste aparelho, separada por conta. Ainda não há sincronização de progresso.';
+  String get accountEmailHint => 'A sincronização da jornada é opcional e pode ser ativada nas Configurações.';
 
   @override
   String get profilePending => 'Alterações locais aguardando sincronização.';
@@ -678,7 +678,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get aboutSection => 'Sobre o DesVape';
 
   @override
-  String get localProfileLabel => 'Sua jornada, no seu aparelho';
+  String get localProfileLabel => 'Sua jornada';
 
   @override
   String get currentGoalLabel => 'Seu objetivo';
@@ -1202,7 +1202,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get leavePause => 'Voltar sem registrar';
 
   @override
-  String get profileLocal => 'Sua jornada fica neste aparelho. Na conta, apenas nome e foto são sincronizados.';
+  String get profileLocal => 'Escolha nas Configurações se quer sincronizar sua jornada entre aparelhos.';
 
   @override
   String get notificationsNotEnabled => 'Notificações não ativadas. Nenhuma permissão foi solicitada.';
@@ -1739,7 +1739,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get guestAccount => 'Modo local de desenvolvimento';
 
   @override
-  String get accountEmailHint => 'Sua jornada fica neste aparelho, separada por conta. Ainda não há sincronização de progresso.';
+  String get accountEmailHint => 'A sincronização da jornada é opcional e pode ser ativada nas Configurações.';
 
   @override
   String get profilePending => 'Alterações locais aguardando sincronização.';
@@ -2198,7 +2198,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get aboutSection => 'Sobre o DesVape';
 
   @override
-  String get localProfileLabel => 'Sua jornada, no seu aparelho';
+  String get localProfileLabel => 'Sua jornada';
 
   @override
   String get currentGoalLabel => 'Seu objetivo';
@@ -2722,7 +2722,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get leavePause => 'Voltar sem registrar';
 
   @override
-  String get profileLocal => 'Sua jornada fica neste aparelho. Na conta, apenas nome e foto são sincronizados.';
+  String get profileLocal => 'Escolha nas Configurações se quer sincronizar sua jornada entre aparelhos.';
 
   @override
   String get notificationsNotEnabled => 'Notificações não ativadas. Nenhuma permissão foi solicitada.';

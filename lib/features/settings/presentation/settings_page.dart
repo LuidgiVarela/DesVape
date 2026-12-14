@@ -17,6 +17,7 @@ import '../../profile/presentation/profile_editor.dart';
 import '../../profile/presentation/mascot_sound_toggle.dart';
 import '../../plans/presentation/subscription_controller.dart';
 import 'notification_preferences.dart';
+import '../../journey/presentation/journey_sync_tile.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -52,6 +53,7 @@ class SettingsPage extends ConsumerWidget {
                     Text(
                       'Acesso: ${account.providers.isEmpty ? 'conta autenticada' : account.providers.join(', ')}',
                     ),
+                  if (account.signedIn) const JourneySyncTile(),
                   if (account.signedIn && account.providers.contains('email'))
                     AsyncActionButton(
                       label: 'Alterar senha',
@@ -150,8 +152,12 @@ class SettingsPage extends ConsumerWidget {
                       try {
                         await ref.read(subscriptionProvider.notifier).restore();
                         if (context.mounted) {
-                          await info('Restaurar compras', ref.read(subscriptionProvider).entitlement.hasAccess
-                            ? 'Sua assinatura está ativa.' : 'Nenhuma assinatura ativa foi encontrada para esta conta.');
+                          await info(
+                            'Restaurar compras',
+                            ref.read(subscriptionProvider).entitlement.hasAccess
+                                ? 'Sua assinatura está ativa.'
+                                : 'Nenhuma assinatura ativa foi encontrada para esta conta.',
+                          );
                         }
                         return true;
                       } catch (_) {
@@ -186,7 +192,7 @@ class SettingsPage extends ConsumerWidget {
                     title: const Text('Onde meus dados ficam?'),
                     onTap: () => info(
                       'Seus dados',
-                      'Jornada, puffs, motivos, preferências e jogos ficam neste aparelho, separados por conta. E-mail e sessão são gerenciados pelo Supabase Auth. Nome e foto própria ficam no perfil remoto; fotos usam armazenamento privado. Não há sincronização da jornada.',
+                      'Sua jornada fica separada por conta. Se ativar a sincronização, metas, gastos estimados, consumo e horários, abstinência, atividades, resultados, aparência, avatar e som são guardados no Supabase. Motivos, gatilhos e intensidades ficam neste aparelho. O Supabase gerencia e-mail, sessão, nome e foto privada.',
                     ),
                   ),
                   ListTile(

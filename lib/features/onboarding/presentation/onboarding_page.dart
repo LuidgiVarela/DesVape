@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../journey/presentation/journey_sync_tile.dart';
+
 import '../../../core/observability/product_events.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -285,6 +287,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                 onPressed: _step == 1 && _goal == null ? null : _next,
                 child: Text(_step == 0 ? s.startButton : s.continueButton),
               ),
+            if (_step == 0) const JourneySyncTile(restore: true),
             if (_step == 3)
               AsyncActionButton(
                 key: const Key('finishOnboarding'),

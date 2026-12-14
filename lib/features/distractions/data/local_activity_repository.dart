@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../journey/data/journey_changes.dart';
 import '../domain/activity_session.dart';
 import '../domain/game_progress.dart';
 
@@ -39,25 +40,27 @@ class LocalActivityRepository implements ActivityRepository {
   }
 
   @override
-  Future<void> visit(ActivityGame game, int level, int count) async {
+  Future<void> visit(ActivityGame game, int level, int count) =>
+      db.transaction(() async {
+        await _visit(game, level, count);
+        await db.appendGame(game.name);
+      });
+
+  Future<void> _visit(ActivityGame game, int level, int count) async {
     _validate(level, count);
-    await db.transaction(() async {
-      final rows = await db
-          .customSelect(
-            'SELECT unlocked_level FROM activity_progress WHERE game = ?',
-            variables: [Variable(game.name)],
-          )
-          .get();
-      final unlocked = rows.isEmpty
-          ? 0
-          : rows.first.read<int>('unlocked_level');
-      if (level > unlocked) throw StateError('Level is locked');
-      await db.customStatement(
-        '''INSERT INTO activity_progress(game,current_level,unlocked_level) VALUES(?,?,?)
+    final rows = await db
+        .customSelect(
+          'SELECT unlocked_level FROM activity_progress WHERE game = ?',
+          variables: [Variable(game.name)],
+        )
+        .get();
+    final unlocked = rows.isEmpty ? 0 : rows.first.read<int>('unlocked_level');
+    if (level > unlocked) throw StateError('Level is locked');
+    await db.customStatement(
+      '''INSERT INTO activity_progress(game,current_level,unlocked_level) VALUES(?,?,?)
         ON CONFLICT(game) DO UPDATE SET current_level=excluded.current_level''',
-        [game.name, level, unlocked],
-      );
-    });
+      [game.name, level, unlocked],
+    );
   }
 
   @override
@@ -69,7 +72,7 @@ class LocalActivityRepository implements ActivityRepository {
   }) async {
     _validate(level, count);
     await db.transaction(() async {
-      await visit(game, level, count);
+      await _visit(game, level, count);
       if (completed) {
         await db.customStatement(
           'INSERT OR IGNORE INTO activity_completed(game,level) VALUES(?,?)',
@@ -81,18 +84,25 @@ class LocalActivityRepository implements ActivityRepository {
         'UPDATE activity_progress SET current_level=?,unlocked_level=MAX(unlocked_level,?) WHERE game=?',
         [next, next, game.name],
       );
+      await db.appendGame(game.name, completed: completed ? level : null);
     });
   }
 
   @override
-  Future<void> startSession(String id, DateTime at) => db.customStatement(
-    'INSERT OR IGNORE INTO activity_sessions(id,started_at) VALUES(?,?)',
-    [id, at.millisecondsSinceEpoch],
-  );
+  Future<void> startSession(String id, DateTime at) => db.transaction(() async {
+    await db.customStatement(
+      'INSERT OR IGNORE INTO activity_sessions(id,started_at) VALUES(?,?)',
+      [id, at.millisecondsSinceEpoch],
+    );
+    await db.appendSession(id);
+  });
   @override
   Future<void> saveResult(String id, UrgeResult result, DateTime at) =>
-      db.customStatement(
-        "UPDATE activity_sessions SET result=?,answered_at=? WHERE id=? AND (result IS NULL OR result != 'passed')",
-        [result.name, at.millisecondsSinceEpoch, id],
-      );
+      db.transaction(() async {
+        await db.customStatement(
+          "UPDATE activity_sessions SET result=?,answered_at=? WHERE id=? AND (result IS NULL OR result != 'passed')",
+          [result.name, at.millisecondsSinceEpoch, id],
+        );
+        await db.appendSession(id);
+      });
 }

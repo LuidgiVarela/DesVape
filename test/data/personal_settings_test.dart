@@ -86,7 +86,7 @@ void main() {
         expect(
           (await upgraded.customSelect('PRAGMA user_version').getSingle())
               .read<int>('user_version'),
-          9,
+          10,
         );
       } finally {
         await upgraded.close();
