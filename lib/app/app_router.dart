@@ -11,6 +11,7 @@ import '../features/distractions/presentation/activity_page.dart';
 import '../features/journey/presentation/journey_controller.dart';
 import '../features/onboarding/presentation/onboarding_page.dart';
 import '../features/profile/presentation/profile_page.dart';
+import '../features/gamification/presentation/mascot_shop_page.dart';
 import '../features/plans/presentation/plans_page.dart';
 import '../features/plans/presentation/subscription_controller.dart';
 import '../features/progress/presentation/progress_page.dart';
@@ -145,6 +146,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/perfil',
                 builder: (context, state) => const ProfilePage(),
+                routes: [
+                  GoRoute(
+                    path: 'pinguim',
+                    builder: (_, _) => const MascotShopPage(),
+                  ),
+                ],
               ),
             ],
           ),

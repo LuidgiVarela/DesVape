@@ -147,6 +147,27 @@ Future<void> fillConsumption(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('Perfil opens the mascot shop within the three-tab shell', (
+    tester,
+  ) async {
+    await startApp(tester, profile: reduceInput);
+    await tester.tap(find.text('Perfil').last);
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.byKey(const Key('openMascotShop')));
+    expect(find.text('Meu pinguim'), findsOneWidget);
+    expect(
+      find.textContaining('Entre na sua conta para acessar'),
+      findsOneWidget,
+    );
+    expect(
+      tester.widget<NavigationBar>(find.byType(NavigationBar)).destinations,
+      hasLength(3),
+    );
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('openMascotShop')), findsOneWidget);
+  });
+
   testWidgets('Home plans CTA is visible and returns to Home', (tester) async {
     await startApp(tester, profile: reduceInput);
     final cta = find.byKey(const Key('homePlans'));

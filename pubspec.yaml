@@ -40,6 +40,7 @@ flutter:
     - assets/brand/google-sign-in.png
     - assets/activities/
     - assets/mascot3d/companion.glb
+    - assets/mascot3d/cosmetics/
     - assets/mascot3d/sounds/
     - assets/mascot3d/viewer.html
     - assets/mascot3d/viewer.bundle.js

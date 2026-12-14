@@ -41,6 +41,20 @@ class ProfilePage extends StatelessWidget {
             padding: EdgeInsets.only(bottom: 24),
             child: AccountProfileHeader(),
           ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: Card(
+              margin: EdgeInsets.zero,
+              child: ListTile(
+                key: const Key('openMascotShop'),
+                leading: const Icon(Icons.checkroom_outlined),
+                title: const Text('Meu pinguim'),
+                subtitle: const Text('Loja e guarda-roupa'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => context.push('/perfil/pinguim'),
+              ),
+            ),
+          ),
           HeroPanel(
             compact: true,
             label: s.currentGoalLabel,

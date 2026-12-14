@@ -1,0 +1,145 @@
+// Development entry point using the real navigation, UI, repository and cache.
+import 'package:desvape/app/desvape_app.dart';
+import 'package:desvape/core/database/app_database.dart';
+import 'package:desvape/core/notifications/notification_maintenance.dart';
+import 'package:desvape/features/account/presentation/account_controller.dart';
+import 'package:desvape/features/gamification/data/gamification_cache.dart';
+import 'package:desvape/features/gamification/data/gamification_repository.dart';
+import 'package:desvape/features/gamification/domain/gamification.dart';
+import 'package:desvape/features/gamification/presentation/gamification_providers.dart';
+import 'package:desvape/features/journey/data/local_journey_repository.dart';
+import 'package:desvape/features/journey/domain/models.dart';
+import 'package:desvape/features/journey/presentation/journey_controller.dart';
+import 'package:desvape/features/plans/presentation/subscription_controller.dart';
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final db = AppDatabase(NativeDatabase.memory());
+  final journey = LocalJourneyRepository(db);
+  await journey.completeOnboarding(
+    const OnboardingInput(
+      goal: GoalType.reduce,
+      puffs: 100,
+      spendCents: 8000,
+      period: SpendPeriod.monthly,
+      reduceTarget: 80,
+    ),
+    DateTime.now(),
+  );
+  final rpc = PreviewShopRpc();
+  final container = ProviderContainer(
+    overrides: [
+      allowGuestProvider.overrideWithValue(true),
+      subscriptionPreviewProvider.overrideWithValue(true),
+      localDatabaseProvider.overrideWithValue(db),
+      notificationMaintenanceProvider.overrideWith((ref) async {}),
+      gamificationRepositoryProvider.overrideWith((ref) {
+        final repo = GamificationRepository(
+          GamificationCache(db, 'preview'),
+          rpc.call,
+        );
+        ref.onDispose(repo.close);
+        return repo;
+      }),
+    ],
+  );
+  container.read(accountProvider.notifier).enterGuest();
+  container.read(subscriptionProvider.notifier).allowDevelopmentPreview();
+  runApp(
+    UncontrolledProviderScope(container: container, child: const DesVapeApp()),
+  );
+}
+
+class PreviewShopRpc {
+  static const catalog = [
+    Cosmetic('pink_beanie', 'head', 'Gorro rosa', 30, true),
+    Cosmetic('sunglasses', 'face', 'Óculos escuros', 45, true),
+    Cosmetic('scarf', 'neck', 'Cachecol', 60, true),
+  ];
+  final inventory = {'pink_beanie'};
+  final equipment = {'head': 'pink_beanie'};
+  int balance = 85;
+  int revision = 1;
+  final receipts = <String, Json>{};
+
+  Future<Object?> call(String name, Json params) async {
+    final now = DateTime.now().toUtc().toIso8601String();
+    final day = now.substring(0, 10);
+    if (name == 'gamification_sync') {
+      return <String, dynamic>{
+        'server_time': now,
+        'utc_day': day,
+        'balance': balance,
+        'revision': revision,
+        'daily_coin_limit': 15,
+        'earned_today': 0,
+        'missions': <Json>[],
+        'rewarded_games': <String>[],
+        'catalog': catalog.map((item) => item.toJson()).toList(),
+        'inventory': inventory.toList(),
+        'equipped': Map.of(equipment),
+      };
+    }
+    final operation = name == 'gamification_purchase'
+        ? Operation.purchase
+        : Operation.equip;
+    if (name != 'gamification_purchase' && name != 'gamification_equip') {
+      throw const GamificationException(GamificationIssue.rejected);
+    }
+    final id = params['p_request_id'] as String;
+    if (receipts[id] case final receipt?) return receipt;
+    final itemId = params['p_item_id'] as String?;
+    final item = catalog.where((item) => item.id == itemId).firstOrNull;
+    var delta = 0;
+    if (operation == Operation.purchase) {
+      if (item == null || params['p_expected_price'] != item.price) {
+        throw const GamificationException(
+          GamificationIssue.rejected,
+          'price_changed',
+        );
+      }
+      if (balance < item.price) {
+        throw const GamificationException(
+          GamificationIssue.rejected,
+          'insufficient_balance',
+        );
+      }
+      if (!inventory.add(item.id)) {
+        throw const GamificationException(
+          GamificationIssue.rejected,
+          'already_owned',
+        );
+      }
+      delta = -item.price;
+      balance += delta;
+    } else {
+      final slot = params['p_category'] as String;
+      if (itemId == null) {
+        equipment.remove(slot);
+      } else if (item?.category == slot && inventory.contains(itemId)) {
+        equipment[slot] = itemId;
+      } else {
+        throw const GamificationException(
+          GamificationIssue.rejected,
+          'item_not_owned_or_wrong_category',
+        );
+      }
+    }
+    return receipts[id] = <String, dynamic>{
+      'request_id': id,
+      'operation': operation.name,
+      'arguments': {
+        for (final entry in params.entries)
+          if (entry.key != 'p_request_id') entry.key.substring(2): entry.value,
+      },
+      'revision': ++revision,
+      'delta': delta,
+      'balance_after': balance,
+      'occurred_at': now,
+      'utc_day': day,
+    };
+  }
+}
