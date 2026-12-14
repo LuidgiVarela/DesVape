@@ -22,6 +22,7 @@ import '../../../shared/widgets/mascot_view.dart';
 import '../../plans/presentation/plus_invitation.dart';
 import '../../profile/presentation/support_preferences_provider.dart';
 import '../../mascot/domain/mascot_state.dart';
+import '../../gamification/presentation/gamification_providers.dart';
 
 class TodayPage extends ConsumerStatefulWidget {
   const TodayPage({super.key});
@@ -43,6 +44,8 @@ class _TodayPageState extends ConsumerState<TodayPage> {
       final count = today?.puffCount ?? 0;
       final target = profile.reduceTargetPerDay ?? 0;
       final controller = ref.read(journeyProvider.notifier);
+      final equipment =
+          ref.watch(equippedItemsProvider) ?? const <String, String>{};
       final quit = profile.goalType == GoalType.quit;
       final started = quit && !now.isBefore(data.activeSession!.startedAt);
       final best = ProgressCalculator.longestQuitTime(data, now).inDays;
@@ -71,6 +74,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
             HeroPanel(
               label: s.goalTitle,
               visual: MascotView(
+                equipment: equipment,
                 size: 208,
                 interactive: true,
                 mood: MascotState.context(data, now),
@@ -115,6 +119,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
             HeroPanel(
               label: s.timeWithoutVape,
               visual: MascotView(
+                equipment: equipment,
                 size: 208,
                 interactive: true,
                 mood: MascotState.context(data, now),

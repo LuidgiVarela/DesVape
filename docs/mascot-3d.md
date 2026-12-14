@@ -1,5 +1,28 @@
 # Pinguim 3D — versão técnica provisória
 
+## Acessórios locais
+
+O `MascotView` recebe o mapa confirmado de `equippedItemsProvider`. A ponte
+envia o estado completo em `control.equipment`. Um mapa vazio remove tudo.
+Cada categoria aceita uma peça. IDs desconhecidos ou de outra categoria
+deixam o encaixe vazio. A troca preserva o GLB, o mixer e os demais encaixes.
+
+| Categoria | ID do item | Nó animado |
+| --- | --- | --- |
+| `head` | `pink_beanie` | `Head` |
+| `face` | `sunglasses` | `Head` |
+| `neck` | `scarf` | `Body` |
+
+Para adicionar peças, registre a fábrica em `tool/mascot/accessories.mjs`,
+atualize a prévia e recompile o bundle com esbuild conforme abaixo.
+Cada fábrica é dona das suas geometrias e materiais, liberados ao desequipar.
+Execute `node tool/mascot/check_accessories.mjs` para validar os encaixes
+e o enquadramento com os clipes do GLB.
+
+Use `flutter run -t tool/mascot/preview.dart` em um dispositivo de teste.
+O comando usa o identificador padrão do app. A prévia é um ponto de entrada
+isolado, com seleção em memória, sem login, sincronização ou concessão de itens.
+
 ## Ajuste atual: fluidez, giro, acabamento e som
 
 - Viewer mira **60 FPS** por requestAnimationFrame, com cadência testada em
@@ -113,7 +136,7 @@ Só assets locais; o GLB chega por base64 pelo bridge. Não passa perfil, nome, 
 ## Trocar por arte profissional
 
 1. Exportar GLB 2.0 autocontido, eixo Y para cima, personagem voltado a +Z, escala consistente. Embutir buffers/texturas. Não usar recursos remotos, Draco/KTX2/Meshopt sem configurar explicitamente os respectivos decoders offline.
-2. Criar clip **Idle**, obrigatório e cíclico, e **Positive**, opcional e curto. Podem usar rig/skin e morph targets compatíveis com GLTFLoader, além dos nós da versão atual. O renderer não depende dos nomes de partes do personagem; somente os testes específicos da malha provisória precisam ser atualizados.
+2. Criar clip **Idle**, obrigatório e cíclico, e **Positive**, opcional e curto. Podem usar rig/skin e morph targets compatíveis com GLTFLoader, além dos nós da versão atual. Para manter os acessórios, preserve as referências locais de `Head` e `Body` ou ajuste os encaixes e os testes.
 3. Substituir `assets/mascot3d/companion.glb` ou alterar `Mascot3dConfig.model`. Ajustar os nomes dos clips no mesmo arquivo se necessário.
 4. Verificar framing automático, amplitude das animações, light/dark, redução de movimento, retorno do background, erro de carregamento e memória. O fundo do hero é igual nos dois temas.
 5. Rebuild completo do aplicativo se mudar assets/plugin; hot reload não reinicializa necessariamente a WebView.

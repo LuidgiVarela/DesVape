@@ -23,6 +23,7 @@ import '../../context/presentation/quick_context_ui.dart';
 import '../../context/presentation/context_providers.dart';
 import '../../journey/presentation/journey_controller.dart';
 import '../../gamification/presentation/recovery_rewards.dart';
+import '../../gamification/presentation/gamification_providers.dart';
 
 class ActivityPage extends ConsumerStatefulWidget {
   const ActivityPage({required this.game, super.key});
@@ -286,6 +287,7 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
               if (!_skipped)
                 Center(
                   child: MascotView(
+                    equipment: ref.watch(equippedItemsProvider) ?? const {},
                     size: 120,
                     state: MascotVisualState.positive,
                     soundEnabled:

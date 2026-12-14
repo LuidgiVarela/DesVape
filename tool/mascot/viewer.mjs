@@ -1,9 +1,11 @@
 import * as T from '../../assets/mascot3d/vendor/three.module.min.js';
 import { GLTFLoader } from '../../assets/mascot3d/vendor/GLTFLoader.js';
 import { RoomEnvironment } from '../../assets/mascot3d/vendor/RoomEnvironment.js';
+import { frameMascot, wardrobe } from './accessories.mjs';
 
 let renderer, scene, camera, mixer, model, idle, positive, attention, frame, turntable;
 const actions = {};
+let equip, modelHeight, wearingHat = false;
 let mood = 'calm', currentEvent = 0, oneShot = null, walking = false;
 const moodClip = () => walking
   ? ({bright:'WalkBright', support:'WalkSupport', calm:'Walk'}[mood] ?? 'Walk')
@@ -90,6 +92,13 @@ function rotate(value) {
   }
 }
 function control(state) {
+  if (equip && state.equipment) {
+    const hat = equip(state.equipment);
+    if (hat !== wearingHat) {
+      wearingHat = hat;
+      frameMascot(camera, modelHeight, hat);
+    }
+  }
   active = state.active === true; motion = state.motion === true;
   if (!active) {
     yaw = targetYaw = 0;
@@ -137,7 +146,7 @@ async function load(base64, options) {
     model = gltf.scene; scene.add(model);
     const bounds = new T.Box3().setFromObject(model);
     const center = bounds.getCenter(new T.Vector3());
-    const height = bounds.getSize(new T.Vector3()).y;
+    modelHeight = bounds.getSize(new T.Vector3()).y;
     const framing = new T.Group(); scene.remove(model); framing.add(model); scene.add(framing);
     framing.position.copy(center).multiplyScalar(-1);
     framing.rotation.y = walking ? .55 : -.12;
@@ -145,7 +154,8 @@ async function load(base64, options) {
     turntable = new T.Group(); scene.remove(framing);
     turntable.add(framing); scene.add(turntable);
     camera = new T.PerspectiveCamera(32, 1, .01, 100);
-    camera.position.set(.15, .07, height * 2.05); camera.lookAt(0, 0, 0);
+    frameMascot(camera, modelHeight, false);
+    equip = wardrobe(model);
     mixer = new T.AnimationMixer(model);
     for (const clip of gltf.animations) actions[clip.name] = mixer.clipAction(clip);
     const idleClip = T.AnimationClip.findByName(gltf.animations, walking ? moodClip() : options.idle);

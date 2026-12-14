@@ -5,6 +5,30 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('equipment changes keep the renderer and clear removed items', (
+    tester,
+  ) async {
+    Future<void> show(Map<String, String> items) => tester.pumpWidget(
+      MaterialApp(home: MascotView(equipment: items, interactive: true)),
+    );
+    final renderer = find.byType(Mascot3dView);
+    await show(const {'head': 'pink_beanie', 'neck': 'scarf'});
+    final initial = tester.state(renderer);
+    expect(tester.widget<Mascot3dView>(renderer).equipment, {
+      'head': 'pink_beanie',
+      'neck': 'scarf',
+    });
+    await show(const {'face': 'sunglasses', 'neck': 'scarf'});
+    expect(tester.state(renderer), same(initial));
+    expect(tester.widget<Mascot3dView>(renderer).equipment, {
+      'face': 'sunglasses',
+      'neck': 'scarf',
+    });
+    await show(const {});
+    expect(tester.state(renderer), same(initial));
+    expect(tester.widget<Mascot3dView>(renderer).equipment, isEmpty);
+  });
+
   testWidgets('penguin exposes tap and independent attention signal safely', (
     tester,
   ) async {

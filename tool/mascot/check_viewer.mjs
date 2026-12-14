@@ -17,10 +17,16 @@ globalThis.renderCount=0; renderer={render(){globalThis.renderCount++;}};ready=t
 turntable={rotation:{y:0}};
 `,context);
 const control=context.window.desvapeMascot.control;
+const equipmentUpdates=[];
+context.captureItems=items=>{equipmentUpdates.push(items);return false;};
+vm.runInContext('equip = captureItems',context);
 control({active:true,motion:true,mood:'bright',event:0});
 assert.equal(context.plays.Bright,1);
 control({active:true,motion:true,mood:'bright',event:1,clip:'Hop'});
-control({active:true,motion:true,mood:'bright',event:1,clip:'Hop'});
+control({active:true,motion:true,mood:'bright',event:1,clip:'Hop',equipment:{face:'sunglasses'}});
+control({active:true,motion:true,mood:'bright',event:1,clip:'Hop',equipment:{}});
+assert.deepEqual(equipmentUpdates,[{face:'sunglasses'},{}]);
+assert.equal(vm.runInContext('oneShot === actions.Hop',context),true);
 assert.equal(context.plays.Hop,1,'rebuild does not repeat');
 control({active:true,motion:true,mood:'support',event:2,clip:'Attention'});
 assert.equal(context.plays.Attention,1);

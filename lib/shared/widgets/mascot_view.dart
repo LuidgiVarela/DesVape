@@ -26,6 +26,7 @@ class MascotView extends StatelessWidget {
     this.soundEnabled = true,
     this.mood = MascotMood.calm,
     this.milestones = 0,
+    this.equipment = const {},
     super.key,
   });
   final MascotAssetRenderer? renderer;
@@ -39,6 +40,7 @@ class MascotView extends StatelessWidget {
   final bool soundEnabled;
   final MascotMood mood;
   final int milestones;
+  final Map<String, String> equipment;
   @override
   Widget build(BuildContext context) {
     if (renderer == null && asset == null) return const SizedBox.shrink();
@@ -55,6 +57,7 @@ class MascotView extends StatelessWidget {
               child: Mascot3dView(
                 key: ValueKey(asset),
                 modelAsset: asset!,
+                equipment: equipment,
                 attention: attention,
                 interactive: interactive,
                 soundEnabled: soundEnabled,

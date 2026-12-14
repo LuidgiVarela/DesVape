@@ -9,7 +9,7 @@ import 'mascot_3d_config.dart';
 import 'mascot_sound.dart';
 import '../../features/mascot/domain/mascot_state.dart';
 
-/// Offline GLB renderer. No account data or remote URL enters this WebView.
+/// Offline GLB renderer. Equipment contains only category and cosmetic IDs.
 class Mascot3dView extends StatefulWidget {
   const Mascot3dView({
     this.reaction = 0,
@@ -20,6 +20,7 @@ class Mascot3dView extends StatefulWidget {
     this.milestones = 0,
     this.celebrateOnLoad = false,
     this.modelAsset = Mascot3dConfig.model,
+    this.equipment = const {},
     super.key,
   });
   final int reaction;
@@ -30,6 +31,7 @@ class Mascot3dView extends StatefulWidget {
   final int milestones;
   final bool celebrateOnLoad;
   final String modelAsset;
+  final Map<String, String> equipment;
   @override
   State<Mascot3dView> createState() => _Mascot3dViewState();
 }
@@ -202,6 +204,7 @@ class _Mascot3dViewState extends State<Mascot3dView>
       'active': active,
       'motion': !MediaQuery.disableAnimationsOf(context),
       'mood': widget.mood.name,
+      'equipment': widget.equipment,
       'event': _eventId,
       'clip':
           widget.interactive &&

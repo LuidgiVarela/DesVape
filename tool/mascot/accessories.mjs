@@ -1,0 +1,175 @@
+import * as T from '../../assets/mascot3d/vendor/three.module.min.js';
+
+const fabric = color => new T.MeshStandardMaterial({color, roughness: .92});
+function mesh(parent, geometry, material, x = 0, y = 0, z = 0) {
+  const part = new T.Mesh(geometry, material);
+  part.position.set(x, y, z);
+  parent.add(part);
+  return part;
+}
+
+function tube(parent, material, radius, points) {
+  const path = new T.CatmullRomCurve3(points.map(p => new T.Vector3(...p)));
+  return mesh(parent, new T.TubeGeometry(path, 12, radius, 8), material);
+}
+
+// Horizontal elliptical sections, from bottom to top. Shared vertices across
+// the seam keep the normals continuous, including the ribs in the wool.
+function knit(parent, material, rows, ribs = 0, drape = 0) {
+  const n = ribs ? ribs * 4 : 48;
+  const positions = [], indices = [];
+  for (const [y, width, depth, z = 0, x = 0] of rows) {
+    const start = positions.length / 3;
+    for (let j = 0; j < n; j++) {
+      const a = j * 2 * Math.PI / n;
+      const r = ribs ? 1 + .009 * Math.cos(a * ribs) : 1;
+      positions.push(x + width * r * Math.sin(a), y - drape * Math.cos(a),
+        z + depth * r * Math.cos(a));
+      if (!start) continue;
+      const i = start + j, next = start + (j + 1) % n;
+      indices.push(i - n, next - n, i, i, next - n, next);
+    }
+  }
+  const geo = new T.BufferGeometry();
+  geo.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return mesh(parent, geo, material);
+}
+
+function beanie(group) {
+  const rose = fabric(0xe34780), pink = fabric(0xff81ae), cream = fabric(0xffefcd);
+  knit(group, rose, [
+    [.30,.51,.417], [.40,.484,.396], [.48,.417,.34], [.55,.31,.25,0,-.02],
+    [.60,.18,.14,0,-.05], [.62,0,0,0,-.075],
+  ], 28);
+  knit(group, pink, [
+    [.251,.4,.31], [.23,.493,.398], [.242,.528,.434],
+    [.27,.538,.446], [.338,.518,.427], [.37,.503,.416],
+    [.387,.474,.384], [.38,.44,.35],
+  ], 52);
+  // Plush pom and a small cream heart patch stitched onto the turned brim.
+  mesh(group, new T.SphereGeometry(.124, 24, 16), pink, -.075,.674,0);
+  const heart = new T.Shape();
+  heart.moveTo(0,-.045);
+  heart.bezierCurveTo(-.106,.026,-.028,.069,0,.026);
+  heart.bezierCurveTo(.028,.069,.106,.026,0,-.045);
+  const patch = mesh(group, new T.ExtrudeGeometry(heart, {
+    depth:.012, bevelThickness:.005, bevelSize:.005, bevelSegments:2, curveSegments:8,
+  }), cream, .19,.306,.409);
+  patch.rotation.set(-.22,.32,0);
+}
+
+function sunglasses(group) {
+  const acetate = new T.MeshStandardMaterial({color:0x241e32, roughness:.32});
+  const glass = new T.MeshStandardMaterial({color:0x15233e, roughness:.18, metalness:.32});
+  const gold = new T.MeshStandardMaterial({color:0xffce83, roughness:.33, metalness:.45});
+  const reflection = new T.MeshBasicMaterial({color:0x8fa9c6});
+  // Rounded, slightly swept wayfarer lenses. The back clears HappyEyes too.
+  const shape = new T.Shape();
+  shape.moveTo(-.169,.065);
+  shape.bezierCurveTo(-.166,.119,.14,.119,.169,.093);
+  shape.bezierCurveTo(.19,.065,.159,-.084,.102,-.103);
+  shape.bezierCurveTo(.036,-.126,-.098,-.12,-.133,-.076);
+  shape.quadraticCurveTo(-.17,-.028,-.169,.065);
+  const frame = new T.ExtrudeGeometry(shape, {
+    depth:.026, bevelSize:.018, bevelThickness:.01, bevelSegments:3, curveSegments:8,
+  });
+  const lens = new T.ExtrudeGeometry(shape, {
+    depth:.004, bevelSize:.005, bevelThickness:.007, bevelSegments:2, curveSegments:8,
+  });
+  for (const side of [-1, 1]) {
+    const half = new T.Group();
+    group.add(half);
+    half.scale.x = side;
+    half.position.set(.224 * side,.039,.542);
+    half.rotation.y = side * .23;
+    mesh(half, frame, acetate);
+    mesh(half, lens, glass, 0,0,.038).scale.set(.96,.95,1);
+    mesh(half, new T.SphereGeometry(.012,10,8), gold, .172,.079,.038);
+    // Parallel softbox reflections on both lenses.
+    for (const offset of [-.021,.021]) {
+      const x = .065 + offset;
+      tube(half, reflection, offset < 0 ? .009 : .004, [
+        [x-.028*side,-.01,.052], [x+.022*side,.059,.052],
+      ]);
+    }
+    tube(group, acetate, .019, [
+      [side*.391,.108,.517], [side*.508,.105,.339],
+      [side*.555,.073,.065], [side*.518,.02,-.133],
+    ]);
+  }
+  tube(group, acetate, .022, [[-.067,.074,.59],[0,.091,.602],[.067,.074,.59]]);
+}
+
+function scarf(group) {
+  const teal = fabric(0x10897f), sea = fabric(0x27b5a5);
+  const ivory = fabric(0xffedc6), honey = fabric(0xffb747);
+  // Body-local collar with a dipped front and two overlapping folds.
+  knit(group, teal, [
+    [.365,.36,.29], [.36,.483,.398], [.392,.527,.448],
+    [.441,.53,.46], [.493,.499,.444], [.512,.39,.32],
+  ], 0, .045);
+  knit(group, sea, [
+    [.455,.41,.36], [.462,.504,.456], [.495,.527,.469],
+    [.551,.515,.459], [.584,.477,.423], [.58,.32,.26],
+  ], 0, .047);
+  // A curved end follows the chest, with woven contrast stripes near the hem.
+  const end = (y, width = .093, depth = .045) =>
+    [y, width, depth, .485 - .34 * y * y, -.26 + .19 * y];
+  knit(group, teal, [end(-.124,0,0), end(-.121,.082,.034), end(-.103),
+    end(.01),end(.16),end(.28),end(.395),end(.431,0,0)]);
+  for (const [y, mat] of [[-.078, ivory],[-.033, honey]]) {
+    knit(group, mat, [end(y,.096,.048),end(y+.023,.096,.048)]);
+  }
+  mesh(group, new T.SphereGeometry(1,20,14), sea, -.19,.391,.438)
+    .scale.set(.126,.096,.081);
+  for (let i = -2; i <= 2; i++) {
+    tube(group, teal, .014, [[-.282+i*.032,-.106,.478],[-.30+i*.036,-.178,.469]]);
+  }
+}
+
+// One local factory per known item. No server-supplied paths or executable code.
+const items = new Map([
+  ['pink_beanie', {slot:'head', build:beanie}],
+  ['sunglasses', {slot:'face', build:sunglasses}],
+  ['scarf', {slot:'neck', build:scarf}],
+]);
+
+// The undecorated model defines the baseline. Leave room for the pom even
+// at the peak of Celebrate, without changing the GLB or its animation tracks.
+export function frameMascot(camera, height, hat) {
+  const lift = hat ? .19 : 0;
+  camera.position.set(.15, .07 + lift, height * 2.05 * (hat ? 1.215 : 1));
+  camera.lookAt(0, lift, 0);
+}
+
+export function wardrobe(model) {
+  const slots = {head:'Head', face:'Head', neck:'Body'};
+  const attached = new Map();
+  return function equip(equipment) {
+    for (const [slot, node] of Object.entries(slots)) {
+      const item = items.get(equipment?.[slot]);
+      const next = item?.slot === slot ? item : undefined;
+      const previous = attached.get(slot);
+      if (previous?.item === next) continue;
+      if (previous) {
+        previous.group.removeFromParent();
+        const resources = new Set();
+        previous.group.traverse(part => {
+          if (part.isMesh) resources.add(part.geometry).add(part.material);
+        });
+        for (const resource of resources) resource.dispose();
+        attached.delete(slot);
+      }
+      const parent = model.getObjectByName(node);
+      if (!parent || !next) continue;
+      const group = new T.Group();
+      group.name = equipment[slot];
+      next.build(group);
+      parent.add(group);
+      attached.set(slot, {item:next, group});
+    }
+    return attached.has('head');
+  };
+}

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../shared/widgets/app_page.dart';
@@ -6,6 +7,7 @@ import '../../../shared/widgets/journey_view.dart';
 import '../../../shared/widgets/metric_card.dart';
 import '../../../shared/widgets/mascot_view.dart';
 import '../domain/monthly_recap.dart';
+import '../../gamification/presentation/gamification_providers.dart';
 
 String monthName(DateTime month) =>
     DateFormat('MMMM yyyy', 'pt_BR').format(month);
@@ -172,10 +174,15 @@ class _RecapStoryState extends State<RecapStory> {
                           const SizedBox(height: 20),
                           Text(slide.detail, textAlign: TextAlign.center),
                           if (i == slides.length - 1 && _index == i)
-                            const MascotView(
-                              size: 160,
-                              state: MascotVisualState.positive,
-                              soundEnabled: false,
+                            Consumer(
+                              builder: (_, ref, _) => MascotView(
+                                equipment:
+                                    ref.watch(equippedItemsProvider) ??
+                                    const {},
+                                size: 160,
+                                state: MascotVisualState.positive,
+                                soundEnabled: false,
+                              ),
                             ),
                         ],
                       ),
