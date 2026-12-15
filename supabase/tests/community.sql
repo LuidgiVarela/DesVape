@@ -10,16 +10,18 @@ declare
   h uuid; h2 uuid; uid uuid; page jsonb; next_page jsonb; entry jsonb;
   req uuid; receipt jsonb;
 begin
-  insert into auth.users(id) values (a),(b),(c);
+  insert into auth.users(id,email_confirmed_at) values (a,now()),(b,now()),(c,now());
+  insert into public.profiles(id,display_name) values (a,'Ári Silva'),(b,'Bia'),(c,'Cris');
   update auth.users set is_anonymous=true where id=c;
   perform set_config('request.jwt.claim.sub',c::text,true);
   begin
-    perform public.community_join('Cris',true,true); raise exception 'anonymous auth';
+    perform public.community_join(false,true,true); raise exception 'anonymous auth';
   exception when insufficient_privilege then null; end;
   update auth.users set is_anonymous=false where id=c;
   perform set_config('request.jwt.claim.sub','',true);
   assert not has_function_privilege('anon','public.community_status()','execute');
   assert not has_function_privilege('authenticated','community.suspend(uuid)','execute');
+  assert not has_function_privilege('authenticated','community.review_portrait(uuid,boolean)','execute');
   assert not has_schema_privilege('authenticated','community','usage');
   assert not exists(select from pg_class where relnamespace='community'::regnamespace
     and relkind='r' and not relrowsecurity);
@@ -33,20 +35,29 @@ begin
     perform public.community_ranking(true); raise exception 'nonmember ranking';
   exception when raise_exception then assert sqlerrm='join_required'; end;
   begin
-    perform public.community_join('Ari',false,true); raise exception 'minor';
+    perform public.community_join(false,false,true); raise exception 'minor';
   exception when raise_exception then assert sqlerrm='consent_required'; end;
   begin
-    perform public.community_join('Ari',true,null); raise exception 'no consent';
+    perform public.community_join(false,true,null); raise exception 'no consent';
   exception when raise_exception then assert sqlerrm='consent_required'; end;
   begin
-    perform public.community_join('Ari',true,true,'url'); raise exception 'unsafe image';
+    perform public.community_join(false,true,true,'url'); raise exception 'unsafe image';
   exception when raise_exception then assert sqlerrm='invalid_profile'; end;
-  begin
-    perform public.community_join('Ari@example.com',true,true); raise exception 'email';
-  exception when check_violation then null; end;
+  foreach entry in array array['"https://site.com"'::jsonb,'"P0RN"'::jsonb,'"PØRN"'::jsonb,'"P Ó R N"'::jsonb,
+    '"ＦＵＣＫ"'::jsonb,'"P​uta"'::jsonb,'"N-a-z-i-s"'::jsonb,'"F U C K"'::jsonb] loop
+    reset role;
+    update public.profiles set display_name=entry#>>'{}' where id=a;
+    set local role authenticated;
+    begin
+      perform public.community_join(true,true,true); raise exception 'unsafe display name';
+    exception when raise_exception then assert sqlerrm='invalid_display_name'; end;
+  end loop;
+  reset role;
+  update public.profiles set display_name='Ári Silva' where id=a;
+  set local role authenticated;
   foreach uid in array array[a,b,c] loop
     perform set_config('request.jwt.claim.sub',uid::text,true);
-    perform public.community_join(case uid when a then 'Ari' when b then 'Bia' else 'Cris' end,
+    perform public.community_join(uid<>c,
       true,true,case when uid=b then repeat('A',49152) end);
     if uid=c then continue; end if;
     req := gen_random_uuid();
@@ -80,8 +91,18 @@ begin
   assert next_page->'rows'->0->>'handle' <> entry->>'handle';
   assert next_page @> '{"more":false,"rows":[{"position":1,"xp":15},{"position":3,"xp":0}]}';
   assert public.community_ranking(false) @> '{"me":{"xp":20}}';
-  assert public.community_profile(h2)='{"nickname":"Ari","portrait":null,"equipment":{"head":"pink_beanie"}}'::jsonb;
+  assert public.community_profile(h2)='{"nickname":"Ári Silva","portrait":null,"equipment":{"head":"pink_beanie"}}'::jsonb;
+  assert public.community_profile(h)->>'portrait' is null;
+  begin
+    perform public.community_report(h,'photo'); raise exception 'unexposed photo';
+  exception when raise_exception then assert sqlerrm='invalid_reason'; end;
+  reset role;
+  perform community.review_portrait(h,true);
+  update public.profiles set display_name='P 0 R N' where id=a;
+  set local role authenticated;
   assert length(public.community_profile(h)->>'portrait')=49152;
+  assert public.community_profile(h2)->>'nickname' like 'Pinguim %';
+  assert public.community_ranking(false)->'me'->>'nickname' like 'Pinguim %';
   begin
     perform public.community_ranking(false,51); raise exception 'unbounded';
   exception when raise_exception then assert sqlerrm='invalid_page'; end;
@@ -89,7 +110,12 @@ begin
     perform public.community_block(h2); raise exception 'self';
   exception when raise_exception then assert sqlerrm='invalid_target'; end;
   perform public.community_report(h,'minor');
-  perform public.community_report(h,'spam');
+  perform public.community_report(h,'photo');
+  perform public.community_report(h,'name');
+  for i in 1..3 loop perform public.community_report(h,'name'); end loop;
+  begin
+    perform public.community_report(h,'spam'); raise exception 'report spam';
+  exception when raise_exception then assert sqlerrm='community_rate_limit'; end;
   perform public.community_block(h);
   assert public.community_ranking(true)->>'count'='2';
   perform set_config('request.jwt.claim.sub',b::text,true);
@@ -98,12 +124,13 @@ begin
     perform public.community_profile(h2); raise exception 'reverse block';
   exception when raise_exception then assert sqlerrm='member_unavailable'; end;
   reset role;
-  assert (select count(*) from community.reports where target_id=b)=1;
+  assert (select count(*) from community.reports where target_id=b)=3;
   perform community.suspend(b);
   set local role authenticated;
   assert public.community_status() @> '{"joined":false,"suspended":true}';
+  assert public.gamification_sync() @> '{"balance":15}';
   begin
-    perform public.community_join('Bia',true,true); raise exception 'banned';
+    perform public.community_join(true,true,true); raise exception 'banned';
   exception when raise_exception then assert sqlerrm='suspended'; end;
   perform set_config('request.jwt.claim.sub',a::text,true);
   perform public.community_leave();
@@ -114,12 +141,12 @@ begin
   exception when raise_exception then assert sqlerrm='member_unavailable'; end;
   perform set_config('request.jwt.claim.sub',a::text,true);
   for i in 1..3 loop
-    perform public.community_join('Ari',true,true);
+    perform public.community_join(false,true,true);
     assert public.community_ranking(false)->'me'->>'handle'<>h2::text;
     perform public.community_leave();
   end loop;
   begin
-    perform public.community_join('Ari',true,true); raise exception 'no throttle';
+    perform public.community_join(false,true,true); raise exception 'no throttle';
   exception when raise_exception then assert sqlerrm='community_rate_limit'; end;
   reset role;
   delete from auth.users where id in (a,b,c);

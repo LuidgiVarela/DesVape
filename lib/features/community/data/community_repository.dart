@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../account/presentation/account_controller.dart';
 import '../../gamification/data/gamification_repository.dart';
 import '../../gamification/domain/gamification.dart';
+import '../../profile/data/supabase_profile_remote.dart';
 
 final communityRepositoryProvider = Provider.autoDispose<CommunityRepository?>((
   ref,
@@ -16,6 +17,13 @@ final communityRepositoryProvider = Provider.autoDispose<CommunityRepository?>((
   final client = ref.watch(supabaseClientProvider);
   if (id == null || client == null) return null;
   return CommunityRepository(supabaseRpc(client, id));
+});
+
+final communityProfileSourceProvider = FutureProvider.autoDispose((ref) async {
+  final owner = ref.watch(accountProvider.select((session) => session.id));
+  final client = ref.watch(supabaseClientProvider);
+  if (client == null || owner == null) return null;
+  return SupabaseProfileRemote(client, owner).fetch();
 });
 
 typedef Membership = ({
@@ -78,14 +86,14 @@ class CommunityRepository {
     );
   }
 
-  Future<void> join(
-    String name, {
+  Future<void> join({
+    required bool shareName,
     required bool adult,
     required bool consent,
     Uint8List? portrait,
   }) async {
     await _call('join', {
-      'p_nickname': name.trim(),
+      'p_share_name': shareName,
       'p_adult': adult,
       'p_consent': consent,
       'p_portrait': portrait == null ? null : base64Encode(portrait),

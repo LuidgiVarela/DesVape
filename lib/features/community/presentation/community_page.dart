@@ -11,7 +11,6 @@ import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/mascot_view.dart';
 import '../../gamification/domain/gamification.dart';
 import '../../plans/presentation/subscription_controller.dart';
-import '../../profile/presentation/account_profile_controller.dart';
 import '../data/community_repository.dart';
 
 part 'community_invitation.dart';
@@ -49,6 +48,7 @@ String _message(Object error) {
       'member_unavailable' ||
       'join_required' => 'Este perfil não está mais disponível.',
       'suspended' => 'Participação suspensa.',
+      'invalid_display_name' => 'O nome do seu perfil não está disponível para uso na comunidade. Escolha a identificação gerada ou ajuste o nome no Perfil.',
       _ => 'A comunidade está indisponível no momento.',
     };
   }

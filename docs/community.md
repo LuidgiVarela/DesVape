@@ -2,11 +2,13 @@
 
 ## Escopo e privacidade
 
-A participação começa desativada. Somente uma conta autenticada, não anônima, com confirmação explícita de maioridade e consentimento, pode ingressar. A versão 1 do consentimento cobre o apelido escolhido, o pinguim equipado, a foto opcional, XP e posições. A declaração de 18 anos é autodeclarada. O aplicativo não coleta data de nascimento.
+A participação começa desativada. O servidor exige uma conta autenticada com e-mail confirmado, a declaração de 18 anos ou mais e consentimento explícito. O consentimento de versão 2 cobre a identificação escolhida, o pinguim equipado, XP, posições e a foto opcional. O aplicativo não coleta data de nascimento. E-mail confirmado e autodeclaração são sinais limitados de elegibilidade.
 
-O apelido é independente do perfil privado. Por padrão aparece o pinguim. A opção de foto envia uma cópia de 96 × 96 pixels RGBA, sem metadados. Alterar a foto particular não altera a cópia. Para retirar ou substituir nome ou foto, saia e, se quiser, ingresse novamente. O bucket de avatares permanece privado. A tabela de participantes não referencia dados da jornada.
+O padrão é uma identificação neutra gerada na adesão. Quem escolher compartilhar o nome autoriza a leitura do nome de exibição da tabela privada de perfis, inclusive após edições. O servidor valida o nome na adesão e em cada leitura. Nomes reprovados em edições posteriores cedem lugar à identificação neutra. O filtro permite letras e separadores simples, normaliza acentos e verifica termos conhecidos em português e inglês. Pode rejeitar nomes legítimos e deixar passar termos novos. A fila de denúncias complementa a revisão. O bucket de avatares e os registros da jornada mantêm suas políticas privadas.
 
-A RPC de estado fornece o total visível à conta. Somente participantes podem consultar o ranking e os perfis. Cada adesão gera um identificador aleatório. Sair apaga a linha, o apelido e a foto, inclusive após expiração do plano. A exclusão da conta remove também denúncias, bloqueios, limites e suspensão por chaves estrangeiras. Bloqueios são bilaterais na exibição e persistem se a pessoa sair e voltar. O total e as posições excluem os participantes ocultos.
+A foto opcional é uma cópia de 96 × 96 pixels RGBA sem metadados. Fica visível somente após aprovação manual da cópia específica. Alterações no avatar privado não substituem a cópia. A saída revoga o consentimento e apaga a cópia. Evite nomes completos e elementos identificáveis na foto.
+
+A RPC de estado fornece o total visível à conta. Somente participantes podem consultar o ranking e os perfis. Cada adesão gera um identificador aleatório. Sair apaga a linha de adesão e a foto, inclusive após expiração do plano. A exclusão da conta remove também denúncias, bloqueios, limites e suspensão por chaves estrangeiras. Bloqueios são bilaterais na exibição e persistem se a pessoa sair e voltar. O total e as posições excluem os participantes ocultos.
 
 A revogação vale para novas consultas assim que a transação é confirmada. Dados já enviados não podem ser recolhidos. O app descarta os resultados ao sair da aba ou trocar de conta. Na tela ativa, confere o conjunto de participantes em intervalos de 25 segundos e revalida o perfil a cada 15 segundos. Não há cache local persistente da comunidade. Uma falha de rede não confirma saída. Retente e confira a adesão.
 
@@ -21,18 +23,21 @@ O intervalo semanal começa na segunda-feira às 00h UTC. Empates compartilham p
 Para triagem, um administrador autorizado consulta a fila privada pelo console SQL. A denúncia registra categoria e identificadores, sem texto livre, dados de consumo ou cópia da foto. Um perfil removido não é recriado para análise.
 
 ```sql
-select r.reported_at, r.reason, r.target_id, r.handle, m.nickname
+select r.reported_at, r.reason, r.target_id, r.handle,
+  community.display_name(m.share_profile_name, m.handle, p.display_name) as nome_visivel
 from community.reports r
 left join community.members m on m.handle = r.handle
+left join public.profiles p on p.id = m.user_id
 order by r.reported_at;
 ```
 
-Após revisão humana, o proprietário do banco pode executar `select community.suspend('<target_id>'::uuid);` no console administrativo. Isso remove o perfil e impede reingresso. Nenhum cliente recebe esse privilégio. Não há suspensão automática por volume de denúncias.
+Após revisão humana, o proprietário do banco pode executar `select community.suspend('<target_id>'::uuid);` no console administrativo. Isso remove o perfil e impede reingresso. A suspensão afeta somente a comunidade. A fila registra categorias separadas para nome, foto e possível menor de idade. Cada conta pode enviar até seis solicitações de denúncia por janela de 24 horas, com deduplicação por categoria e adesão. A moderação é humana.
 
-## Verificação e publicação pendentes
+As fotos pendentes ficam em `community.members` com `portrait_approved = false` e `portrait is not null`. Um moderador autorizado pode revisar os pixels em ferramenta local com acesso autorizado e registrar a decisão no console, usando `select community.review_portrait('<handle>'::uuid, true);`. Use `false` para remover a cópia e apagar seu conteúdo também depois de aprovada. Restrinja o acesso ao console e descarte qualquer arquivo temporário da revisão.
+
+## Homologação e publicação
 
 - Antes da publicação, revisar consentimento, orientação sobre dados identificáveis, risco de inferência por XP, política de retenção e possibilidade de recurso. Definir um canal de suporte, responsáveis pela moderação, prazo de resposta, procedimento para denúncias envolvendo menores e revisão da autodeclaração de idade.
-- Homologar com contas de teste e tokens reais, conferir a versão do PostgreSQL (14 ou superior para `bit_xor`), `auth.users.is_anonymous`, permissões e exclusão via fluxo do app. Medir o custo da agregação histórica com volume representativo e revisar limites antes de ampliar a audiência.
-- Validar em Android físico e iPhone, incluindo acessibilidade, memória, rede intermitente, retorno ao app e troca de conta. Atualizar avisos de privacidade e declarações das lojas antes da distribuição.
-- Para reproduzir os testes SQL, usar PostgreSQL descartável vazio, `supabase/tests/gamification/bootstrap.sql`, migrations de gamificação e jornada em ordem e a migration da comunidade. Rodar `supabase/tests/community.sql` com `ON_ERROR_STOP=1`. Nunca executar o bootstrap em ambiente compartilhado.
-- No projeto vinculado, conferir backup, `supabase migration list` e `supabase db push --dry-run`. Interromper se outra migration estiver pendente. Solicitar autorização antes da aplicação. Publicar o app somente depois de homologar as RPCs. Sem a migration, a aba informa indisponibilidade.
+- O Supabase homologou `202612140001_community.sql` e `202612140002_community_name_normalization.sql` em lotes exclusivos. Contas temporárias foram excluídas após o teste. Antes de ampliar a audiência, meça o custo da agregação histórica com volume representativo e revise os limites por conta. Os limites encarecem coleta em massa e spam. Coordenação de várias contas continua possível.
+- Validar em Android físico e iPhone, incluindo acessibilidade, memória, rede intermitente, retorno ao app e troca de conta. Atualize avisos de privacidade, os termos de participação e as declarações das lojas. Inclua regras de conteúdo, um contato de suporte acessível, triagem e prazos de resposta. Revise as exigências sobre conteúdo gerado pelo usuário. [Apple App Review 1.2](https://developer.apple.com/app-store/review/guidelines/#user-generated-content) e [Google Play](https://support.google.com/googleplay/android-developer/answer/9876937).
+- Para reproduzir os testes SQL, usar PostgreSQL descartável vazio, `supabase/tests/gamification/bootstrap.sql`, migrations de gamificação e jornada em ordem e as migrations da comunidade. Crie uma tabela de teste `public.profiles(id uuid primary key references auth.users on delete cascade, display_name text not null)` antes das migrations da comunidade. Rodar `supabase/tests/community.sql` com `ON_ERROR_STOP=1`. Nunca executar o bootstrap em ambiente compartilhado.

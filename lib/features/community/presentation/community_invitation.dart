@@ -30,19 +30,12 @@ class _Invitation extends ConsumerStatefulWidget {
 }
 
 class _InvitationState extends ConsumerState<_Invitation> {
-  final _name = TextEditingController();
-  final _form = GlobalKey<FormState>();
-  bool _adult = false, _consent = false, _busy = false;
+  bool _adult = false, _consent = false, _busy = false, _shareName = false;
   Uint8List? _photo;
   String? _error;
-  @override
-  void dispose() {
-    _name.dispose();
-    super.dispose();
-  }
 
   Future<void> _join() async {
-    if (_busy || !_adult || !_consent || !_form.currentState!.validate()) {
+    if (_busy || !_adult || !_consent) {
       return;
     }
     setState(() {
@@ -53,7 +46,7 @@ class _InvitationState extends ConsumerState<_Invitation> {
       final portrait = _photo == null ? null : await _thumbnail(_photo!);
       if (!mounted) return;
       await widget.repo.join(
-        _name.text,
+        shareName: _shareName,
         adult: _adult,
         consent: _consent,
         portrait: portrait,
@@ -68,7 +61,11 @@ class _InvitationState extends ConsumerState<_Invitation> {
 
   @override
   Widget build(BuildContext context) {
-    final photo = ref.watch(accountProfileProvider).asData?.value.photo;
+    final photo = ref
+        .watch(communityProfileSourceProvider)
+        .asData
+        ?.value
+        ?.photo;
     final theme = Theme.of(context);
     return SafeArea(
       child: Align(
@@ -118,37 +115,23 @@ class _InvitationState extends ConsumerState<_Invitation> {
                 Text('Participe se quiser', style: theme.textTheme.titleLarge),
                 const SizedBox(height: 8),
                 const Text(
-                  'Outros participantes verão seu apelido, pinguim, posição e XP semanal e geral, incluindo as atividades anteriores. Sua foto é opcional.',
+                  'Outros participantes verão seu pinguim, posição, XP semanal e geral e a identificação que você escolher.',
                 ),
                 const SizedBox(height: 8),
                 const Text(
                   'Cada moeda ganha em atividades vale 1 XP. Compras não reduzem o XP. Consumo, abstinência e outros registros da jornada ficam privados.',
                 ),
                 const SizedBox(height: 20),
-                Form(
-                  key: _form,
-                  child: TextFormField(
-                    controller: _name,
-                    enabled: !_busy,
-                    maxLength: 24,
-                    decoration: const InputDecoration(
-                      labelText: 'Apelido na comunidade',
-                      hintText: 'Ex.: Pinguim Azul',
-                      helperText: 'Evite seu nome completo e dados de contato.',
-                      helperMaxLines: 2,
-                      errorMaxLines: 3,
-                    ),
-                    validator: (value) {
-                      final name = value?.trim() ?? '';
-                      if (!RegExp(
-                            r'^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ0-9 _-]{1,23}$',
-                          ).hasMatch(name) ||
-                          RegExp(r'[0-9]{5}').hasMatch(name)) {
-                        return 'Comece com uma letra e use de 2 a 24 caracteres, sem contatos ou símbolos especiais.';
-                      }
-                      return null;
-                    },
+                SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Usar meu nome de exibição'),
+                  subtitle: const Text(
+                    'Se desativado, você aparece como Pinguim e um código. Alterações no seu nome passam pelo filtro antes de aparecer.',
                   ),
+                  value: _shareName,
+                  onChanged: _busy
+                      ? null
+                      : (value) => setState(() => _shareName = value),
                 ),
                 if (photo != null)
                   SwitchListTile.adaptive(
@@ -158,7 +141,7 @@ class _InvitationState extends ConsumerState<_Invitation> {
                     ),
                     title: const Text('Mostrar minha foto'),
                     subtitle: const Text(
-                      'Compartilha uma cópia desta foto até você sair.',
+                      'Envia uma cópia desta foto para revisão. Se aprovada, fica visível até você sair.',
                     ),
                     value: _photo != null,
                     onChanged: _busy

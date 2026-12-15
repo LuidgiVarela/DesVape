@@ -6,17 +6,10 @@ import 'package:desvape/features/community/data/community_repository.dart';
 import 'package:desvape/features/community/presentation/community_page.dart';
 import 'package:desvape/features/gamification/domain/gamification.dart';
 import 'package:desvape/features/plans/presentation/subscription_controller.dart';
-import 'package:desvape/features/profile/domain/account_profile.dart';
-import 'package:desvape/features/profile/presentation/account_profile_controller.dart';
 import 'package:desvape/shared/widgets/mascot_3d_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-class _Profile extends AccountProfileController {
-  @override
-  Future<AccountProfile> build() async => const AccountProfile(name: 'Private');
-}
 
 Json row(String name, {bool mine = false}) => {
   'handle': name,
@@ -49,7 +42,6 @@ Future<void> show(
       overrides: [
         communityRepositoryProvider.overrideWithValue(repo),
         hasAppAccessProvider.overrideWithValue(access),
-        accountProfileProvider.overrideWith(_Profile.new),
       ],
       child: MaterialApp(
         home: Scaffold(
@@ -85,7 +77,12 @@ void main() {
         'equipment': {'head': 'pink_beanie'},
       };
     });
-    await repo.join('Luz', adult: true, consent: true, portrait: bytes);
+    await repo.join(
+      shareName: false,
+      adult: true,
+      consent: true,
+      portrait: bytes,
+    );
     expect((await repo.profile('ok')).portrait, bytes);
     await expectLater(repo.profile('bad'), throwsFormatException);
   });
@@ -102,7 +99,7 @@ void main() {
             return membership(joined);
           case 'community_join':
             expect(args, {
-              'p_nickname': 'Lua',
+              'p_share_name': true,
               'p_consent': true,
               'p_adult': true,
               'p_portrait': null,
@@ -127,7 +124,7 @@ void main() {
       await show(tester, repo);
       expect(calls, ['community_status']);
       expect(find.text('Private'), findsNothing);
-      await tester.enterText(find.byType(TextFormField), 'Lua');
+      await tap(tester, 'Usar meu nome de exibição');
       await tap(tester, 'Tenho 18 anos ou mais.');
       expect(
         tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,

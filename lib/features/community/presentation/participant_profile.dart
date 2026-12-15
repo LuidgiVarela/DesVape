@@ -44,6 +44,10 @@ class _ParticipantProfileState extends State<_ParticipantProfile>
     try {
       final data = await widget.repo.profile(widget.person.handle);
       if (!mounted) return;
+      if (data.portrait == null) {
+        _photo?.dispose();
+        _photo = null;
+      }
       // Portrait is immutable for the lifetime of the opaque membership handle.
       if (data.portrait != null && _photo == null) {
         final ready = Completer<ui.Image>();
@@ -168,15 +172,20 @@ class _ParticipantProfileState extends State<_ParticipantProfile>
                       enabled: !_busy,
                       tooltip: 'Denunciar participante',
                       onSelected: (reason) => _moderate(reason: reason),
-                      itemBuilder: (_) => const [
+                      itemBuilder: (_) => [
                         PopupMenuItem(
                           value: 'identity',
                           child: Text('Identidade falsa'),
                         ),
                         PopupMenuItem(
-                          value: 'content',
-                          child: Text('Nome ou foto inadequados'),
+                          value: 'name',
+                          child: Text('Nome inadequado'),
                         ),
+                        if (_photo != null)
+                          const PopupMenuItem(
+                            value: 'photo',
+                            child: Text('Foto inadequada'),
+                          ),
                         PopupMenuItem(
                           value: 'minor',
                           child: Text('Possível menor de idade'),

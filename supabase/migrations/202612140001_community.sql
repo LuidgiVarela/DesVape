@@ -5,13 +5,12 @@ revoke all on schema community from public, anon, authenticated, service_role;
 create table community.members (
   user_id uuid primary key references auth.users on delete cascade,
   handle uuid unique not null default gen_random_uuid(),
-  nickname text not null check (char_length(nickname) between 2 and 24
-    and nickname ~ '^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ0-9 _-]+$'
-    and nickname !~ '[0-9]{5}'),
+  share_profile_name boolean not null default false,
   -- 96x96 raw RGBA only. No URLs, EXIF, arbitrary image decoders or storage paths.
   portrait bytea check (octet_length(portrait) = 36864),
+  portrait_approved boolean not null default false,
   consent_at timestamptz not null default now(),
-  consent_version smallint not null default 1
+  consent_version smallint not null default 2
 );
 create table community.blocks (
   owner_id uuid not null references auth.users on delete cascade,
@@ -23,9 +22,9 @@ create table community.reports (
   reporter_id uuid not null references auth.users on delete cascade,
   target_id uuid not null references auth.users on delete cascade,
   handle uuid not null,
-  reason text not null check(reason in ('identity','content','minor','spam')),
+  reason text not null check(reason in ('identity','name','photo','minor','spam')),
   reported_at timestamptz not null default now(),
-  primary key(reporter_id,handle), check(reporter_id <> target_id)
+  primary key(reporter_id,handle,reason), check(reporter_id <> target_id)
 );
 create index community_review on community.reports(target_id,reported_at);
 create table community.suspensions (
@@ -48,7 +47,7 @@ create function community.caller() returns uuid
 language plpgsql stable set search_path = '' as $$
 declare me uuid := gamification.current_owner();
 begin
-  if exists (select 1 from auth.users where id = me and is_anonymous) then
+  if exists (select 1 from auth.users where id = me and (is_anonymous or email_confirmed_at is null)) then
     raise exception 'account_required' using errcode = '42501';
   end if;
   return me;
@@ -76,6 +75,33 @@ language sql stable set search_path = '' as $$
        or (owner_id = other_id and target_id = me))
 $$;
 
+-- Allow plain letters used by Portuguese names and simple separators. Collapse
+-- separators and accents before checking known abusive terms and contact bait.
+create function community.safe_name(value text) returns text
+language sql immutable strict set search_path = '' as $$
+  select case when char_length(btrim(value)) between 2 and 40
+    and btrim(value) collate "C" ~ '^[A-Za-zÀ-ÖØ-öø-ÿ]+([ -][A-Za-zÀ-ÖØ-öø-ÿ]+)*$'
+    and translate(lower(btrim(value)), 'áàâãäéèêëíìîïóòôõöúùûüçñýÿ -',
+      'aaaaaeeeeiiiiooooouuuucnyy') !~
+        '(https?|www|discord|telegram|whats(app)?|onlyfans|porn|sexo|sexual|sexshop|nudes?|xxx|estupro|pedofil|nazis|hitler|racist|macaco|viado|bicha|faggot|nigger|retardad|traveco|puta|putaria|piranha|arrombado|caralho|fodase|foder|filhodaputa|buceta|boceta|merda|cuzao|cuzin|fuck|bitch|whore|slut|shit|suast|mata(te|se)|kill(yourself|all))'
+    then btrim(value) end
+$$;
+
+create function community.display_name(chosen boolean, alias_id uuid, private_name text) returns text
+language sql immutable set search_path = '' as $$
+  select coalesce(case when chosen then community.safe_name(private_name) end,
+    'Pinguim ' || upper(left(replace(alias_id::text,'-',''),8)))
+$$;
+
+-- Photos remain private until reviewed by an administrator. Approval is
+-- scoped to this immutable photo and membership handle.
+create function community.review_portrait(p_handle uuid, p_approve boolean) returns void
+language sql set search_path = '' as $$
+  update community.members set portrait_approved=(p_approve is true),
+    portrait=case when p_approve is true then portrait end
+  where handle=p_handle and portrait is not null
+$$;
+
 create function public.community_status() returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare me uuid := community.caller();
@@ -88,26 +114,31 @@ begin
   return (select jsonb_build_object(
     'joined',coalesce(bool_or(user_id=me),false),'suspended',false,
     'week',date_trunc('week',statement_timestamp() at time zone 'UTC')::date,
-    'roster',case when bool_or(user_id=me) then bit_xor(hashtextextended(handle::text,0))::text end,
+    'roster',case when bool_or(user_id=me) then bit_xor(hashtextextended(handle::text || ':' ||
+      community.display_name(m.share_profile_name,m.handle,p.display_name),0))::text end,
     'count',count(*))
-    from community.members where community.visible(me,user_id));
+    from community.members m left join public.profiles p on p.id=m.user_id
+    where community.visible(me,m.user_id));
 end;
 $$;
 
-create function public.community_join(p_nickname text, p_adult boolean, p_consent boolean, p_portrait text default null)
+create function public.community_join(p_share_name boolean, p_adult boolean, p_consent boolean, p_portrait text default null)
 returns void language plpgsql security definer set search_path = '' as $$
 declare me uuid := community.caller();
 begin
   if p_adult is not true or p_consent is not true then raise exception 'consent_required'; end if;
-  if p_nickname is null or char_length(p_nickname)>24 or length(p_portrait) <> 49152 then
+  if p_share_name is null or length(p_portrait) <> 49152 then
     raise exception 'invalid_profile';
   end if;
   perform pg_advisory_xact_lock(hashtextextended(me::text, 1907));
   if exists(select from community.suspensions where user_id=me) then raise exception 'suspended'; end if;
   if exists(select from community.members where user_id=me) then return; end if;
   perform community.limit_calls(me,'join',4,interval '1 hour');
-  insert into community.members(user_id,nickname,portrait)
-    values(me,btrim(p_nickname),decode(p_portrait,'base64'));
+  if p_share_name and not exists (
+    select from public.profiles p where p.id=me and community.safe_name(p.display_name) is not null
+  ) then raise exception 'invalid_display_name'; end if;
+  insert into community.members(user_id,share_profile_name,portrait)
+    values(me,p_share_name,decode(p_portrait,'base64'));
 end;
 $$;
 
@@ -146,13 +177,15 @@ create function public.community_profile(p_handle uuid) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare me uuid := community.caller(); target uuid;
 begin
-  perform community.limit_calls(me,'profile',40,interval '1 minute');
+  perform community.limit_calls(me,'profile',20,interval '1 minute');
+  perform community.limit_calls(me,'profile_day',240,interval '1 day');
   target := community.target(me,p_handle);
-  return (select jsonb_build_object('nickname',m.nickname,
-    'portrait',replace(encode(m.portrait,'base64'),chr(10),''),
+  return (select jsonb_build_object('nickname',community.display_name(m.share_profile_name,m.handle,p.display_name),
+    'portrait',case when m.portrait_approved then replace(encode(m.portrait,'base64'),chr(10),'') end,
     'equipment',coalesce((select jsonb_object_agg(category,item_id)
       from gamification.equipped where user_id=target),'{}'::jsonb))
-    from community.members m where m.user_id=target and m.handle=p_handle
+    from community.members m left join public.profiles p on p.id=m.user_id
+    where m.user_id=target and m.handle=p_handle
       and community.visible(me,target) and exists(select from community.members where user_id=me));
 end;
 $$;
@@ -162,7 +195,13 @@ language plpgsql security definer set search_path = '' as $$
 declare me uuid := community.caller(); target uuid := community.target(me,p_handle);
 begin
   if target=me then raise exception 'invalid_target'; end if;
-  perform community.limit_calls(me,'report',10,interval '1 day');
+  if p_reason is null or p_reason not in ('identity','name','photo','minor','spam') then
+    raise exception 'invalid_reason';
+  end if;
+  if p_reason='photo' and not exists (
+    select from community.members m where m.handle=p_handle and m.portrait_approved
+  ) then raise exception 'invalid_reason'; end if;
+  perform community.limit_calls(me,'report',6,interval '1 day');
   insert into community.reports(reporter_id,target_id,handle,reason)
     values(me,target,p_handle,p_reason) on conflict do nothing;
 end;
@@ -195,10 +234,11 @@ begin
     raise exception 'invalid_page';
   end if;
   if not exists(select from community.members where user_id=me) then raise exception 'join_required'; end if;
-  perform community.limit_calls(me,'ranking',30,interval '1 minute');
+  perform community.limit_calls(me,'ranking',15,interval '1 minute');
+  perform community.limit_calls(me,'ranking_day',160,interval '1 day');
   return (
     with participants as materialized (
-      select user_id,handle,nickname from community.members where community.visible(me,user_id)
+      select user_id,handle,share_profile_name from community.members where community.visible(me,user_id)
         and exists(select from community.members where user_id=me)
     ), earned as (
       select t.user_id,sum(t.delta) xp
@@ -214,8 +254,10 @@ begin
           or (d.mission='puzzle_completed' and t.arguments->>'game' in ('paths','shapes','garden','details')))
       group by t.user_id
     ), scores as (
-      select handle,nickname,m.user_id=me as mine,coalesce(xp,0) xp
+      select handle,community.display_name(m.share_profile_name,m.handle,p.display_name) nickname,
+        m.user_id=me as mine,coalesce(xp,0) xp
         from participants m left join earned using(user_id)
+        left join public.profiles p on p.id=m.user_id
     ), ranked as materialized (
       select *,rank() over(order by xp desc) as position from scores
     ), page as (
@@ -234,12 +276,12 @@ $$;
 
 revoke all on all functions in schema community from public, anon, authenticated, service_role;
 revoke all on function
-  public.community_status(), public.community_join(text,boolean,boolean,text),
+  public.community_status(), public.community_join(boolean,boolean,boolean,text),
   public.community_leave(), public.community_profile(uuid), public.community_block(uuid),
   public.community_report(uuid,text), public.community_ranking(boolean,int,bigint,uuid)
   from public, anon, authenticated, service_role;
 grant execute on function
-  public.community_status(), public.community_join(text,boolean,boolean,text),
+  public.community_status(), public.community_join(boolean,boolean,boolean,text),
   public.community_leave(), public.community_profile(uuid), public.community_block(uuid),
   public.community_report(uuid,text), public.community_ranking(boolean,int,bigint,uuid)
   to authenticated;
