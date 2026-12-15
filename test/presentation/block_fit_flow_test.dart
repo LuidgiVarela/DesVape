@@ -44,10 +44,12 @@ void main() {
           .map((cell) => 5 * cell.$1 + cell.$2)
           .reduce((a, b) => a < b ? a : b);
       await tapVisible(tester, find.byKey(Key('block-piece-$i')));
-      await tapVisible(
-        tester,
-        find.byKey(Key('block-cell-${5 * r + c + top}')),
-      );
+      // Keep the completion timer on the same fake clock as pump().
+      final cell = find.byKey(Key('block-cell-${5 * r + c + top}'));
+      await tester.ensureVisible(cell);
+      await tester.pumpAndSettle();
+      await tester.tap(cell);
+      await tester.pumpAndSettle();
     }
     await tester.pump(const Duration(seconds: 1));
     expect(solved, 1);
