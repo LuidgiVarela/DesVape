@@ -10,7 +10,7 @@ class AppDatabase extends GeneratedDatabase {
   bool accountErased = false;
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
   @override
   Iterable<TableInfo<Table, Object?>> get allTables => const [];
   @override
@@ -31,6 +31,7 @@ class AppDatabase extends GeneratedDatabase {
       await _addQuickContext();
       await _addGamification();
       await _addJourneySync();
+      await _addOnboardingDraft();
     },
     onUpgrade: (m, from, to) async {
       if (from < 2) await _addPersonalSettings();
@@ -42,11 +43,22 @@ class AppDatabase extends GeneratedDatabase {
       if (from < 8) await _addQuickContext();
       if (from < 9) await _addGamification();
       if (from < 10) await _addJourneySync();
+      if (from < 11) await _addOnboardingDraft();
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },
   );
+
+  Future<void> _addOnboardingDraft() async {
+    await customStatement('''CREATE TABLE IF NOT EXISTS onboarding_draft (
+      id INTEGER PRIMARY KEY CHECK(id=1), answers TEXT NOT NULL
+    )''');
+    // Both local completion and restoration insert the profile in a transaction.
+    await customStatement('''CREATE TRIGGER IF NOT EXISTS finish_onboarding
+      AFTER INSERT ON user_profile WHEN NEW.onboarding_completed = 1
+      BEGIN DELETE FROM onboarding_draft; END''');
+  }
 
   Future<void> _addJourneySync() async {
     await customStatement('''CREATE TABLE IF NOT EXISTS journey_sync_state (
