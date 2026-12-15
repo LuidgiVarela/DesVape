@@ -43,6 +43,8 @@ try {
     Invoke-GamificationSql (Join-Path $migrations '202612140002_community_name_normalization.sql')
     Invoke-GamificationSql (Join-Path $migrations '202612150001_continuous_puzzles.sql')
     Invoke-GamificationSql (Join-Path $migrations '202612150002_gamification_catalog_expansion.sql')
+    Invoke-GamificationSql (Join-Path $migrations '202612150003_active_sessions.sql')
+    Invoke-GamificationSql (Join-Path $tests '../active_sessions.sql')
     Invoke-GamificationSql (Join-Path $tests 'accessories.sql')
     Invoke-GamificationSql (Join-Path $tests '../journey_sync.sql')
     Invoke-GamificationSql (Join-Path $tests '../community.sql')
