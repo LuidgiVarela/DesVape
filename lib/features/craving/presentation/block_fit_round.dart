@@ -1,3 +1,5 @@
+import 'dart:math';
+
 typedef Cell = (int, int);
 
 class BlockPiece {
@@ -18,8 +20,43 @@ class FitLevel {
 }
 
 /// Authored silhouettes and solutions, independently checked by tests.
-/// No rotation, random generation, score or line clearing.
+/// Whole-board transformations preserve the authored tiling.
 abstract final class FitLevels {
+  static FitLevel at(int index) {
+    if (index < all.length) return all[index];
+    final base = all[index % all.length];
+    final variant = (index ~/ all.length + index % all.length) % 8;
+    Cell transform(Cell cell) {
+      var (r, c) = cell;
+      if (variant >= 4) c = 4 - c;
+      for (var i = 0; i < variant % 4; i++) {
+        (r, c) = (c, 4 - r);
+      }
+      return (r, c);
+    }
+
+    final order = List.generate(base.pieces.length, (i) => i)
+      ..shuffle(Random(index));
+    final pieces = <BlockPiece>[];
+    final anchors = <Cell>[];
+    final rows = List.generate(5, (_) => List.filled(5, '.'));
+    for (final i in order) {
+      final (r, c) = base.solution[i];
+      final cells = [
+        for (final (dy, dx) in base.pieces[i].cells)
+          transform((r + dy, c + dx)),
+      ];
+      final y = cells.map((p) => p.$1).reduce(min);
+      final x = cells.map((p) => p.$2).reduce(min);
+      anchors.add((y, x));
+      pieces.add(BlockPiece([for (final (a, b) in cells) (a - y, b - x)]));
+      for (final (a, b) in cells) {
+        rows[a][b] = '#';
+      }
+    }
+    return FitLevel([for (final row in rows) row.join()], pieces, anchors);
+  }
+
   static const h2 = BlockPiece([(0, 0), (0, 1)]);
   static const h3 = BlockPiece([(0, 0), (0, 1), (0, 2)]);
   static const v2 = BlockPiece([(0, 0), (1, 0)]);
@@ -91,8 +128,7 @@ abstract final class FitLevels {
 }
 
 class BlockFitRound {
-  BlockFitRound({int levelIndex = 0})
-    : level = FitLevels.all[levelIndex % FitLevels.all.length];
+  BlockFitRound({int levelIndex = 0}) : level = FitLevels.at(levelIndex);
   static const size = 5;
   final FitLevel level;
   final Map<int, Cell> _placements = {};

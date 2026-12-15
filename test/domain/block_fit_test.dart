@@ -120,12 +120,28 @@ void main() {
       expect(game.solved, isFalse);
     }
   });
-  test(
-    'a new explicit session wraps the finite catalog without random generation',
-    () {
-      expect(BlockFitRound(levelIndex: 12).level, same(FitLevels.all.first));
-    },
-  );
+  test('continuous shapes preserve the tiling and rotate silhouettes', () {
+    final recent = <String>[];
+    final distinct = <String>{};
+    for (var index = 0; index < 600; index++) {
+      final game = BlockFitRound(levelIndex: index);
+      final board = game.level.rows.join();
+      expect(recent, isNot(contains(board)), reason: 'phase $index');
+      recent.add(board);
+      if (recent.length > 8) recent.removeAt(0);
+      distinct.add(board);
+      for (var i = 0; i < game.pieces.length; i++) {
+        expect(game.place(i, game.level.solution[i]), isTrue);
+      }
+      expect(game.solved, isTrue);
+      game.reset();
+      for (final _ in game.pieces) {
+        game.hint();
+      }
+      expect(game.solved, isTrue);
+    }
+    expect(distinct.length, greaterThan(70));
+  });
   test(
     'initials, input validation, owner scope and entitlements are explicit',
     () async {
