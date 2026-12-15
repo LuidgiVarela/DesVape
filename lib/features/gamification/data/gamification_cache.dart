@@ -37,7 +37,15 @@ class GamificationCache {
     }
   }
 
-  Future<GamificationSnapshot?> read() async => _decode(await _row());
+  Future<GamificationSnapshot?> read() async {
+    final row = await _row();
+    final snapshot = _decode(row);
+    if (snapshot == null ||
+        snapshot.revision < row!.read<int>('min_revision')) {
+      return null;
+    }
+    return snapshot;
+  }
 
   Future<GamificationSnapshot> save(GamificationSnapshot next) =>
       db.transaction(() async {

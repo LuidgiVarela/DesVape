@@ -61,6 +61,7 @@ final dailyMissionsProvider = Provider(
 
 class GamificationController extends Notifier<GamificationState> {
   int _attempt = 0;
+  int _invalidatedThrough = 0;
 
   @override
   GamificationState build() {
@@ -84,9 +85,11 @@ class GamificationController extends Notifier<GamificationState> {
       !repo.cache.db.accountErased;
 
   Future<void> _start(GamificationRepository repo) async {
+    final attempt = _attempt;
     try {
       final cached = await repo.cache.read();
       if (_active(repo) &&
+          attempt == _attempt &&
           cached != null &&
           cached.supersedes(state.snapshot)) {
         state = GamificationState(snapshot: cached);
@@ -110,7 +113,7 @@ class GamificationController extends Notifier<GamificationState> {
     try {
       if (replay) await repo.retryPending();
       final next = await repo.sync();
-      if (!_active(repo)) return;
+      if (!_active(repo) || attempt <= _invalidatedThrough) return;
       if (next.supersedes(state.snapshot) || attempt == _attempt) {
         state = GamificationState(
           snapshot: next.supersedes(state.snapshot) ? next : state.snapshot,
@@ -122,12 +125,15 @@ class GamificationController extends Notifier<GamificationState> {
   }
 
   void _failure(Object error) {
-    state = GamificationState(
-      snapshot: state.snapshot,
-      issue: error is GamificationException
-          ? error.issue
-          : GamificationIssue.storage,
-    );
+    final issue = error is GamificationException
+        ? error.issue
+        : GamificationIssue.storage;
+    if (issue == GamificationIssue.session) {
+      _invalidatedThrough = ++_attempt;
+      state = const GamificationState(issue: GamificationIssue.session);
+      return;
+    }
+    state = GamificationState(snapshot: state.snapshot, issue: issue);
   }
 
   Future<GamificationReceipt> submit(GamificationAction action) async {
@@ -150,7 +156,15 @@ class GamificationController extends Notifier<GamificationState> {
       rethrow;
     }
     // A failed read after a committed write must not turn it into a new purchase.
-    if (_active(repo)) await _refresh(repo, replay: false);
+    if (_active(repo)) {
+      await _refresh(repo, replay: false);
+      if (_active(repo) &&
+          (state.snapshot?.revision ?? -1) < receipt.revision) {
+        state = GamificationState(
+          issue: state.issue ?? GamificationIssue.stale,
+        );
+      }
+    }
     if (!_active(repo)) {
       throw const GamificationException(GamificationIssue.session);
     }

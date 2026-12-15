@@ -7,17 +7,38 @@ import 'gamification_cache.dart';
 typedef GamificationRpc = Future<Object?> Function(String name, Json params);
 
 GamificationRpc supabaseRpc(SupabaseClient client, String owner) {
-  return (name, params) async {
-    final session = client.auth.currentSession;
-    if (session == null || session.user.id != owner || session.isExpired) {
+  final auth = client.auth;
+  Session ownedSession() {
+    final session = auth.currentSession;
+    if (session == null || session.user.id != owner) {
       throw const GamificationException(GamificationIssue.session);
     }
+    return session;
+  }
+
+  return (name, params) async {
+    final initial = ownedSession();
+    if (initial.isExpired) {
+      // GoTrue shares an in-flight renewal and signs out on a revoked refresh token.
+      await auth.refreshSession();
+    } else {
+      // A JWT may still verify in PostgREST after logout on another device.
+      try {
+        await auth.getUser(initial.accessToken);
+      } on AuthException catch (error) {
+        if (error.statusCode != '401' && error.statusCode != '403') rethrow;
+        if (ownedSession().accessToken == initial.accessToken) {
+          await auth.refreshSession();
+        }
+      }
+    }
+    final session = ownedSession();
     // Pin this request to the session that owns its arguments, even if
     // the shared Supabase client changes account while preparing the call.
     final result = await client
         .rpc<Object?>(name, params: params)
         .setHeader('Authorization', 'Bearer ${session.accessToken}');
-    if (client.auth.currentUser?.id != owner) {
+    if (auth.currentUser?.id != owner) {
       throw const GamificationException(GamificationIssue.session);
     }
     return result;

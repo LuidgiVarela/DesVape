@@ -262,7 +262,7 @@ void repositoryTests() {
         GamificationRepository(cache, (_, _) async => {'revision': 6}).sync(),
         fails(GamificationIssue.invalidResponse),
       );
-      expect((await cache.read())?.revision, 4);
+      expect(await cache.read(), isNull);
     },
   );
 
@@ -431,6 +431,44 @@ void repositoryTests() {
   });
 
   test(
+    'revocation hides cached balance even if a previous sync arrives late',
+    () async {
+      final started = Completer<void>();
+      final lateReply = Completer<Json>();
+      var calls = 0;
+      final c = scope((_, _) async {
+        switch (++calls) {
+          case 1:
+            return snapshot(1, balance: 70);
+          case 2:
+            started.complete();
+            return lateReply.future;
+          case 3:
+            throw const PostgrestException(
+              message: 'account_required',
+              code: '42501',
+            );
+          default:
+            return snapshot(3, balance: 40);
+        }
+      });
+      (c.read(accountProvider.notifier) as Accounts).setUser('A');
+      await waitFor(c, (s) => s.snapshot?.balance == 70);
+      final controller = c.read(gamificationProvider.notifier);
+      final pending = controller.sync();
+      await started.future;
+      await controller.sync();
+      expect(c.read(coinBalanceProvider), isNull);
+      lateReply.complete(snapshot(2, balance: 65));
+      await pending;
+      expect(c.read(gamificationProvider).issue, GamificationIssue.session);
+      expect(c.read(coinBalanceProvider), isNull);
+      await controller.sync();
+      expect(c.read(coinBalanceProvider), 40);
+    },
+  );
+
+  test(
     'late responses cannot leak into a new account, recovery or logout',
     () async {
       final started = Completer<void>();
@@ -481,6 +519,8 @@ void repositoryTests() {
       final controller = c.read(gamificationProvider.notifier);
       expect((await controller.submit(buy)).revision, 2);
       expect(c.read(gamificationProvider).issue, GamificationIssue.unavailable);
+      expect(c.read(coinBalanceProvider), isNull);
+      expect(await cache.read(), isNull);
       expect(await cache.pending(), isEmpty);
       offline = false;
       await controller.sync();

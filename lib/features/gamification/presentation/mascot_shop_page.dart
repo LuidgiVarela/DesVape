@@ -88,6 +88,15 @@ class _ShopState extends ConsumerState<_Shop> {
   final _scroll = ScrollController();
 
   @override
+  void initState() {
+    super.initState();
+    _busy = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _refresh();
+    });
+  }
+
+  @override
   void dispose() {
     _scroll.dispose();
     super.dispose();
@@ -218,7 +227,7 @@ class _ShopState extends ConsumerState<_Shop> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _Stage(
-                  balance: snapshot?.balance,
+                  balance: _busy ? null : snapshot?.balance,
                   equipment: {
                     ...equipped,
                     if (trial != null) trial.category: trial.id,
