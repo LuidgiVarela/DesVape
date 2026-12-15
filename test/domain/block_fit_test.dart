@@ -131,7 +131,11 @@ void main() {
       if (recent.length > 8) recent.removeAt(0);
       distinct.add(board);
       for (var i = 0; i < game.pieces.length; i++) {
-        expect(game.place(i, game.level.solution[i]), isTrue);
+        final cells = game.footprint(i, game.level.solution[i]).toList()
+          ..sort((a, b) => (a.$1 * 5 + a.$2).compareTo(b.$1 * 5 + b.$2));
+        final tap = cells.first;
+        expect(game.level.targets, contains(tap));
+        expect(game.place(i, game.pieces[i].anchorForTap(tap)), isTrue);
       }
       expect(game.solved, isTrue);
       game.reset();

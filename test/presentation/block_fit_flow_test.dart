@@ -10,6 +10,49 @@ import '../app_test.dart' show startApp, tapVisible, waitForControl;
 import '../support/fixtures.dart';
 
 void main() {
+  testWidgets('a rotated L can be placed by tapping only visible cells', (
+    tester,
+  ) async {
+    const index = 25;
+    final level = FitLevels.at(index);
+    expect(level.pieces.any((piece) => !piece.cells.contains((0, 0))), isTrue);
+    var solved = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('pt', 'BR'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: Center(
+              child: SizedBox(
+                width: 320,
+                child: BlockFitPuzzle(
+                  levelIndex: index,
+                  onSolved: () => solved++,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (var i = 0; i < level.pieces.length; i++) {
+      final (r, c) = level.solution[i];
+      final top = level.pieces[i].cells
+          .map((cell) => 5 * cell.$1 + cell.$2)
+          .reduce((a, b) => a < b ? a : b);
+      await tapVisible(tester, find.byKey(Key('block-piece-$i')));
+      await tapVisible(
+        tester,
+        find.byKey(Key('block-cell-${5 * r + c + top}')),
+      );
+    }
+    await tester.pump(const Duration(seconds: 1));
+    expect(solved, 1);
+  });
+
   for (final brightness in Brightness.values) {
     testWidgets(
       'drag previews the full piece and fills targets in $brightness',

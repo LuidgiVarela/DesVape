@@ -5,6 +5,13 @@ typedef Cell = (int, int);
 class BlockPiece {
   const BlockPiece(this.cells);
   final List<Cell> cells;
+
+  // A rotated L can have an empty upper-left corner. Only painted board
+  // cells receive taps, so use the leftmost cell of the piece's top row.
+  Cell anchorForTap(Cell tap) {
+    final offset = cells.where((c) => c.$1 == 0).map((c) => c.$2).reduce(min);
+    return (tap.$1, tap.$2 - offset);
+  }
 }
 
 class FitLevel {

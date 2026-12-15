@@ -236,10 +236,13 @@ class _BlockFitPuzzleState extends State<BlockFitPuzzle> {
             }
             final filled = _round.occupied.contains(cell);
             final preview = ghost.contains(cell);
+            final anchor = _selected == null
+                ? cell
+                : _round.pieces[_selected!].anchorForTap(cell);
             final available =
                 widget.enabled &&
                 _selected != null &&
-                _round.canPlace(_selected!, cell);
+                _round.canPlace(_selected!, anchor);
             return Semantics(
               label: '${s.fittingSlot} ${cell.$1 + 1}, ${cell.$2 + 1}',
               value: filled ? s.blockOccupied : s.blockEmpty,
@@ -261,7 +264,7 @@ class _BlockFitPuzzleState extends State<BlockFitPuzzle> {
                             _feedback = null;
                           });
                         } else if (_selected != null) {
-                          _place(_selected!, cell);
+                          _place(_selected!, anchor);
                         }
                       }
                     : null,
