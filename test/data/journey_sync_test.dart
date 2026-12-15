@@ -18,6 +18,7 @@ import 'package:desvape/features/profile/data/support_preferences_repository.dar
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 import 'package:test/test.dart';
 
 import '../support/fixtures.dart';
@@ -70,6 +71,43 @@ void main() {
     await a.close();
     await b.close();
   });
+
+  test(
+    'extended progress survives legacy rejection, replay and second install',
+    () async {
+      await one.setEnabled(true);
+      await two.setEnabled(true);
+      final games = LocalActivityRepository(a);
+      for (final game in ActivityGame.values) {
+        for (var i = 0; i < 15; i++) {
+          await games.advance(game, i, 16, completed: i != 13);
+        }
+      }
+      await games.startSession('offline', start);
+      final legacy = JourneySync(a, 'a', (owner, after, batch) {
+        if (batch.any((op) => op['kind'] == 'game')) {
+          throw const PostgrestException(
+            message: 'invalid_change',
+            code: '22023',
+          );
+        }
+        return server.exchange(owner, after, batch);
+      });
+      await legacy.run();
+      expect(server.log.any((op) => op['kind'] == 'session'), isTrue);
+      expect(server.log.any((op) => op['kind'] == 'game'), isFalse);
+      await one.run();
+      await one.run();
+      await two.run();
+      final restored = await LocalActivityRepository(b).load();
+      for (final progress in restored.values) {
+        expect(progress.current, 15);
+        expect(progress.unlocked, 15);
+        expect(progress.completed, hasLength(14));
+        expect(progress.completed, isNot(contains(13)));
+      }
+    },
+  );
 
   test(
     'Riverpod restores on login, uploads on edit and isolates the next login',

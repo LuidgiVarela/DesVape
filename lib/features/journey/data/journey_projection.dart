@@ -95,7 +95,10 @@ class JourneyProjection {
         case 'game':
           await db.customStatement(
             '''INSERT INTO activity_progress(game,current_level,unlocked_level)
-            VALUES(?,?,?) ON CONFLICT(game) DO UPDATE SET current_level=excluded.current_level,
+            VALUES(?,?,?) ON CONFLICT(game) DO UPDATE SET current_level=CASE WHEN EXISTS (
+              SELECT 1 FROM journey_changes WHERE revision IS NULL AND kind='game'
+              AND json_extract(data,'\$.game')=excluded.game
+            ) THEN current_level ELSE excluded.current_level END,
             unlocked_level=MAX(unlocked_level,excluded.unlocked_level)''',
             [d['game'], d['current'], d['unlocked']],
           );

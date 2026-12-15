@@ -80,15 +80,19 @@ class JourneySync {
 
   Future<bool> _run() async {
     var pulling = false;
+    var deferGames = false;
     while (true) {
       final state = await _state();
       if (state == null || state.data['enabled'] != 1) return false;
       final after = state.read<int>('cursor');
       final batch = <Payload>[];
+      final pendingFilter = deferGames
+          ? "revision IS NULL AND kind != 'game'"
+          : "revision IS NULL";
       if (!pulling) {
         final rows = await db
             .customSelect(
-              'SELECT * FROM journey_changes WHERE revision IS NULL ORDER BY seq LIMIT 100',
+              'SELECT * FROM journey_changes WHERE $pendingFilter ORDER BY seq LIMIT 100',
             )
             .get();
         for (final row in rows) {
@@ -100,7 +104,27 @@ class JourneySync {
         }
       }
       _check();
-      final reply = await exchange(owner, after, batch);
+      final Payload reply;
+      try {
+        reply = await exchange(owner, after, batch);
+      } on PostgrestException catch (error) {
+        // Older validators reject the entire batch at the last authored phase.
+        // Keep the original game operation IDs and retry on the next sync.
+        final extended = batch.any((op) {
+          if (op['kind'] != 'game') return false;
+          final data = op['data'] as Payload;
+          return (data['unlocked'] as int) >=
+              (data['game'] == 'details' ? 8 : 12);
+        });
+        if (deferGames ||
+            !extended ||
+            error.code != '22023' ||
+            error.message != 'invalid_change') {
+          rethrow;
+        }
+        deferGames = true;
+        continue;
+      }
       _check();
       final head = reply['head'] as int;
       final page = reply['changes'] as List;
@@ -122,7 +146,7 @@ class JourneySync {
         if (!pulling && batch.isNotEmpty) {
           final unacknowledged = await db
               .customSelect(
-                'SELECT op_id FROM journey_changes WHERE revision IS NULL ORDER BY seq LIMIT 1',
+                'SELECT op_id FROM journey_changes WHERE $pendingFilter ORDER BY seq LIMIT 1',
               )
               .getSingleOrNull();
           if (unacknowledged != null &&
@@ -134,7 +158,7 @@ class JourneySync {
             pulling ||
             await db
                     .customSelect(
-                      'SELECT 1 FROM journey_changes WHERE revision IS NULL LIMIT 1',
+                      'SELECT 1 FROM journey_changes WHERE $pendingFilter LIMIT 1',
                     )
                     .getSingleOrNull() !=
                 null;

@@ -14,7 +14,10 @@ begin
   assert journey.valid('confirm','{"day":"2026-12-13","at":1797177600000000,"target":2}');
   assert journey.valid('session','{"session":"aaaaaaaa-aaaa-aaaa-aaaa-000000001111","started":1797177600000,"answered":0,"result":"open"}');
   assert journey.valid('game','{"game":"details","current":7,"unlocked":7,"completed":8}');
-  assert not journey.valid('game','{"game":"details","current":8,"unlocked":8,"completed":9}');
+  assert journey.valid('game','{"game":"details","current":8,"unlocked":8,"completed":9}');
+  assert journey.valid('game','{"game":"paths","current":120000,"unlocked":120000,"completed":120000}');
+  assert not journey.valid('game','{"game":"paths","current":13,"unlocked":12,"completed":0}');
+  assert not journey.valid('game','{"game":"garden","current":12,"unlocked":12,"completed":14}');
   assert journey.valid('completion','{"session":"aaaaaaaa-aaaa-aaaa-aaaa-000000001111","day":"2026-12-13","at":1,"target":2}');
   assert journey.valid('receipt','{"session":"aaaaaaaa-aaaa-aaaa-aaaa-000000001111","at":1}');
   assert journey.valid('sound','{"sound":0}') and journey.valid('appearance','{"appearance":"system"}');
