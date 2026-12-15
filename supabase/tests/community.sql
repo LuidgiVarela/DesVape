@@ -1,0 +1,131 @@
+-- Disposable DB only. Run after the gamification bootstrap + migrations.
+begin;
+select 'gamification_test_sandbox'::regnamespace;
+set local plpgsql.check_asserts = on;
+do $$
+declare
+  a uuid := gen_random_uuid(); b uuid := gen_random_uuid(); c uuid := gen_random_uuid();
+  day date := (statement_timestamp() at time zone 'UTC')::date;
+  old date := date_trunc('week',day::timestamp)::date - 1;
+  h uuid; h2 uuid; uid uuid; page jsonb; next_page jsonb; entry jsonb;
+  req uuid; receipt jsonb;
+begin
+  insert into auth.users(id) values (a),(b),(c);
+  update auth.users set is_anonymous=true where id=c;
+  perform set_config('request.jwt.claim.sub',c::text,true);
+  begin
+    perform public.community_join('Cris',true,true); raise exception 'anonymous auth';
+  exception when insufficient_privilege then null; end;
+  update auth.users set is_anonymous=false where id=c;
+  perform set_config('request.jwt.claim.sub','',true);
+  assert not has_function_privilege('anon','public.community_status()','execute');
+  assert not has_function_privilege('authenticated','community.suspend(uuid)','execute');
+  assert not has_schema_privilege('authenticated','community','usage');
+  assert not exists(select from pg_class where relnamespace='community'::regnamespace
+    and relkind='r' and not relrowsecurity);
+  set local role authenticated;
+  begin
+    perform public.community_status(); raise exception 'missing auth';
+  exception when insufficient_privilege then null; end;
+  perform set_config('request.jwt.claim.sub',a::text,true);
+  assert public.community_status() @> '{"joined":false,"count":0}';
+  begin
+    perform public.community_ranking(true); raise exception 'nonmember ranking';
+  exception when raise_exception then assert sqlerrm='join_required'; end;
+  begin
+    perform public.community_join('Ari',false,true); raise exception 'minor';
+  exception when raise_exception then assert sqlerrm='consent_required'; end;
+  begin
+    perform public.community_join('Ari',true,null); raise exception 'no consent';
+  exception when raise_exception then assert sqlerrm='consent_required'; end;
+  begin
+    perform public.community_join('Ari',true,true,'url'); raise exception 'unsafe image';
+  exception when raise_exception then assert sqlerrm='invalid_profile'; end;
+  begin
+    perform public.community_join('Ari@example.com',true,true); raise exception 'email';
+  exception when check_violation then null; end;
+  foreach uid in array array[a,b,c] loop
+    perform set_config('request.jwt.claim.sub',uid::text,true);
+    perform public.community_join(case uid when a then 'Ari' when b then 'Bia' else 'Cris' end,
+      true,true,case when uid=b then repeat('A',49152) end);
+    if uid=c then continue; end if;
+    req := gen_random_uuid();
+    receipt := public.gamification_reward(req,day,'puzzle_completed','paths');
+    perform public.gamification_reward(req,day,'puzzle_completed','paths');
+    perform public.gamification_reward(gen_random_uuid(),day,'pause_completed');
+  end loop;
+  reset role;
+  select handle into h from community.members where user_id=b;
+  select handle into h2 from community.members where user_id=a;
+  -- Last Sunday, plus non-activity credits, must not affect the current week.
+  insert into gamification.daily_progress values(a,old,'pause_completed',1,5);
+  insert into gamification.transactions(user_id,request_id,revision,operation,arguments,delta,balance_after,occurred_at)
+    values(a,gen_random_uuid(),3,'reward',jsonb_build_object('day',to_char(old,'YYYY-MM-DD'),
+      'mission','pause_completed','game',null),5,20,old::timestamp at time zone 'UTC'),
+      (a,gen_random_uuid(),4,'reward','{"mission":"admin"}',100,120,now()),
+      (a,gen_random_uuid(),5,'reward','{"mission":"test"}',10,130,now());
+  update gamification.wallets set revision=5,balance=130 where user_id=a;
+  set local role authenticated;
+  perform set_config('request.jwt.claim.sub',a::text,true);
+  perform public.gamification_purchase(gen_random_uuid(),'pink_beanie',30);
+  perform public.gamification_equip(gen_random_uuid(),'head','pink_beanie');
+  page := public.community_ranking(true,1);
+  assert page @> '{"count":3,"more":true,"me":{"position":1,"xp":15,"mine":true}}';
+  assert page->>'week'=to_char(old+1,'YYYY-MM-DD');
+  assert position(a::text in page::text)=0 and position(b::text in page::text)=0;
+  entry := page->'rows'->0;
+  next_page := public.community_ranking(true,2,15,(entry->>'handle')::uuid);
+  assert next_page->'rows'->0->>'handle' <> entry->>'handle';
+  assert next_page @> '{"more":false,"rows":[{"position":1,"xp":15},{"position":3,"xp":0}]}';
+  assert public.community_ranking(false) @> '{"me":{"xp":20}}';
+  assert public.community_profile(h2)='{"nickname":"Ari","portrait":null,"equipment":{"head":"pink_beanie"}}'::jsonb;
+  assert length(public.community_profile(h)->>'portrait')=49152;
+  begin
+    perform public.community_ranking(false,51); raise exception 'unbounded';
+  exception when raise_exception then assert sqlerrm='invalid_page'; end;
+  begin
+    perform public.community_block(h2); raise exception 'self';
+  exception when raise_exception then assert sqlerrm='invalid_target'; end;
+  perform public.community_report(h,'minor');
+  perform public.community_report(h,'spam');
+  perform public.community_block(h);
+  assert public.community_ranking(true)->>'count'='2';
+  perform set_config('request.jwt.claim.sub',b::text,true);
+  assert public.community_ranking(false)->>'count'='2';
+  begin
+    perform public.community_profile(h2); raise exception 'reverse block';
+  exception when raise_exception then assert sqlerrm='member_unavailable'; end;
+  reset role;
+  assert (select count(*) from community.reports where target_id=b)=1;
+  perform community.suspend(b);
+  set local role authenticated;
+  assert public.community_status() @> '{"joined":false,"suspended":true}';
+  begin
+    perform public.community_join('Bia',true,true); raise exception 'banned';
+  exception when raise_exception then assert sqlerrm='suspended'; end;
+  perform set_config('request.jwt.claim.sub',a::text,true);
+  perform public.community_leave();
+  perform public.community_leave();
+  perform set_config('request.jwt.claim.sub',c::text,true);
+  begin
+    perform public.community_profile(h2); raise exception 'left';
+  exception when raise_exception then assert sqlerrm='member_unavailable'; end;
+  perform set_config('request.jwt.claim.sub',a::text,true);
+  for i in 1..3 loop
+    perform public.community_join('Ari',true,true);
+    assert public.community_ranking(false)->'me'->>'handle'<>h2::text;
+    perform public.community_leave();
+  end loop;
+  begin
+    perform public.community_join('Ari',true,true); raise exception 'no throttle';
+  exception when raise_exception then assert sqlerrm='community_rate_limit'; end;
+  reset role;
+  delete from auth.users where id in (a,b,c);
+  assert not exists(select from community.members);
+  assert not exists(select from community.blocks);
+  assert not exists(select from community.suspensions);
+  assert not exists(select from community.reports);
+  assert not exists(select from community.throttle);
+end;
+$$;
+rollback;
