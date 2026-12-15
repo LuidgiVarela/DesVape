@@ -147,7 +147,7 @@ Future<void> fillConsumption(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('Perfil opens the mascot shop within the three-tab shell', (
+  testWidgets('Perfil opens the mascot shop within the four-tab shell', (
     tester,
   ) async {
     await startApp(tester, profile: reduceInput);
@@ -161,7 +161,7 @@ void main() {
     );
     expect(
       tester.widget<NavigationBar>(find.byType(NavigationBar)).destinations,
-      hasLength(3),
+      hasLength(4),
     );
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
@@ -418,7 +418,8 @@ void main() {
     final harness = await startApp(tester, profile: reduceInput);
     for (final destination in [
       ('Progresso', 'Últimos 7 dias', 1),
-      ('Perfil', 'Do seu jeito', 2),
+      ('Comunidade', 'Entre na sua conta para participar da comunidade.', 2),
+      ('Perfil', 'Do seu jeito', 3),
       ('Hoje', 'Hoje, no seu ritmo', 0),
     ]) {
       await tapVisible(

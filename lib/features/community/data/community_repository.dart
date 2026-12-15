@@ -1,0 +1,130 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../account/presentation/account_controller.dart';
+import '../../gamification/data/gamification_repository.dart';
+import '../../gamification/domain/gamification.dart';
+
+final communityRepositoryProvider = Provider.autoDispose<CommunityRepository?>((
+  ref,
+) {
+  final id = ref.watch(
+    accountProvider.select((a) => a.recovery || a.guest ? null : a.id),
+  );
+  final client = ref.watch(supabaseClientProvider);
+  if (id == null || client == null) return null;
+  return CommunityRepository(supabaseRpc(client, id));
+});
+
+typedef Membership = ({
+  bool joined,
+  bool suspended,
+  int count,
+  String? roster,
+  String? week,
+});
+typedef PublicProfile = ({
+  String nickname,
+  Uint8List? portrait,
+  Map<String, String> equipment,
+});
+
+class Standing {
+  Standing.fromJson(Json data)
+    : handle = data['handle'] as String,
+      name = data['nickname'] as String,
+      mine = data['mine'] as bool,
+      xp = data['xp'] as int,
+      position = data['position'] as int;
+  final String handle, name;
+  final bool mine;
+  final int xp, position;
+}
+
+class Leaderboard {
+  Leaderboard.fromJson(Json data)
+    : count = data['count'] as int,
+      week = data['week'] as String,
+      me = Standing.fromJson(data['me'] as Json),
+      more = data['more'] as bool,
+      rows = (data['rows'] as List)
+          .cast<Json>()
+          .map(Standing.fromJson)
+          .toList();
+  final int count;
+  final String week;
+  final Standing me;
+  final bool more;
+  final List<Standing> rows;
+}
+
+class CommunityRepository {
+  CommunityRepository(this._rpc);
+  final GamificationRpc _rpc;
+
+  Future<Object?> _call(String method, [Json args = const {}]) =>
+      _rpc('community_$method', args).timeout(const Duration(seconds: 12));
+
+  Future<Membership> status() async {
+    final result = await _call('status') as Json;
+    return (
+      joined: result['joined'] as bool,
+      suspended: result['suspended'] as bool,
+      week: result['week'] as String?,
+      roster: result['roster'] as String?,
+      count: result['count'] as int,
+    );
+  }
+
+  Future<void> join(
+    String name, {
+    required bool adult,
+    required bool consent,
+    Uint8List? portrait,
+  }) async {
+    await _call('join', {
+      'p_nickname': name.trim(),
+      'p_adult': adult,
+      'p_consent': consent,
+      'p_portrait': portrait == null ? null : base64Encode(portrait),
+    });
+  }
+
+  Future<void> leave() async {
+    await _call('leave');
+  }
+
+  Future<Leaderboard> ranking(bool weekly, {Standing? after}) async =>
+      Leaderboard.fromJson(
+        await _call('ranking', {
+          'p_weekly': weekly,
+          'p_limit': 20,
+          'p_after_xp': after?.xp,
+          'p_after_handle': after?.handle,
+        }) as Json,
+      );
+
+  Future<PublicProfile> profile(String handle) async {
+    final data = await _call('profile', {'p_handle': handle}) as Json;
+    final image = data['portrait'] as String?;
+    final pixels = image == null ? null : base64Decode(image);
+    if (pixels != null && pixels.length != 96 * 96 * 4) {
+      throw const FormatException();
+    }
+    return (
+      nickname: data['nickname'] as String,
+      portrait: pixels,
+      equipment: Map<String, String>.from(data['equipment'] as Map),
+    );
+  }
+
+  Future<void> report(String handle, String reason) async {
+    await _call('report', {'p_handle': handle, 'p_reason': reason});
+  }
+
+  Future<void> block(String handle) async {
+    await _call('block', {'p_handle': handle});
+  }
+}

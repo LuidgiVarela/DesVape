@@ -15,6 +15,7 @@ import '../features/gamification/presentation/mascot_shop_page.dart';
 import '../features/plans/presentation/plans_page.dart';
 import '../features/plans/presentation/subscription_controller.dart';
 import '../features/progress/presentation/progress_page.dart';
+import '../features/community/presentation/community_page.dart';
 import '../features/today/presentation/today_page.dart';
 import 'app_shell.dart';
 import '../features/quick_access/presentation/quick_puff_page.dart';
@@ -50,6 +51,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       if (!completed) return path == '/boas-vindas' ? null : '/boas-vindas';
       // Single access boundary. Account management remains reachable for logout.
       if (!ref.read(hasAppAccessProvider)) {
+        // Consent can always be withdrawn, including after plan expiry.
+        if (path == '/comunidade') return null;
         if (ref.read(subscriptionProvider).loading &&
             path != '/planos' &&
             path != '/perfil' &&
@@ -138,6 +141,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/progresso',
                 builder: (context, state) => const ProgressPage(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/comunidade',
+                builder: (_, _) => const CommunityPage(),
               ),
             ],
           ),

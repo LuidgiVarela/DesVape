@@ -1420,6 +1420,12 @@ abstract class AppLocalizations {
   /// **'Perfil'**
   String get profileTab;
 
+  /// No description provided for @communityTab.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Comunidade'**
+  String get communityTab;
+
   /// No description provided for @todayTitle.
   ///
   /// In pt_BR, this message translates to:

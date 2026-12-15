@@ -1,0 +1,232 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:desvape/features/community/data/community_repository.dart';
+import 'package:desvape/features/community/presentation/community_page.dart';
+import 'package:desvape/features/gamification/domain/gamification.dart';
+import 'package:desvape/features/plans/presentation/subscription_controller.dart';
+import 'package:desvape/features/profile/domain/account_profile.dart';
+import 'package:desvape/features/profile/presentation/account_profile_controller.dart';
+import 'package:desvape/shared/widgets/mascot_3d_view.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class _Profile extends AccountProfileController {
+  @override
+  Future<AccountProfile> build() async => const AccountProfile(name: 'Private');
+}
+
+Json row(String name, {bool mine = false}) => {
+  'handle': name,
+  'nickname': name,
+  'xp': 15,
+  'position': 1,
+  'mine': mine,
+};
+Json board(String name, {bool more = false}) => {
+  'count': 2,
+  'week': '2026-12-14',
+  'me': row('Lua', mine: true),
+  'more': more,
+  'rows': [row(name)],
+};
+Json membership(bool joined) => {
+  'joined': joined,
+  'suspended': false,
+  'count': joined ? 2 : 0,
+};
+
+Future<void> show(
+  WidgetTester tester,
+  CommunityRepository repo, {
+  bool enabled = true,
+  bool access = true,
+}) async {
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        communityRepositoryProvider.overrideWithValue(repo),
+        hasAppAccessProvider.overrideWithValue(access),
+        accountProfileProvider.overrideWith(_Profile.new),
+      ],
+      child: MaterialApp(
+        home: Scaffold(
+          body: TickerMode(enabled: enabled, child: const CommunityPage()),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> tap(WidgetTester tester, String text) async {
+  final f = find.text(text);
+  await tester.ensureVisible(f);
+  await tester.pumpAndSettle();
+  await tester.tap(f);
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  test('portrait is bounded and opt-in', () async {
+    final bytes = Uint8List(96 * 96 * 4);
+    final repo = CommunityRepository((name, args) async {
+      if (name == 'community_join') {
+        expect(args['p_portrait'], base64Encode(bytes));
+        return null;
+      }
+      return {
+        'nickname': 'Luz',
+        'portrait': base64Encode(
+          args['p_handle'] == 'bad' ? Uint8List(1) : bytes,
+        ),
+        'equipment': {'head': 'pink_beanie'},
+      };
+    });
+    await repo.join('Luz', adult: true, consent: true, portrait: bytes);
+    expect((await repo.profile('ok')).portrait, bytes);
+    await expectLater(repo.profile('bad'), throwsFormatException);
+  });
+
+  testWidgets(
+    'explicit consent, static rows, interactive profile, moderation and exit',
+    (tester) async {
+      var joined = false;
+      final calls = <String>[];
+      final repo = CommunityRepository((name, args) async {
+        calls.add(name);
+        switch (name) {
+          case 'community_status':
+            return membership(joined);
+          case 'community_join':
+            expect(args, {
+              'p_nickname': 'Lua',
+              'p_consent': true,
+              'p_adult': true,
+              'p_portrait': null,
+            });
+            joined = true;
+          case 'community_ranking':
+            return board('Sol');
+          case 'community_profile':
+            return {
+              'nickname': 'Sol',
+              'equipment': {'head': 'pink_beanie'},
+            };
+          case 'community_report':
+            expect(args, {'p_handle': 'Sol', 'p_reason': 'minor'});
+          case 'community_block':
+            expect(args['p_handle'], 'Sol');
+          case 'community_leave':
+            joined = false;
+        }
+        return null;
+      });
+      await show(tester, repo);
+      expect(calls, ['community_status']);
+      expect(find.text('Private'), findsNothing);
+      await tester.enterText(find.byType(TextFormField), 'Lua');
+      await tap(tester, 'Tenho 18 anos ou mais.');
+      expect(
+        tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+        isNull,
+      );
+      await tap(
+        tester,
+        'Concordo em compartilhar esses dados com a comunidade.',
+      );
+      await tap(tester, 'Participar da comunidade');
+      expect(find.byType(Mascot3dView), findsNothing);
+      await tap(tester, 'Sol');
+      expect(tester.widget<Mascot3dView>(find.byType(Mascot3dView)).equipment, {
+        'head': 'pink_beanie',
+      });
+      expect(find.text('15 XP'), findsNothing);
+      await tap(tester, 'Denunciar');
+      await tap(tester, 'Possível menor de idade');
+      await tap(tester, 'Bloquear');
+      await tester.tap(find.widgetWithText(FilledButton, 'Bloquear'));
+      await tester.pumpAndSettle();
+      expect(
+        calls,
+        containsAllInOrder(['community_report', 'community_block']),
+      );
+      expect(find.byType(Mascot3dView), findsNothing);
+      await tester.tap(find.byTooltip('Sair da comunidade'));
+      await tester.pumpAndSettle();
+      await tap(tester, 'Sair');
+      expect(joined, isFalse);
+    },
+  );
+
+  testWidgets(
+    'inactive branch makes no request and plan expiry allows leaving',
+    (tester) async {
+      final calls = <String>[];
+      final repo = CommunityRepository((name, args) async {
+        calls.add(name);
+        return membership(true);
+      });
+      await show(tester, repo, enabled: false);
+      expect(calls, isEmpty);
+      await show(tester, repo, access: false);
+      expect(find.text('Sair da comunidade'), findsOneWidget);
+      expect(calls, ['community_status']);
+    },
+  );
+
+  testWidgets('failed connection, retry and cursor pagination', (tester) async {
+    var offline = true;
+    final repo = CommunityRepository((name, args) async {
+      if (offline) throw TimeoutException('offline');
+      if (name == 'community_status') return membership(true);
+      if (args['p_after_handle'] == null) return board('Sol', more: true);
+      expect(args['p_after_handle'], 'Sol');
+      expect(args['p_after_xp'], 15);
+      return board('Flor');
+    });
+    await show(tester, repo);
+    offline = false;
+    await tap(tester, 'Tentar novamente');
+    await tap(tester, 'Ver mais');
+    expect(find.text('Sol'), findsOneWidget);
+    expect(find.text('Flor'), findsOneWidget);
+  });
+
+  testWidgets('old account results are discarded', (tester) async {
+    final delay = Completer<Json>();
+    await show(
+      tester,
+      CommunityRepository(
+        (name, args) async =>
+            name == 'community_status' ? membership(true) : board('Vento'),
+      ),
+    );
+    await tester.pumpWidget(const SizedBox());
+    final old = CommunityRepository(
+      (name, args) async =>
+          name == 'community_status' ? membership(true) : delay.future,
+    );
+    final next = CommunityRepository(
+      (name, args) async =>
+          name == 'community_status' ? membership(true) : board('Lua'),
+    );
+    Widget root(CommunityRepository r) => ProviderScope(
+      overrides: [
+        communityRepositoryProvider.overrideWithValue(r),
+        hasAppAccessProvider.overrideWithValue(true),
+      ],
+      child: const MaterialApp(home: Scaffold(body: CommunityPage())),
+    );
+    await tester.pumpWidget(root(old));
+    await tester.pump();
+    await tester.pumpWidget(root(next));
+    await tester.pumpAndSettle();
+    delay.complete(board('Privado'));
+    await tester.pumpAndSettle();
+    expect(find.text('Privado'), findsNothing);
+    expect(find.text('Lua'), findsOneWidget);
+  });
+}

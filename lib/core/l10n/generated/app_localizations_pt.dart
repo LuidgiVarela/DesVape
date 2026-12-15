@@ -699,6 +699,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get profileTab => 'Perfil';
 
   @override
+  String get communityTab => 'Comunidade';
+
+  @override
   String get todayTitle => 'Seu espaço para recomeçar';
 
   @override
@@ -2217,6 +2220,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get profileTab => 'Perfil';
+
+  @override
+  String get communityTab => 'Comunidade';
 
   @override
   String get todayTitle => 'Seu espaço para recomeçar';

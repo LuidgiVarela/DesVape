@@ -70,6 +70,8 @@ begin
   perform public.gamification_purchase(gen_random_uuid(),'pink_beanie',30);
   perform public.gamification_equip(gen_random_uuid(),'head','pink_beanie');
   page := public.community_ranking(true,1);
+  assert public.community_status()->>'roster' is not null;
+  assert public.community_status()->>'week'=page->>'week';
   assert page @> '{"count":3,"more":true,"me":{"position":1,"xp":15,"mine":true}}';
   assert page->>'week'=to_char(old+1,'YYYY-MM-DD');
   assert position(a::text in page::text)=0 and position(b::text in page::text)=0;

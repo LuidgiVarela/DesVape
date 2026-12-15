@@ -77,13 +77,20 @@ language sql stable set search_path = '' as $$
 $$;
 
 create function public.community_status() returns jsonb
-language plpgsql stable security definer set search_path = '' as $$
+language plpgsql security definer set search_path = '' as $$
 declare me uuid := community.caller();
 begin
-  return jsonb_build_object(
-    'joined',exists(select from community.members where user_id=me),
-    'suspended',exists(select from community.suspensions where user_id=me),
-    'count',(select count(*) from community.members where community.visible(me,user_id)));
+  perform community.limit_calls(me,'status',45,interval '1 minute');
+  if exists(select from community.suspensions where user_id=me) then
+    return jsonb_build_object('joined',false,'suspended',true,'count',0);
+  end if;
+  -- Detect departures even when somebody else joined between two checks.
+  return (select jsonb_build_object(
+    'joined',coalesce(bool_or(user_id=me),false),'suspended',false,
+    'week',date_trunc('week',statement_timestamp() at time zone 'UTC')::date,
+    'roster',case when bool_or(user_id=me) then bit_xor(hashtextextended(handle::text,0))::text end,
+    'count',count(*))
+    from community.members where community.visible(me,user_id));
 end;
 $$;
 

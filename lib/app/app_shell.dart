@@ -36,6 +36,11 @@ class AppShell extends StatelessWidget {
                 label: strings.progressTab,
               ),
               NavigationDestination(
+                icon: const Icon(Icons.people_outline_rounded),
+                selectedIcon: const Icon(Icons.people_rounded),
+                label: strings.communityTab,
+              ),
+              NavigationDestination(
                 icon: const Icon(Icons.person_outline_rounded),
                 selectedIcon: const Icon(Icons.person_rounded),
                 label: strings.profileTab,
