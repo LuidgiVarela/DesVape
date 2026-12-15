@@ -1,4 +1,6 @@
-/// Ports: north, east, south, west. Levels are authored routes, not generated mazes.
+import 'dart:math';
+
+/// Ports: north, east, south, west.
 int rotatePorts(int ports) => ((ports << 1) & 15) | (ports >> 3);
 
 class PathLevel {
@@ -32,6 +34,34 @@ class PathLevel {
 }
 
 abstract final class PathLevels {
+  static PathLevel at(int index) {
+    if (index < all.length) return all[index];
+    final ordinal = index - all.length;
+    final random = Random(index);
+    // A permutation of the 16 entry/exit pairs keeps nearby boards distinct.
+    final pair = (ordinal * 7 + 6) % 16;
+    var row = pair ~/ 4;
+    final route = <int>[];
+    for (var col = 0; col < 4; col++) {
+      route.add(row * 4 + col);
+      final target = col == 3 ? pair % 4 : random.nextInt(4);
+      while (row != target) {
+        row += (target - row).sign;
+        route.add(row * 4 + col);
+      }
+    }
+    // With no west-facing port at the entrance a board cannot start solved.
+    final turns = <int, int>{route.first: route[1] < route.first ? 1 : 3};
+    final others = route.skip(1).toList()..shuffle(random);
+    for (final cell in others.take(2 + random.nextInt(4))) {
+      turns[cell] = random.nextBool() ? 1 : 3;
+    }
+    for (var cell = 0; cell < 16; cell++) {
+      if (!route.contains(cell) && random.nextBool()) turns[cell] = 1;
+    }
+    return PathLevel(4, route, turns);
+  }
+
   static final all = [
     PathLevel(3, [3, 4, 5], {4: 1}),
     PathLevel(3, [0, 1, 4, 5], {1: 1, 4: 2}),

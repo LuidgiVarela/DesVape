@@ -16,7 +16,7 @@ class PathsPuzzle extends StatefulWidget {
 }
 
 class _PathsPuzzleState extends State<PathsPuzzle> {
-  late final game = PathsGame(PathLevels.all[widget.level]);
+  late final game = PathsGame(PathLevels.at(widget.level));
   Timer? _finish;
   void _change(VoidCallback action) {
     if (game.solved) return;
