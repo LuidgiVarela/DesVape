@@ -4,11 +4,14 @@ import 'package:desvape/features/account/domain/account_repository.dart';
 import 'package:desvape/features/account/presentation/social_sign_in_button.dart';
 import 'package:desvape/features/onboarding/presentation/onboarding_page.dart';
 import 'package:desvape/features/journey/domain/models.dart';
+import 'package:desvape/core/database/app_database.dart';
+import 'package:desvape/features/journey/presentation/journey_controller.dart';
+import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../app_test.dart' show revealControl;
+import '../app_test.dart' show revealControl, settleWithIo;
 
 void main() {
   for (final dark in [false, true]) {
@@ -19,8 +22,10 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: const TextScaler.linear(1.5)),
+          data: MediaQuery.of(context).copyWith(
+            textScaler: const TextScaler.linear(1.5),
+            disableAnimations: dark,
+          ),
           child: child!,
         ),
         home: child,
@@ -71,12 +76,23 @@ void main() {
     testWidgets('onboarding labels wrap outside inputs dark=$dark', (
       tester,
     ) async {
-      tester.view.physicalSize = const Size(360, 900);
+      tester.view.physicalSize = dark
+          ? const Size(320, 640)
+          : const Size(360, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(app(const OnboardingPage()));
-      await tester.pumpAndSettle();
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      await tester.pumpWidget(
+        app(
+          ProviderScope(
+            overrides: [localDatabaseProvider.overrideWithValue(db)],
+            child: const OnboardingPage(),
+          ),
+        ),
+      );
+      await settleWithIo(tester);
       Future<void> tap(Finder finder) async {
         await revealControl(tester, finder);
         await tester.tap(finder);
@@ -102,7 +118,6 @@ void main() {
         );
         await tester.enterText(field, '200');
         await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
       }
       final dropdown = find.byType(DropdownButtonFormField<SpendPeriod>);
       await tester.ensureVisible(dropdown);
@@ -111,12 +126,42 @@ void main() {
         tester.getBottomLeft(find.text(s.purchaseFrequency)).dy,
         lessThan(tester.getTopLeft(dropdown).dy),
       );
-      await tap(find.byKey(const Key('onboardingNext')));
+      final next = find.byKey(const Key('onboardingNext'));
+      await tap(next);
+      await tap(find.text('Gastar menos'));
+      await tap(next);
+      await tap(find.text('Quando estou sob estresse'));
+      await tap(next);
+      await tap(find.text('Já tentei antes'));
+      await tap(next);
+      expect(find.textContaining('orçamento'), findsOneWidget);
       expect(find.byKey(const Key('reduceTarget')), findsOneWidget);
       expect(
         tester.getBottomLeft(find.text(s.dailyTarget)).dy,
         lessThan(tester.getTopLeft(find.byKey(const Key('reduceTarget'))).dy),
       );
+      await tap(next);
+      expect(find.textContaining('dia tenso'), findsOneWidget);
+      await tap(find.text('Puzzle'));
+      await tap(find.byKey(const Key('path-cell-4')));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.textContaining('Caminho completo!'), findsOneWidget);
+      await tap(next);
+      await tap(find.bySemanticsLabel('Gorro preto'));
+      await tap(next);
+      expect(find.textContaining('funcionou antes'), findsOneWidget);
+      await tap(find.byTooltip('Voltar'));
+      expect(find.text('Seu pinguim, seu estilo'), findsOneWidget);
+      await tester.runAsync(() async {
+        for (final table in [
+          'activity_completed',
+          'activity_sessions',
+          'pending_rewards',
+          'user_profile',
+        ]) {
+          expect(await db.customSelect('SELECT * FROM $table').get(), isEmpty);
+        }
+      });
       expect(tester.takeException(), isNull);
     });
   }

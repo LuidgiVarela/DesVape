@@ -65,7 +65,7 @@ Future<Harness> startApp(
   await tester.pumpWidget(
     UncontrolledProviderScope(container: container, child: const DesVapeApp()),
   );
-  await tester.pumpAndSettle();
+  await settleWithIo(tester);
   addTearDown(() async {
     await tester.pumpWidget(const SizedBox.shrink());
     container.dispose();
@@ -139,11 +139,17 @@ Future<void> confirmCraving(WidgetTester tester) async {
   await tapVisible(tester, find.byKey(const Key('after-light')));
 }
 
+Future<void> nextIntroSteps(WidgetTester tester, int count) async {
+  for (var i = 0; i < count; i++) {
+    await tapVisible(tester, find.byKey(const Key('onboardingNext')));
+  }
+}
+
 Future<void> fillConsumption(WidgetTester tester) async {
   await tester.enterText(find.byKey(const Key('estimatedPuffs')), '200');
   await tapVisible(tester, find.byKey(const Key('optionalSpend')));
   await tester.enterText(find.byKey(const Key('estimatedSpend')), '90,50');
-  await tapVisible(tester, find.byKey(const Key('onboardingNext')));
+  await nextIntroSteps(tester, 4);
 }
 
 void main() {
@@ -338,6 +344,7 @@ void main() {
     );
     await tester.enterText(find.byKey(const Key('reduceTarget')), '120');
     expect(find.text('Seu ponto de partida'), findsOneWidget);
+    await nextIntroSteps(tester, 3);
     await tapVisible(tester, find.byKey(const Key('finishOnboarding')));
     expect(find.text('Hoje, no seu ritmo'), findsOneWidget);
     expect(find.text('0 / 120 puffs'), findsOneWidget);
@@ -358,6 +365,7 @@ void main() {
       await tapVisible(tester, find.byKey(const Key('onboardingNext')));
       await fillConsumption(tester);
       harness.now.value = start.add(const Duration(minutes: 5));
+      await nextIntroSteps(tester, 3);
       await tapVisible(tester, find.byKey(const Key('finishOnboarding')));
       expect(
         harness.container

@@ -6,12 +6,12 @@ import 'package:desvape/features/plans/presentation/subscription_controller.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../app_test.dart' show startApp, tapVisible;
+import '../app_test.dart' show startApp, tapVisible, nextIntroSteps;
 import '../support/fixtures.dart';
 
 void main() {
   testWidgets(
-    'four-step quit onboarding saves now then paywall; dev access is not trial',
+    'personalized quit onboarding saves now then paywall; dev access is not trial',
     (tester) async {
       final h = await startApp(tester, previewAccess: false);
       await tapVisible(tester, find.byKey(const Key('onboardingNext')));
@@ -19,7 +19,10 @@ void main() {
       await tapVisible(tester, find.byKey(const Key('onboardingNext')));
       await tester.enterText(find.byKey(const Key('estimatedPuffs')), '1');
       await tapVisible(tester, find.byKey(const Key('onboardingNext')));
+      await nextIntroSteps(tester, 3);
       expect(find.text('Seu ponto de partida'), findsOneWidget);
+      await nextIntroSteps(tester, 3);
+      expect(find.text('Salvar e ver planos'), findsOneWidget);
       expect(find.text('Quando você quer começar?'), findsNothing);
       expect(find.byKey(const Key('onboardingNext')), findsNothing);
       h.now.value = start.add(const Duration(minutes: 5));
