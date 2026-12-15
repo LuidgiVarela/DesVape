@@ -11,36 +11,40 @@ import '../data/onboarding_draft.dart';
 import 'companion_landscape.dart';
 
 class ToolsPreview extends StatefulWidget {
-  const ToolsPreview({super.key, required this.difficulty});
-  final Difficulty? difficulty;
+  const ToolsPreview({super.key, required this.tool, required this.onChanged});
+  final IntroTool tool;
+  final ValueChanged<IntroTool> onChanged;
 
   @override
   State<ToolsPreview> createState() => _ToolsPreviewState();
 }
 
 class _ToolsPreviewState extends State<ToolsPreview> {
-  late bool breathing = widget.difficulty == Difficulty.stress;
   bool solved = false;
   int cycle = 0;
 
   @override
   Widget build(BuildContext context) {
+    final breathing = widget.tool == IntroTool.breathing;
     final reduced = MediaQuery.disableAnimationsOf(context);
     final c = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SegmentedButton<bool>(
+        SegmentedButton<IntroTool>(
           showSelectedIcon: false,
           segments: const [
-            ButtonSegment(value: false, label: Text('Puzzle')),
-            ButtonSegment(value: true, label: Text('Respiração')),
+            ButtonSegment(value: IntroTool.puzzle, label: Text('Puzzle')),
+            ButtonSegment(
+              value: IntroTool.breathing,
+              label: Text('Respiração'),
+            ),
           ],
-          selected: {breathing},
-          onSelectionChanged: (selection) => setState(() {
-            breathing = selection.single;
-            solved = false;
-          }),
+          selected: {widget.tool},
+          onSelectionChanged: (selection) {
+            setState(() => solved = false);
+            widget.onChanged(selection.single);
+          },
         ),
         const SizedBox(height: 18),
         if (breathing) ...[
@@ -130,25 +134,25 @@ class _ToolsPreviewState extends State<ToolsPreview> {
 }
 
 class RewardPreview extends ConsumerStatefulWidget {
-  const RewardPreview({super.key});
+  const RewardPreview({
+    super.key,
+    required this.draft,
+    required this.onTryAccessory,
+  });
+  final OnboardingDraft draft;
+  final ValueChanged<IntroCosmetic> onTryAccessory;
   @override
   ConsumerState<RewardPreview> createState() => _RewardPreviewState();
 }
 
 class _RewardPreviewState extends ConsumerState<RewardPreview> {
-  static const items = [
-    ('black_beanie', 'head', 'Gorro preto'),
-    ('heart_glasses', 'face', 'Óculos de coração'),
-    ('rainbow_scarf', 'neck', 'Cachecol arco-íris'),
-    ('brazil_bucket_hat', 'head', 'Chapéu verde e amarelo'),
-  ];
-  final equipment = <String, String>{};
   int reaction = 0;
 
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final reduced = MediaQuery.disableAnimationsOf(context);
+    final equipment = widget.draft.equipment;
     final missions = ref.watch(dailyMissionsProvider);
     final puzzle = missions
         ?.where((m) => m.type == MissionType.puzzle)
@@ -163,22 +167,17 @@ class _RewardPreviewState extends ConsumerState<RewardPreview> {
           spacing: 9,
           runSpacing: 8,
           children: [
-            for (final (id, slot, label) in items)
+            for (final item in IntroCosmetic.values)
               Semantics(
                 button: true,
-                label: label,
-                selected: equipment[slot] == id,
-                child: GestureDetector(
+                label: item.label,
+                selected: equipment[item.slot] == item.id,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(19),
                   onTap: () {
                     if (!reduced) HapticFeedback.selectionClick();
-                    setState(() {
-                      if (equipment[slot] == id) {
-                        equipment.remove(slot);
-                      } else {
-                        equipment[slot] = id;
-                      }
-                      reaction++;
-                    });
+                    widget.onTryAccessory(item);
+                    setState(() => reaction++);
                   },
                   child: AnimatedContainer(
                     duration: reduced
@@ -191,16 +190,16 @@ class _RewardPreviewState extends ConsumerState<RewardPreview> {
                       color: c.surface,
                       borderRadius: BorderRadius.circular(19),
                       border: Border.all(
-                        color: equipment[slot] == id
+                        color: equipment[item.slot] == item.id
                             ? c.primary
                             : c.outlineVariant,
-                        width: equipment[slot] == id ? 2.5 : 1,
+                        width: equipment[item.slot] == item.id ? 2.5 : 1,
                       ),
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(14),
                       child: Image.asset(
-                        'assets/mascot3d/cosmetics/$id.png',
+                        'assets/mascot3d/cosmetics/${item.id}.png',
                         fit: BoxFit.cover,
                         excludeFromSemantics: true,
                       ),
@@ -247,7 +246,7 @@ class _RewardPreviewState extends ConsumerState<RewardPreview> {
                     Text(
                       puzzle != null && puzzle.dailySteps == 1
                           ? 'Resolver um puzzle vale ${puzzle.coins} moedas na missão do dia.'
-                          : 'Resolva puzzles e complete pausas para ganhar moedas.',
+                          : 'Resolva puzzles e faça pausas para ganhar moedas e trocar por acessórios.',
                     ),
                   ],
                 ),
@@ -255,9 +254,12 @@ class _RewardPreviewState extends ConsumerState<RewardPreview> {
             ],
           ),
         ),
-        const SizedBox(height: 12),
-        const Text(
-          'Troque moedas por acessórios na loja. Esta prévia não gasta moedas.',
+        const SizedBox(height: 10),
+        Text(
+          'Você pode experimentar à vontade nesta prévia.',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: c.onSurfaceVariant),
         ),
       ],
     );

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:desvape/core/database/app_database.dart';
@@ -28,7 +29,9 @@ void main() {
           ..motivation = Motivation.money
           ..difficulty = Difficulty.stress
           ..attempts = Attempts.returning
-          ..step = IntroStep.tools;
+          ..tool = IntroTool.puzzle
+          ..step = IntroStep.tools
+          ..accessories['head'] = IntroCosmetic.beanie;
         await draft.save(db);
         expect(
           await db.customSelect('SELECT * FROM journey_changes').get(),
@@ -45,6 +48,8 @@ void main() {
         expect(resumed.difficulty, Difficulty.stress);
         expect(resumed.motivation, Motivation.money);
         expect(resumed.attempts, Attempts.returning);
+        expect(resumed.preferredTool, IntroTool.puzzle);
+        expect(resumed.equipment, {'head': 'black_beanie'});
         await LocalJourneyRepository(db).completeOnboarding(reduceInput, start);
         await draft.save(db);
         expect(
@@ -65,6 +70,39 @@ void main() {
       }
     },
   );
+  test('old step names resume without dropping answers', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    for (final (oldStep, newStep) in [
+      ('difficulty', IntroStep.tools),
+      ('attempts', IntroStep.tools),
+      ('community', IntroStep.summary),
+    ]) {
+      await db.customStatement(
+        'INSERT OR REPLACE INTO onboarding_draft (id, answers) VALUES (1, ?)',
+        [
+          jsonEncode({
+            'step': oldStep,
+            'goal': 'reduce',
+            'puffs': '150',
+            'target': '110',
+            'spend': '90',
+            'period': 'monthly',
+            'motivation': 'money',
+            'difficulty': 'stress',
+            'attempts': 'returning',
+          }),
+        ],
+      );
+      final draft = await OnboardingDraft.load(db);
+      expect(draft.step, newStep);
+      expect(draft.motivation, Motivation.money);
+      expect(draft.preferredTool, IntroTool.breathing);
+      expect(draft.limit, 110);
+      expect(draft.spendCents, 9000);
+    }
+  });
+
   test(
     'version 10 upgrade keeps completed profile and recorded consumption',
     () async {

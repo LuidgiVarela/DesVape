@@ -102,6 +102,9 @@ void main() {
       await tap(find.byKey(const Key('onboardingNext')));
       await tap(find.text('Quero reduzir'));
       await tap(find.byKey(const Key('onboardingNext')));
+      expect(find.text('Um pinguim pra chamar de seu'), findsOneWidget);
+      await tap(find.bySemanticsLabel('Gorro preto'));
+      await tap(find.byKey(const Key('onboardingNext')));
       await tap(find.byKey(const Key('optionalSpend')));
       final context = tester.element(find.byType(OnboardingPage));
       final s = AppLocalizations.of(context);
@@ -130,9 +133,11 @@ void main() {
       await tap(next);
       await tap(find.text('Gastar menos'));
       await tap(next);
-      await tap(find.text('Quando estou sob estresse'));
-      await tap(next);
-      await tap(find.text('Já tentei antes'));
+      await tap(find.byKey(const Key('path-cell-4')));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.textContaining('Caminho completo!'), findsOneWidget);
+      await tap(find.text('Respiração'));
+      expect(find.textContaining('círculo ajuda'), findsOneWidget);
       await tap(next);
       expect(find.textContaining('orçamento'), findsOneWidget);
       expect(find.byKey(const Key('reduceTarget')), findsOneWidget);
@@ -141,17 +146,11 @@ void main() {
         lessThan(tester.getTopLeft(find.byKey(const Key('reduceTarget'))).dy),
       );
       await tap(next);
-      expect(find.textContaining('dia tenso'), findsOneWidget);
-      await tap(find.text('Puzzle'));
-      await tap(find.byKey(const Key('path-cell-4')));
-      await tester.pump(const Duration(milliseconds: 600));
-      expect(find.textContaining('Caminho completo!'), findsOneWidget);
-      await tap(next);
-      await tap(find.bySemanticsLabel('Gorro preto'));
-      await tap(next);
-      expect(find.textContaining('funcionou antes'), findsOneWidget);
+      expect(find.text('Seu plano para reduzir'), findsOneWidget);
+      expect(find.text('Respiração para a primeira pausa'), findsOneWidget);
+      expect(find.textContaining('estimativa de gastos'), findsOneWidget);
       await tap(find.byTooltip('Voltar'));
-      expect(find.text('Seu pinguim, seu estilo'), findsOneWidget);
+      expect(find.text('Seu ponto de partida'), findsOneWidget);
       await tester.runAsync(() async {
         for (final table in [
           'activity_completed',

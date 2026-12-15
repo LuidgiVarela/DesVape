@@ -146,10 +146,11 @@ Future<void> nextIntroSteps(WidgetTester tester, int count) async {
 }
 
 Future<void> fillConsumption(WidgetTester tester) async {
+  await nextIntroSteps(tester, 1);
   await tester.enterText(find.byKey(const Key('estimatedPuffs')), '200');
   await tapVisible(tester, find.byKey(const Key('optionalSpend')));
   await tester.enterText(find.byKey(const Key('estimatedSpend')), '90,50');
-  await nextIntroSteps(tester, 4);
+  await nextIntroSteps(tester, 3);
 }
 
 void main() {
@@ -344,7 +345,8 @@ void main() {
     );
     await tester.enterText(find.byKey(const Key('reduceTarget')), '120');
     expect(find.text('Seu ponto de partida'), findsOneWidget);
-    await nextIntroSteps(tester, 3);
+    await nextIntroSteps(tester, 1);
+    expect(find.text('120 puffs por dia'), findsOneWidget);
     await tapVisible(tester, find.byKey(const Key('finishOnboarding')));
     expect(find.text('Hoje, no seu ritmo'), findsOneWidget);
     expect(find.text('0 / 120 puffs'), findsOneWidget);
@@ -365,7 +367,7 @@ void main() {
       await tapVisible(tester, find.byKey(const Key('onboardingNext')));
       await fillConsumption(tester);
       harness.now.value = start.add(const Duration(minutes: 5));
-      await nextIntroSteps(tester, 3);
+      await nextIntroSteps(tester, 1);
       await tapVisible(tester, find.byKey(const Key('finishOnboarding')));
       expect(
         harness.container
@@ -400,7 +402,7 @@ void main() {
     await tapVisible(tester, find.byKey(const Key('onboardingNext')));
     await tapVisible(tester, find.text('Quero reduzir'));
     await tapVisible(tester, find.byKey(const Key('onboardingNext')));
-    await tapVisible(tester, find.byKey(const Key('onboardingNext')));
+    await nextIntroSteps(tester, 2);
     expect(find.byKey(const Key('estimatedPuffs')), findsOneWidget);
     expect(
       find.text('Informe um número inteiro entre 1 e 100.000.'),

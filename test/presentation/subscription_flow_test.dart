@@ -16,13 +16,12 @@ void main() {
       final h = await startApp(tester, previewAccess: false);
       await tapVisible(tester, find.byKey(const Key('onboardingNext')));
       await tapVisible(tester, find.text('Quero parar'));
-      await tapVisible(tester, find.byKey(const Key('onboardingNext')));
+      await nextIntroSteps(tester, 2);
       await tester.enterText(find.byKey(const Key('estimatedPuffs')), '1');
-      await tapVisible(tester, find.byKey(const Key('onboardingNext')));
       await nextIntroSteps(tester, 3);
       expect(find.text('Seu ponto de partida'), findsOneWidget);
-      await nextIntroSteps(tester, 3);
-      expect(find.text('Salvar e ver planos'), findsOneWidget);
+      await nextIntroSteps(tester, 1);
+      expect(find.text('Salvar meu plano e ver assinatura'), findsOneWidget);
       expect(find.text('Quando você quer começar?'), findsNothing);
       expect(find.byKey(const Key('onboardingNext')), findsNothing);
       h.now.value = start.add(const Duration(minutes: 5));

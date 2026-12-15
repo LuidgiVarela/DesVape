@@ -6,14 +6,12 @@ import '../../journey/domain/models.dart';
 enum IntroStep {
   welcome,
   goal,
+  rewards,
   usage,
   motivation,
-  difficulty,
-  attempts,
-  plan,
   tools,
-  rewards,
-  community,
+  plan,
+  summary,
 }
 
 enum Motivation { freedom, money, people, wellbeing }
@@ -22,6 +20,18 @@ enum Difficulty { urge, routine, stress, social }
 
 enum Attempts { first, returning, restarting }
 
+enum IntroTool { puzzle, breathing }
+
+enum IntroCosmetic {
+  beanie('black_beanie', 'head', 'Gorro preto'),
+  glasses('heart_glasses', 'face', 'Óculos de coração'),
+  scarf('rainbow_scarf', 'neck', 'Cachecol arco-íris'),
+  bucket('brazil_bucket_hat', 'head', 'Chapéu verde e amarelo');
+
+  const IntroCosmetic(this.id, this.slot, this.label);
+  final String id, slot, label;
+}
+
 /// Only the account's local database holds these temporary answers.
 class OnboardingDraft {
   IntroStep step = IntroStep.welcome;
@@ -29,6 +39,17 @@ class OnboardingDraft {
   Motivation? motivation;
   Difficulty? difficulty;
   Attempts? attempts;
+  IntroTool? tool;
+  final accessories = <String, IntroCosmetic>{};
+
+  IntroTool get preferredTool =>
+      tool ??
+      (difficulty == Difficulty.stress || difficulty == Difficulty.social
+          ? IntroTool.breathing
+          : IntroTool.puzzle);
+
+  Map<String, String> get equipment =>
+      accessories.map((slot, item) => MapEntry(slot, item.id));
   SpendPeriod period = SpendPeriod.monthly;
   String puffs = '', spend = '', target = '';
 
@@ -47,11 +68,24 @@ class OnboardingDraft {
         ..motivation = choice(Motivation.values, 'motivation')
         ..difficulty = choice(Difficulty.values, 'difficulty')
         ..attempts = choice(Attempts.values, 'attempts')
-        ..step = choice(IntroStep.values, 'step') ?? IntroStep.welcome
+        ..tool = choice(IntroTool.values, 'tool')
+        ..step = switch (data['step']) {
+          'difficulty' || 'attempts' => IntroStep.tools,
+          'community' => IntroStep.summary,
+          _ => choice(IntroStep.values, 'step') ?? IntroStep.welcome,
+        }
         ..period = choice(SpendPeriod.values, 'period') ?? SpendPeriod.monthly
         ..puffs = data['puffs'] as String
         ..spend = data['spend'] as String
         ..target = data['target'] as String;
+      final savedAccessories = data['accessories'];
+      if (savedAccessories is List) {
+        for (final item in IntroCosmetic.values) {
+          if (savedAccessories.contains(item.id)) {
+            draft.accessories[item.slot] = item;
+          }
+        }
+      }
       if (draft.step.index > IntroStep.goal.index && draft.goal == null) {
         draft.step = IntroStep.goal;
       }
@@ -99,6 +133,8 @@ class OnboardingDraft {
       'motivation': motivation?.name,
       'difficulty': difficulty?.name,
       'attempts': attempts?.name,
+      'tool': tool?.name,
+      'accessories': equipment.values.toList(),
     });
     return db.customStatement(
       '''INSERT OR REPLACE INTO onboarding_draft (id,answers)

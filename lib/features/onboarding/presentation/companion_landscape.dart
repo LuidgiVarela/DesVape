@@ -11,17 +11,18 @@ class CompanionLandscape extends StatelessWidget {
     super.key,
     this.equipment = const {},
     this.reaction = 0,
+    this.compact = false,
   });
   final Map<String, String> equipment;
   final int reaction;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final reduced = MediaQuery.disableAnimationsOf(context);
-    final height = (MediaQuery.sizeOf(context).height * .35).clamp(
-      210.0,
-      332.0,
-    );
+    final height = compact
+        ? 146.0
+        : (MediaQuery.sizeOf(context).height * .35).clamp(210.0, 332.0);
     return ClipRRect(
       borderRadius: BorderRadius.circular(34),
       child: SizedBox(

@@ -175,13 +175,28 @@ class _JourneySetupState extends ConsumerState<_JourneySetup> {
       'Use a estimativa de hoje como referência para acompanhar seu progresso.',
   };
 
-  String get _advice => switch (draft.difficulty) {
-    Difficulty.urge => 'Quando a vontade vier forte, experimente um puzzle curto antes de decidir o que fazer.',
-    Difficulty.stress =>
-      'Em um dia tenso, experimente a pausa guiada para respirar no seu ritmo.',
-    Difficulty.routine => 'Quando a mão for buscar o vape por hábito, tente ocupar esse momento com um puzzle.',
-    Difficulty.social => 'Quando alguém usar vape perto de você, abra uma pausa discreta no celular.',
-    null => 'Na tela Hoje, você pode fazer uma pausa guiada ou resolver puzzles com novas fases a cada partida.',
+  void _tryAccessory(IntroCosmetic item) {
+    _change(() {
+      if (draft.accessories[item.slot] == item) {
+        draft.accessories.remove(item.slot);
+      } else {
+        draft.accessories[item.slot] = item;
+      }
+    });
+  }
+
+  String get _motivationAction => switch (draft.motivation) {
+    Motivation.freedom => 'Registre quando usar o vape para perceber em quais momentos ele entra na rotina.',
+    Motivation.money =>
+      (draft.spendCents ?? 0) > 0
+          ? 'Acompanhe a estimativa de gastos na aba Progresso.'
+          : 'Use seus registros para perceber como o consumo muda ao longo do tempo.',
+    Motivation.people =>
+      'Passe a pausa fazendo algo com alguém que você quer ter por perto.',
+    Motivation.wellbeing =>
+      'Separe uma pausa do dia para observar como você se sente.',
+    null =>
+      'Use seus registros para acompanhar pequenas mudanças ao longo dos dias.',
   };
 
   List<Widget> _choices<T>(
@@ -246,10 +261,10 @@ class _JourneySetupState extends ConsumerState<_JourneySetup> {
         ),
       ],
       IntroStep.goal => [
-        const _Emblem(Icons.route_rounded),
         _Heading(
           s.goalQuestion,
-          'Escolha o que faz sentido para você neste momento.',
+          'Vamos ajustar o acompanhamento ao que você quer fazer agora.',
+          withCompanion: true,
         ),
         ..._choices(draft.goal, (v) => draft.goal = v, [
           (GoalType.quit, Icons.flag_outlined, s.quitGoal, s.quitExplanation),
@@ -260,6 +275,13 @@ class _JourneySetupState extends ConsumerState<_JourneySetup> {
             s.reduceExplanation,
           ),
         ]),
+      ],
+      IntroStep.rewards => [
+        const _Heading(
+          'Um pinguim pra chamar de seu',
+          'Experimente os acessórios do seu companheiro de jornada.',
+        ),
+        RewardPreview(draft: draft, onTryAccessory: _tryAccessory),
       ],
       IntroStep.usage => [
         const _Emblem(Icons.insights_rounded),
@@ -337,7 +359,8 @@ class _JourneySetupState extends ConsumerState<_JourneySetup> {
       IntroStep.motivation => [
         const _Heading(
           'O que mais te motiva?',
-          'Escolha o motivo mais importante para você hoje.',
+          'Escolha o motivo que você quer levar para o seu plano.',
+          withCompanion: true,
         ),
         ..._choices(draft.motivation, (v) => draft.motivation = v, [
           (
@@ -361,58 +384,20 @@ class _JourneySetupState extends ConsumerState<_JourneySetup> {
           ),
         ]),
         Text(
-          'Esta e as próximas duas perguntas são opcionais. As respostas ficam neste aparelho até concluir a configuração.',
+          'Resposta opcional, guardada neste aparelho até você concluir.',
           style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
         ),
       ],
-      IntroStep.difficulty => [
+      IntroStep.tools => [
         const _Heading(
-          'Quando é mais difícil ficar sem vape?',
-          'Vamos escolher uma ferramenta para esse momento.',
+          'O que ajuda na hora da vontade?',
+          'Experimente as duas opções e deixe aberta a que quer tentar primeiro.',
+          withCompanion: true,
         ),
-        ..._choices(draft.difficulty, (v) => draft.difficulty = v, [
-          (
-            Difficulty.stress,
-            Icons.air_rounded,
-            'Quando estou sob estresse',
-            null,
-          ),
-          (
-            Difficulty.routine,
-            Icons.repeat_rounded,
-            'No automático, durante o dia',
-            null,
-          ),
-          (
-            Difficulty.urge,
-            Icons.bolt_rounded,
-            'Quando a vontade é intensa',
-            null,
-          ),
-          (
-            Difficulty.social,
-            Icons.groups_outlined,
-            'Perto de quem usa vape',
-            null,
-          ),
-        ]),
-      ],
-      IntroStep.attempts => [
-        const _Emblem(Icons.wb_twilight_rounded),
-        const _Heading(
-          'Você já tentou mudar seu uso de vape?',
-          'Cada tentativa ajuda a descobrir o que funciona para você.',
+        ToolsPreview(
+          tool: draft.preferredTool,
+          onChanged: (tool) => _change(() => draft.tool = tool),
         ),
-        ..._choices(draft.attempts, (v) => draft.attempts = v, [
-          (Attempts.first, Icons.wb_sunny_outlined, 'É a primeira vez', null),
-          (Attempts.returning, Icons.route_outlined, 'Já tentei antes', null),
-          (
-            Attempts.restarting,
-            Icons.refresh_rounded,
-            'Estou retomando depois de uma pausa',
-            null,
-          ),
-        ]),
       ],
       IntroStep.plan => [
         _Heading(s.summaryTitle, _reason),
@@ -445,53 +430,27 @@ class _JourneySetupState extends ConsumerState<_JourneySetup> {
           ),
         ],
       ],
-      IntroStep.tools => [
-        _Heading('Uma pausa quando precisar', _advice),
-        ToolsPreview(difficulty: draft.difficulty),
-      ],
-      IntroStep.rewards => [
-        const _Heading(
-          'Seu pinguim, seu estilo',
-          'Toque nas peças para combinar acessórios.',
+      IntroStep.summary => [
+        _Heading(
+          reduce ? 'Seu plano para reduzir' : 'Seu plano para deixar o vape',
+          _motivationAction,
         ),
-        const RewardPreview(),
-      ],
-      IntroStep.community => [
-        _Heading('Sua jornada começa aqui', switch (draft.attempts) {
-          Attempts.first => 'Comece com um registro na tela Hoje. Uma estimativa basta para dar o primeiro passo.',
-          Attempts.returning => 'Leve com você o que funcionou antes. Nos dias difíceis, a pausa fica a um toque.',
-          Attempts.restarting => 'Recomeçar também faz parte. Seus registros contam a história inteira.',
-          null => 'Na tela Hoje, você acompanha seu progresso e encontra apoio quando a vontade aparece.',
-        }),
+        CompanionLandscape(compact: true, equipment: draft.equipment),
+        const SizedBox(height: 16),
         _NextSteps(
           goal: reduce
-              ? s.summaryTarget(draft.limit)
-              : 'Parar de usar vape a partir de hoje',
-          support: draft.difficulty == Difficulty.stress
-              ? 'Experimentar a pausa guiada'
-              : 'Experimentar o puzzle Caminhos',
+              ? '${draft.limit} puffs por dia'
+              : 'Contador a partir de hoje',
+          tracking: reduce
+              ? 'Registre em Hoje e acompanhe o consumo em relação à sua meta.'
+              : 'Acompanhe seu tempo sem vape e seus registros na aba Progresso.',
+          tool: draft.preferredTool,
         ),
-        const SizedBox(height: 24),
-        Row(
-          children: [
-            Icon(Icons.groups_outlined, color: colors.primary, size: 28),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text('Comunidade opcional', style: text.titleLarge),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'A partir dos 18 anos, você pode entrar no ranking semanal com seu pinguim e um nome neutro. Só você vê seus registros de consumo.',
-          style: text.bodyLarge,
-        ),
-        const SizedBox(height: 18),
-        Text(
-          ref.watch(hasAppAccessProvider)
-              ? 'Ao concluir, você vai para a tela Hoje.'
-              : 'Veja os preços e as condições antes de decidir. Salvar a meta não gera cobrança.',
-          style: text.bodyMedium,
+        const SizedBox(height: 16),
+        const _BenefitRow(
+          icon: Icons.groups_outlined,
+          title: 'Comunidade opcional',
+          detail: 'Ranking de XP para maiores de 18 anos. Você escolhe participar e pode usar um nome neutro. Seus registros ficam privados.',
         ),
       ],
     };
@@ -517,13 +476,9 @@ class _JourneySetupState extends ConsumerState<_JourneySetup> {
     }
     final step = draft.step;
     final first = step == IntroStep.welcome;
-    final last = step == IntroStep.community;
-    final optional = switch (step) {
-      IntroStep.motivation => draft.motivation == null,
-      IntroStep.difficulty => draft.difficulty == null,
-      IntroStep.attempts => draft.attempts == null,
-      _ => false,
-    };
+    final last = step == IntroStep.summary;
+    final optional = step == IntroStep.motivation && draft.motivation == null;
+    final hasAccess = last && ref.watch(hasAppAccessProvider);
     final reduced = MediaQuery.disableAnimationsOf(context);
     final colors = Theme.of(context).colorScheme;
     final duration = reduced
@@ -622,12 +577,22 @@ class _JourneySetupState extends ConsumerState<_JourneySetup> {
                             'Não foi possível guardar esta etapa no aparelho.',
                             style: TextStyle(color: colors.error),
                           ),
+                        if (last && !hasAccess)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Text(
+                              'Confira os valores e as condições antes de decidir. Salvar o plano não gera cobrança.',
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: colors.onSurfaceVariant),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
                         if (last)
                           AsyncActionButton(
                             key: const Key('finishOnboarding'),
-                            label: ref.watch(hasAppAccessProvider)
+                            label: hasAccess
                                 ? s.startJourney
-                                : 'Salvar e ver planos',
+                                : 'Salvar meu plano e ver assinatura',
                             action: _finish,
                           )
                         else
@@ -712,8 +677,9 @@ class _Emblem extends StatelessWidget {
 }
 
 class _Heading extends StatelessWidget {
-  const _Heading(this.title, this.subtitle);
+  const _Heading(this.title, this.subtitle, {this.withCompanion = false});
   final String title, subtitle;
+  final bool withCompanion;
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
@@ -722,9 +688,24 @@ class _Heading extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Semantics(
-            header: true,
-            child: Text(title, style: text.headlineMedium),
+          Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(title, style: text.headlineMedium),
+                ),
+              ),
+              if (withCompanion) ...[
+                const SizedBox(width: 10),
+                Image.asset(
+                  'assets/mascot3d/companion-still.png',
+                  width: 58,
+                  height: 58,
+                  excludeFromSemantics: true,
+                ),
+              ],
+            ],
           ),
           const SizedBox(height: 10),
           Text(subtitle, style: text.bodyLarge),
@@ -819,39 +800,92 @@ class _Choice extends StatelessWidget {
 }
 
 class _NextSteps extends StatelessWidget {
-  const _NextSteps({required this.goal, required this.support});
-  final String goal, support;
+  const _NextSteps({
+    required this.goal,
+    required this.tracking,
+    required this.tool,
+  });
+
+  final String goal, tracking;
+  final IntroTool tool;
+
   @override
-  Widget build(BuildContext context) => Container(
-    decoration: BoxDecoration(
-      color: AppColors.hero,
-      borderRadius: BorderRadius.circular(26),
-    ),
-    padding: const EdgeInsets.all(20),
-    child: Column(
-      children: [
-        for (final (icon, label) in [
-          (Icons.flag_outlined, goal),
-          (Icons.air_rounded, support),
-          (Icons.monetization_on_outlined, 'Ganhar moedas com missões diárias'),
-        ])
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Row(
-              children: [
-                Icon(icon, color: AppColors.lime),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Text(
-                    label,
-                    style: Theme.of(context).textTheme.titleMedium
-                        ?.copyWith(color: AppColors.onHero),
-                  ),
-                ),
-              ],
-            ),
+  Widget build(BuildContext context) {
+    final breathing = tool == IntroTool.breathing;
+    return Container(
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        children: [
+          _BenefitRow(
+            icon: Icons.track_changes_rounded,
+            title: goal,
+            detail: tracking,
           ),
+          const Divider(height: 22),
+          _BenefitRow(
+            icon: breathing ? Icons.air_rounded : Icons.extension_outlined,
+            title: breathing
+                ? 'Respiração para a primeira pausa'
+                : 'Caminhos para a primeira pausa',
+            detail: breathing
+                ? 'Abra a pausa guiada em Hoje. Se preferir mudar de foco, os puzzles ficam no mesmo lugar.'
+                : 'Abra Caminhos em Hoje. Você pode jogar novos desafios quando quiser.',
+          ),
+          const Divider(height: 22),
+          const _BenefitRow(
+            icon: Icons.monetization_on_outlined,
+            title: 'Missões que viram acessórios',
+            detail: 'Ganhe moedas com puzzles e pausas. Escolha novas peças para o seu pinguim.',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BenefitRow extends StatelessWidget {
+  const _BenefitRow({
+    required this.icon,
+    required this.title,
+    required this.detail,
+  });
+
+  final IconData icon;
+  final String title, detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: colors.primaryContainer,
+            borderRadius: BorderRadius.circular(13),
+          ),
+          child: Icon(icon, color: colors.onPrimaryContainer, size: 20),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: theme.textTheme.titleMedium),
+              const SizedBox(height: 3),
+              Text(detail, style: theme.textTheme.bodyMedium),
+            ],
+          ),
+        ),
       ],
-    ),
-  );
+    );
+  }
 }
