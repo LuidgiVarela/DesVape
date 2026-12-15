@@ -13,6 +13,7 @@ declare
   second_mission text;
   first_game text;
   second_game text;
+  replay_game text;
   req uuid := gen_random_uuid();
   receipt jsonb;
   snapshot jsonb;
@@ -46,12 +47,17 @@ begin
         or receipt <> public.gamification_reward(req,day,second_mission,second_game) then
       raise exception 'Bonus or idempotency mismatch';
     end if;
-    begin
-      perform public.gamification_reward(gen_random_uuid(),day,'puzzle_completed','shapes');
-      raise exception 'Second puzzle paid';
-    exception when raise_exception then
-      if sqlerrm <> 'daily_limit' then raise; end if;
-    end;
+    -- More levels, replays and switching games must share one daily credit.
+    for i in 1..60 loop
+      replay_game := (array['paths','shapes','garden','details'])[1 + i % 4];
+      begin
+        perform public.gamification_reward(gen_random_uuid(),day,'puzzle_completed',replay_game);
+        raise exception 'Another puzzle paid';
+      exception when raise_exception then
+        if sqlerrm <> (case when replay_game = 'paths' then 'step_already_rewarded' else 'daily_limit' end)
+          then raise; end if;
+      end;
+    end loop;
     begin
       perform public.gamification_reward(gen_random_uuid(),day,second_mission,second_game);
       raise exception 'Duplicate activity paid';

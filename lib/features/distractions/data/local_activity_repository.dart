@@ -33,21 +33,20 @@ class LocalActivityRepository implements ActivityRepository {
     };
   }
 
-  void _validate(int level, int count) {
-    if (count < 1 || level < 0 || level >= count) {
+  void _validate(int level) {
+    if (level < 0) {
       throw ArgumentError('Invalid level');
     }
   }
 
   @override
-  Future<void> visit(ActivityGame game, int level, int count) =>
-      db.transaction(() async {
-        await _visit(game, level, count);
-        await db.appendGame(game.name);
-      });
+  Future<void> visit(ActivityGame game, int level) => db.transaction(() async {
+    await _visit(game, level);
+    await db.appendGame(game.name);
+  });
 
-  Future<void> _visit(ActivityGame game, int level, int count) async {
-    _validate(level, count);
+  Future<void> _visit(ActivityGame game, int level) async {
+    _validate(level);
     final rows = await db
         .customSelect(
           'SELECT unlocked_level FROM activity_progress WHERE game = ?',
@@ -66,20 +65,19 @@ class LocalActivityRepository implements ActivityRepository {
   @override
   Future<void> advance(
     ActivityGame game,
-    int level,
-    int count, {
+    int level, {
     required bool completed,
   }) async {
-    _validate(level, count);
+    _validate(level);
     await db.transaction(() async {
-      await _visit(game, level, count);
+      await _visit(game, level);
       if (completed) {
         await db.customStatement(
           'INSERT OR IGNORE INTO activity_completed(game,level) VALUES(?,?)',
           [game.name, level],
         );
       }
-      final next = (level + 1).clamp(0, count - 1);
+      final next = level + 1;
       await db.customStatement(
         'UPDATE activity_progress SET current_level=?,unlocked_level=MAX(unlocked_level,?) WHERE game=?',
         [next, next, game.name],

@@ -151,13 +151,7 @@ class _CravingHubPageState extends ConsumerState<CravingHubPage> {
                                   ),
                                   const SizedBox(height: 12),
                                   Text(
-                                    s.activityPhase(
-                                      (data[game]!.current + 1).clamp(
-                                        1,
-                                        gameLevelCount(game),
-                                      ),
-                                      gameLevelCount(game),
-                                    ),
+                                    s.activityPhase(data[game]!.current + 1),
                                     style: theme.textTheme.labelSmall,
                                   ),
                                   const SizedBox(height: 4),

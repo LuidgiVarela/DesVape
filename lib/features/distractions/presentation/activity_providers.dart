@@ -21,9 +21,9 @@ class ActivityProgressController
   @override
   Future<Map<ActivityGame, GameProgress>> build() =>
       ref.watch(activityRepositoryProvider).load();
-  Future<void> visit(ActivityGame game, int level, int count) async {
+  Future<void> visit(ActivityGame game, int level) async {
     final repo = ref.read(activityRepositoryProvider);
-    await repo.visit(game, level, count);
+    await repo.visit(game, level);
     final data = await repo.load();
     if (ref.mounted && identical(repo, ref.read(activityRepositoryProvider))) {
       state = AsyncData(data);
@@ -32,12 +32,11 @@ class ActivityProgressController
 
   Future<void> advance(
     ActivityGame game,
-    int level,
-    int count, {
+    int level, {
     required bool completed,
   }) async {
     final repo = ref.read(activityRepositoryProvider);
-    await repo.advance(game, level, count, completed: completed);
+    await repo.advance(game, level, completed: completed);
     final data = await repo.load();
     if (ref.mounted && identical(repo, ref.read(activityRepositoryProvider))) {
       state = AsyncData(data);

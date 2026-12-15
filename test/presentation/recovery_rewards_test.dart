@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:desvape/app/app_router.dart';
 import 'package:desvape/features/distractions/domain/activity_session.dart';
+import 'package:desvape/features/distractions/presentation/activity_providers.dart';
 import 'package:desvape/features/distractions/presentation/paths_puzzle.dart';
 import 'package:desvape/features/gamification/domain/gamification.dart';
 import 'package:desvape/features/gamification/presentation/recovery_rewards.dart';
@@ -71,6 +72,49 @@ void main() {
     pending.complete();
     await tester.pump();
   });
+
+  testWidgets(
+    'generated puzzles continue past check-in without duplicate rewards',
+    (tester) async {
+      final requests = <RewardRequest>[];
+      final h = await startApp(
+        tester,
+        profile: reduceInput,
+        rewards: RecoveryRewards(() => start, (r) async => requests.add(r)),
+      );
+      await tester.runAsync(() async {
+        final repo = h.container.read(activityRepositoryProvider);
+        for (var i = 0; i < 12; i++) {
+          await repo.advance(ActivityGame.paths, i, completed: true);
+        }
+      });
+      h.container.invalidate(activityProgressProvider);
+      h.container.read(appRouterProvider).push('/vontade/caminhos');
+      final board = find.byType(PathsPuzzle);
+      final next = find.byKey(const Key('nextLevel'));
+      await waitForControl(tester, board);
+      final puzzle = tester.widget<PathsPuzzle>(board);
+      expect(puzzle.level, 12);
+      expect(requests, isEmpty);
+      puzzle.onSolved();
+      puzzle.onSolved();
+      await waitForControl(tester, next);
+      await tapVisible(tester, next);
+      puzzle.onSolved();
+      await tapVisible(tester, find.byKey(const Key('gameSkip')));
+      await waitForControl(tester, next);
+      await tapVisible(tester, next);
+      await waitForControl(tester, board);
+      expect(tester.widget<PathsPuzzle>(board).level, 14);
+      expect(requests.single.game, PuzzleGame.paths);
+      final progress = h.container
+          .read(activityProgressProvider)
+          .requireValue[ActivityGame.paths]!;
+      expect(progress.completed, contains(12));
+      expect(progress.completed, isNot(contains(13)));
+      expect(h.container.read(journeyProvider).requireValue.days, isEmpty);
+    },
+  );
 
   for (final result in ['light', 'medium', 'strong']) {
     testWidgets(

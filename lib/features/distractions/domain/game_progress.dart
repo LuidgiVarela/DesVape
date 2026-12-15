@@ -14,13 +14,8 @@ class GameProgress {
 
 abstract interface class ActivityRepository {
   Future<Map<ActivityGame, GameProgress>> load();
-  Future<void> visit(ActivityGame game, int level, int count);
-  Future<void> advance(
-    ActivityGame game,
-    int level,
-    int count, {
-    required bool completed,
-  });
+  Future<void> visit(ActivityGame game, int level);
+  Future<void> advance(ActivityGame game, int level, {required bool completed});
   Future<void> startSession(String id, DateTime at);
   Future<void> saveResult(String id, UrgeResult result, DateTime at);
 }

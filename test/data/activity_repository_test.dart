@@ -34,7 +34,7 @@ void main() {
       db = AppDatabase(NativeDatabase(file));
       expect((await LocalJourneyRepository(db).load()).profile, isNotNull);
       final repo = LocalActivityRepository(db);
-      await repo.visit(ActivityGame.shapes, 0, 12);
+      await repo.visit(ActivityGame.shapes, 0);
       expect((await repo.load())[ActivityGame.shapes]!.current, 0);
       expect(
         (await db.customSelect('PRAGMA user_version').getSingle()).read<int>(
@@ -52,7 +52,7 @@ void main() {
     final second = AppDatabase(NativeDatabase.memory());
     try {
       await LocalActivityRepository(first)
-          .advance(ActivityGame.paths, 0, 12, completed: true);
+          .advance(ActivityGame.paths, 0, completed: true);
       expect(
         (await LocalActivityRepository(
           second,
@@ -72,25 +72,26 @@ void main() {
       var db = AppDatabase(NativeDatabase(file));
       try {
         var repo = LocalActivityRepository(db);
-        await expectLater(
-          repo.visit(ActivityGame.paths, 3, 12),
-          throwsStateError,
-        );
-        await repo.visit(ActivityGame.paths, 0, 12);
-        await repo.advance(ActivityGame.paths, 0, 12, completed: true);
-        await repo.advance(ActivityGame.paths, 0, 12, completed: true);
-        await repo.advance(ActivityGame.paths, 1, 12, completed: false);
+        await expectLater(repo.visit(ActivityGame.paths, 3), throwsStateError);
+        await repo.visit(ActivityGame.paths, 0);
+        await repo.advance(ActivityGame.paths, 0, completed: true);
+        await repo.advance(ActivityGame.paths, 0, completed: true);
+        await repo.advance(ActivityGame.paths, 1, completed: false);
+        for (var i = 2; i < 16; i++) {
+          await repo.advance(ActivityGame.paths, i, completed: true);
+        }
+        await repo.advance(ActivityGame.paths, 12, completed: true);
         await db.close();
         db = AppDatabase(NativeDatabase(file));
         repo = LocalActivityRepository(db);
         final progress = (await repo.load())[ActivityGame.paths]!;
-        expect(progress.current, 2);
-        expect(progress.unlocked, 2);
-        expect(progress.completed, {0});
+        expect(progress.current, 13);
+        expect(progress.unlocked, 16);
+        expect(progress.completed, {0, for (var i = 2; i < 16; i++) i});
         expect(progress.started, isTrue);
         expect((await repo.load())[ActivityGame.shapes]!.started, isFalse);
-        await repo.visit(ActivityGame.paths, 0, 12);
-        expect((await repo.load())[ActivityGame.paths]!.unlocked, 2);
+        await repo.visit(ActivityGame.paths, 0);
+        expect((await repo.load())[ActivityGame.paths]!.unlocked, 16);
       } finally {
         await db.close();
         await dir.delete(recursive: true);

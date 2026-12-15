@@ -43,7 +43,6 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
   UrgeResult? _answer;
   String get _attemptId =>
       '${widget.game.name}-$_level-$_attempt-${identityHashCode(this)}';
-  int get _count => gameLevelCount(widget.game);
   @override
   void initState() {
     super.initState();
@@ -61,10 +60,10 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
           .read(contextRepositoryProvider)
           .activity(session.id, widget.game.name, ref.read(clockProvider)());
       final progress = await ref.read(activityProgressProvider.future);
-      final level = progress[widget.game]!.current.clamp(0, _count - 1);
+      final level = progress[widget.game]!.current;
       await ref
           .read(activityProgressProvider.notifier)
-          .visit(widget.game, level, _count);
+          .visit(widget.game, level);
       if (mounted) {
         setState(() {
           _level = level;
@@ -88,14 +87,14 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
     try {
       await ref
           .read(activityProgressProvider.notifier)
-          .advance(widget.game, _level!, _count, completed: !skipped);
+          .advance(widget.game, _level!, completed: !skipped);
       if (!mounted) return;
       final check = ref
           .read(activitySessionProvider.notifier)
           .boundary(_attemptId);
       setState(() {
         _boundary = true;
-        _checkIn = check || _level == _count - 1;
+        _checkIn = check;
       });
     } catch (_) {
       if (mounted) {
@@ -107,10 +106,6 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
   }
 
   void _next() {
-    if (_level == _count - 1) {
-      context.go('/vontade');
-      return;
-    }
     setState(() {
       _level = _level! + 1;
       _attempt++;
@@ -193,20 +188,27 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
       useSafeArea: true,
       builder: (context) => Padding(
         padding: const EdgeInsets.all(24),
-        child: Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          children: [
-            for (var i = 0; i < _count; i++)
-              OutlinedButton(
-                onPressed: i <= progress.unlocked
-                    ? () => Navigator.pop(context, i)
-                    : null,
+        child: GridView.builder(
+          shrinkWrap: true,
+          itemCount: progress.unlocked + 1,
+          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+            maxCrossAxisExtent: 124,
+            mainAxisExtent: 62,
+            crossAxisSpacing: 10,
+            mainAxisSpacing: 10,
+          ),
+          itemBuilder: (context, index) {
+            final i = progress.unlocked - index;
+            return OutlinedButton(
+              style: OutlinedButton.styleFrom(padding: const EdgeInsets.all(6)),
+              onPressed: () => Navigator.pop(context, i),
+              child: FittedBox(
                 child: Text(
                   '${progress.completed.contains(i) ? '✓ ' : ''}${i + 1}',
                 ),
               ),
-          ],
+            );
+          },
         ),
       ),
     );
@@ -214,10 +216,11 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
     try {
       await ref
           .read(activityProgressProvider.notifier)
-          .visit(widget.game, level, _count);
+          .visit(widget.game, level);
       if (mounted) {
         setState(() {
           _level = level;
+          _error = null;
           _attempt++;
           _reward = _rewards.puzzle(widget.game);
           _boundary = false;
@@ -227,7 +230,12 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
       }
     } catch (_) {
       if (mounted) {
-        setState(() => _error = AppLocalizations.of(context).activitySaveError);
+        // A failed level selection is not a failed completion.
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context).activitySaveError),
+          ),
+        );
       }
     }
   }
@@ -257,7 +265,7 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
               TextButton(onPressed: _load, child: Text(s.activityRetry)),
           ] else ...[
             Text(
-              s.activityPhase(_level! + 1, _count),
+              s.activityPhase(_level! + 1),
               style: theme.textTheme.labelLarge,
             ),
             const SizedBox(height: 8),
@@ -322,13 +330,23 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
                   child: Text(s.activityFinishSession),
                 ),
               ] else if (_answer == null) ...[
+                FilledButton(
+                  key: const Key('nextLevel'),
+                  onPressed: _busy
+                      ? null
+                      : () {
+                          ref.read(activitySessionProvider.notifier).extend();
+                          _next();
+                        },
+                  child: Text(s.activityNext),
+                ),
                 AfterIntensityCheckIn(
                   id: _contextId!,
                   activity: widget.game.name,
                   onAnswer: _respond,
                 ),
               ] else ...[
-                if (_answer == UrgeResult.reduced && _level! < _count - 1)
+                if (_answer == UrgeResult.reduced)
                   FilledButton(
                     onPressed: () {
                       ref

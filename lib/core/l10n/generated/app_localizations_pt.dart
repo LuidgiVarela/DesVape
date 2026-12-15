@@ -1431,8 +1431,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get activityExit => 'Saída';
 
   @override
-  String activityPhase(int current, int total) {
-    return 'Fase $current de $total';
+  String activityPhase(int current) {
+    return 'Fase $current';
   }
 
   @override
@@ -2954,8 +2954,8 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get activityExit => 'Saída';
 
   @override
-  String activityPhase(int current, int total) {
-    return 'Fase $current de $total';
+  String activityPhase(int current) {
+    return 'Fase $current';
   }
 
   @override

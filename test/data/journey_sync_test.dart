@@ -80,7 +80,7 @@ void main() {
       final games = LocalActivityRepository(a);
       for (final game in ActivityGame.values) {
         for (var i = 0; i < 15; i++) {
-          await games.advance(game, i, 16, completed: i != 13);
+          await games.advance(game, i, completed: i != 13);
         }
       }
       await games.startSession('offline', start);
@@ -246,7 +246,7 @@ void main() {
     final games = LocalActivityRepository(a);
     await games.startSession('sensitive-id', start);
     await games.saveResult('sensitive-id', UrgeResult.passed, start);
-    await games.advance(ActivityGame.paths, 0, 12, completed: true);
+    await games.advance(ActivityGame.paths, 0, completed: true);
     expect(await one.run(), false);
     expect(server.sent, isEmpty);
     await one.setEnabled(true);

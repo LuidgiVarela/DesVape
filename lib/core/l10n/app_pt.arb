@@ -675,13 +675,10 @@
   "activitySkip": "Pular fase",
   "activityEntry": "Entrada",
   "activityExit": "Saída",
-  "activityPhase": "Fase {current} de {total}",
+  "activityPhase": "Fase {current}",
   "@activityPhase": {
     "placeholders": {
       "current": {
-        "type": "int"
-      },
-      "total": {
         "type": "int"
       }
     }

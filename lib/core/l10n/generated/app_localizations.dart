@@ -2551,8 +2551,8 @@ abstract class AppLocalizations {
   /// No description provided for @activityPhase.
   ///
   /// In pt_BR, this message translates to:
-  /// **'Fase {current} de {total}'**
-  String activityPhase(int current, int total);
+  /// **'Fase {current}'**
+  String activityPhase(int current);
 
   /// No description provided for @pathCell.
   ///

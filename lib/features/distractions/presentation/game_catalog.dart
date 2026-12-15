@@ -1,17 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/generated/app_localizations.dart';
-import '../../craving/presentation/block_fit_round.dart';
 import '../domain/activity_session.dart';
-import '../domain/details_game.dart';
-import '../domain/paths_game.dart';
 
-int gameLevelCount(ActivityGame game) => switch (game) {
-  ActivityGame.paths => PathLevels.all.length,
-  ActivityGame.shapes => FitLevels.all.length,
-  ActivityGame.garden => 12,
-  ActivityGame.details => DetailScenes.all.length,
-};
 String gameTitle(AppLocalizations s, ActivityGame game) => switch (game) {
   ActivityGame.paths => s.pathsTitle,
   ActivityGame.shapes => s.shapesTitle,
