@@ -1,9 +1,15 @@
 part of 'community_page.dart';
 
 class _ParticipantProfile extends StatefulWidget {
-  const _ParticipantProfile(this.repo, this.person, {required this.onClose});
+  const _ParticipantProfile(
+    this.repo,
+    this.person, {
+    required this.weekly,
+    required this.onClose,
+  });
   final CommunityRepository repo;
   final Standing person;
+  final bool weekly;
   final VoidCallback onClose;
   @override
   State<_ParticipantProfile> createState() => _ParticipantProfileState();
@@ -127,90 +133,278 @@ class _ParticipantProfileState extends State<_ParticipantProfile>
             )
           : AppPage(
               children: [
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: BackButton(onPressed: widget.onClose),
-                ),
-                if (data == null)
-                  const _Loading()
-                else ...[
-                  const SizedBox(height: 10),
-                  _Panel(
-                    Column(
-                      children: [
-                        if (_photo != null)
-                          ClipOval(
-                            child: RawImage(
-                              image: _photo,
-                              width: 72,
-                              height: 72,
-                            ),
-                          ),
-                        const SizedBox(height: 10),
-                        Text(
-                          data.nickname,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: AppColors.onHero,
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        MascotView(
-                          size: 254,
-                          interactive: true,
-                          soundEnabled: false,
-                          equipment: data.equipment,
-                        ),
-                      ],
+                Row(
+                  children: [
+                    BackButton(onPressed: widget.onClose),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        'Perfil público',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
                     ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                if (data == null)
+                  const _ProfileLoading()
+                else ...[
+                  _Identity(name: data.nickname, photo: _photo),
+                  const SizedBox(height: 20),
+                  _MascotStage(equipment: data.equipment),
+                  const SizedBox(height: 16),
+                  _ProfileStats(
+                    widget.person,
+                    weekly: widget.weekly,
+                    equipped: data.equipment.length,
                   ),
                   if (!widget.person.mine) ...[
                     const SizedBox(height: 16),
-                    PopupMenuButton<String>(
-                      enabled: !_busy,
-                      tooltip: 'Denunciar participante',
-                      onSelected: (reason) => _moderate(reason: reason),
-                      itemBuilder: (_) => [
-                        PopupMenuItem(
-                          value: 'identity',
-                          child: Text('Identidade falsa'),
-                        ),
-                        PopupMenuItem(
-                          value: 'name',
-                          child: Text('Nome inadequado'),
-                        ),
-                        if (_photo != null)
-                          const PopupMenuItem(
-                            value: 'photo',
-                            child: Text('Foto inadequada'),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        PopupMenuButton<String>(
+                          enabled: !_busy,
+                          tooltip: 'Denunciar participante',
+                          onSelected: (reason) => _moderate(reason: reason),
+                          itemBuilder: (_) => [
+                            PopupMenuItem(
+                              value: 'identity',
+                              child: Text('Identidade falsa'),
+                            ),
+                            PopupMenuItem(
+                              value: 'name',
+                              child: Text('Nome inadequado'),
+                            ),
+                            if (_photo != null)
+                              const PopupMenuItem(
+                                value: 'photo',
+                                child: Text('Foto inadequada'),
+                              ),
+                            PopupMenuItem(
+                              value: 'minor',
+                              child: Text('Possível menor de idade'),
+                            ),
+                            PopupMenuItem(
+                              value: 'spam',
+                              child: Text('Spam ou abuso'),
+                            ),
+                          ],
+                          child: const Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 14,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.flag_outlined, size: 18),
+                                SizedBox(width: 8),
+                                Text('Denunciar'),
+                              ],
+                            ),
                           ),
-                        PopupMenuItem(
-                          value: 'minor',
-                          child: Text('Possível menor de idade'),
                         ),
-                        PopupMenuItem(
-                          value: 'spam',
-                          child: Text('Spam ou abuso'),
+                        TextButton.icon(
+                          onPressed: _busy ? null : () => _moderate(),
+                          icon: const Icon(Icons.block_rounded, size: 18),
+                          label: const Text('Bloquear'),
                         ),
                       ],
-                      child: const ListTile(
-                        leading: Icon(Icons.flag_outlined),
-                        title: Text('Denunciar'),
-                        trailing: Icon(Icons.expand_more_rounded),
-                      ),
-                    ),
-                    ListTile(
-                      enabled: !_busy,
-                      leading: const Icon(Icons.block_rounded),
-                      title: const Text('Bloquear'),
-                      onTap: () => _moderate(),
                     ),
                   ],
                 ],
               ],
             ),
+    );
+  }
+}
+
+class _Identity extends StatelessWidget {
+  const _Identity({required this.name, this.photo});
+  final String name;
+  final ui.Image? photo;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Row(
+      children: [
+        Container(
+          width: 76,
+          height: 76,
+          padding: const EdgeInsets.all(3),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: colors.outlineVariant),
+          ),
+          child: ClipOval(
+            child: photo == null
+                ? ColoredBox(
+                    color: colors.primaryContainer,
+                    child: const Center(child: _Still(54)),
+                  )
+                : Semantics(
+                    image: true,
+                    label: 'Foto do participante',
+                    child: RawImage(image: photo, fit: BoxFit.cover),
+                  ),
+          ),
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(name, style: theme.textTheme.headlineSmall),
+              const SizedBox(height: 4),
+              Text(
+                'Membro da comunidade',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _MascotStage extends StatelessWidget {
+  const _MascotStage({this.equipment});
+  final Map<String, String>? equipment;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    clipBehavior: Clip.antiAlias,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(AppRadii.card),
+      gradient: const RadialGradient(
+        center: Alignment(0, -.12),
+        radius: .86,
+        colors: [Color(0xff46786d), AppColors.hero],
+      ),
+    ),
+    child: Column(
+      children: [
+        const Padding(
+          padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
+          child: Text(
+            'Pinguim companheiro',
+            style: TextStyle(
+              color: AppColors.onHero,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        if (equipment case final items?)
+          MascotView(
+            size: 232,
+            interactive: true,
+            soundEnabled: false,
+            equipment: items,
+          )
+        else
+          const SizedBox(height: 232, child: Center(child: _Still(168))),
+        const SizedBox(height: 8),
+      ],
+    ),
+  );
+}
+
+class _ProfileLoading extends StatelessWidget {
+  const _ProfileLoading();
+
+  @override
+  Widget build(BuildContext context) => const Column(
+    children: [
+      _MascotStage(),
+      SizedBox(height: 18),
+      LinearProgressIndicator(semanticsLabel: 'Carregando perfil'),
+    ],
+  );
+}
+
+class _ProfileStats extends StatelessWidget {
+  const _ProfileStats(
+    this.person, {
+    required this.weekly,
+    required this.equipped,
+  });
+  final Standing person;
+  final bool weekly;
+  final int equipped;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final stats = [
+      (Icons.bolt_rounded, '${person.xp}', weekly ? 'XP semanal' : 'XP total'),
+      (
+        Icons.emoji_events_outlined,
+        '${person.position}º',
+        weekly ? 'Na semana' : 'No geral',
+      ),
+      (
+        Icons.checkroom_outlined,
+        '$equipped',
+        equipped == 1 ? 'Peça equipada' : 'Peças equipadas',
+      ),
+    ];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact =
+            constraints.maxWidth >= 270 &&
+            MediaQuery.textScalerOf(context).scale(16) < 23;
+        final cards = [
+          for (final (icon, value, label) in stats)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+              decoration: BoxDecoration(
+                color: colors.surface,
+                borderRadius: BorderRadius.circular(AppRadii.control),
+                border: Border.all(color: colors.outlineVariant),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, color: colors.primary, size: 20),
+                  const SizedBox(height: 5),
+                  Text(
+                    value,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.titleLarge,
+                  ),
+                  Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+        ];
+        if (!compact) {
+          return Column(
+            spacing: 8,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: cards,
+          );
+        }
+        return IntrinsicHeight(
+          child: Row(
+            spacing: 8,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [for (final card in cards) Expanded(child: card)],
+          ),
+        );
+      },
     );
   }
 }

@@ -84,7 +84,7 @@ void main() {
       portrait: bytes,
     );
     expect((await repo.profile('ok')).portrait, bytes);
-    await expectLater(repo.profile('bad'), throwsFormatException);
+    expect((await repo.profile('bad')).portrait, isNull);
   });
 
   testWidgets(
@@ -140,9 +140,14 @@ void main() {
       expect(tester.widget<Mascot3dView>(find.byType(Mascot3dView)).equipment, {
         'head': 'pink_beanie',
       });
-      expect(find.text('15 XP'), findsNothing);
+      expect(find.text('XP semanal'), findsOneWidget);
+      expect(find.text('15'), findsOneWidget);
+      expect(find.text('Peça equipada'), findsOneWidget);
+      expect(find.bySemanticsLabel('Foto do participante'), findsNothing);
       await tap(tester, 'Denunciar');
       await tap(tester, 'Possível menor de idade');
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
       await tap(tester, 'Bloquear');
       await tester.tap(find.widgetWithText(FilledButton, 'Bloquear'));
       await tester.pumpAndSettle();

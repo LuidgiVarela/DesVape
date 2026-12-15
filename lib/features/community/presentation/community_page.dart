@@ -214,7 +214,12 @@ class _SpaceState extends State<_Space> with WidgetsBindingObserver {
     final board = _board;
     final selected = _selected;
     if (selected != null) {
-      return _ParticipantProfile(widget.repo, selected, onClose: () => _load());
+      return _ParticipantProfile(
+        widget.repo,
+        selected,
+        weekly: _weekly,
+        onClose: () => _load(),
+      );
     }
     if (_error != null) {
       return _Notice(

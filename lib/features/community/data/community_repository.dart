@@ -116,10 +116,17 @@ class CommunityRepository {
 
   Future<PublicProfile> profile(String handle) async {
     final data = await _call('profile', {'p_handle': handle}) as Json;
-    final image = data['portrait'] as String?;
-    final pixels = image == null ? null : base64Decode(image);
-    if (pixels != null && pixels.length != 96 * 96 * 4) {
-      throw const FormatException();
+    // Only accept the approved, fixed-size RGBA payload returned by the RPC.
+    // A bad portrait should not hide the rest of the participant's profile.
+    final image = data['portrait'];
+    Uint8List? pixels;
+    if (image is String && image.length == 49152) {
+      try {
+        final decoded = base64Decode(image);
+        if (decoded.length == 96 * 96 * 4) pixels = decoded;
+      } on FormatException {
+        // The same placeholder covers absent, pending and unreadable photos.
+      }
     }
     return (
       nickname: data['nickname'] as String,
