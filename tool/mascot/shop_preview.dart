@@ -70,6 +70,30 @@ class PreviewShopRpc {
     Cosmetic('bow_tie', 'neck', 'Gravata borboleta', 75, true),
     Cosmetic('heart_necklace', 'neck', 'Colar de coração', 120, true),
     Cosmetic('rainbow_scarf', 'neck', 'Cachecol arco-íris', 150, true),
+    Cosmetic(
+      'mirrored_glasses',
+      'face',
+      'Óculos esportivos espelhados estilo Juliet',
+      150,
+      true,
+    ),
+    Cosmetic('sport_glasses', 'face', 'Óculos esportivos', 100, true),
+    Cosmetic('gold_chain', 'neck', 'Corrente dourada', 200, true),
+    Cosmetic('silver_chain', 'neck', 'Corrente prateada', 120, true),
+    Cosmetic('black_flat_cap', 'head', 'Boné preto de aba reta', 75, true),
+    Cosmetic('red_backward_cap', 'head', 'Boné vermelho para trás', 90, true),
+    Cosmetic(
+      'brazil_bucket_hat',
+      'head',
+      'Chapéu bucket verde e amarelo',
+      100,
+      true,
+    ),
+    Cosmetic('black_beanie', 'head', 'Gorro preto', 30, true),
+    Cosmetic('dark_plaid_scarf', 'neck', 'Cachecol xadrez escuro', 60, true),
+    Cosmetic('santa_hat', 'head', 'Gorro de Papai Noel', 45, true),
+    Cosmetic('reindeer_antlers', 'head', 'Chifres de rena', 75, true),
+    Cosmetic('santa_beard', 'beard', 'Barba de Papai Noel', 60, true),
   ];
   final inventory = {
     'pink_beanie',
@@ -85,7 +109,7 @@ class PreviewShopRpc {
     'face': 'heart_glasses',
     'neck': 'heart_necklace',
   };
-  int balance = 385;
+  int balance = 1800;
   int revision = 1;
   bool pauseDone = false;
   final receipts = <String, Json>{};

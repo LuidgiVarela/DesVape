@@ -12,10 +12,14 @@ deixam o encaixe vazio. A troca preserva o GLB, o mixer e os demais encaixes.
 | `head` | `pink_beanie` | `Head` |
 | `face` | `sunglasses` | `Head` |
 | `neck` | `scarf` | `Body` |
+| `beard` | `santa_beard` | `Head` |
+
+O encaixe de barba é independente do gorro, dos óculos e do pescoço.
 
 Para adicionar peças, registre a fábrica em `tool/mascot/accessories.mjs`,
 atualize a prévia e recompile o bundle com esbuild conforme abaixo.
-Cada fábrica é dona das suas geometrias e materiais, liberados ao desequipar.
+Cada fábrica é dona de suas geometrias, materiais e texturas. O renderizador
+retém uma peça recente por categoria e libera os recursos quando ela sai do cache.
 Execute `node tool/mascot/check_accessories.mjs` para validar os encaixes
 e o enquadramento com os clipes do GLB.
 

@@ -34,16 +34,19 @@ assert.equal(node(all.face),glasses);
 equip({});
 assert.equal(scarf.parent, null);
 
-const slots = {head:[],face:[],neck:[]};
-for (const migration of ['202612130003_gamification_cosmetics','202612130005_gamification_accessories']) {
+const shop = await readFile(new URL(
+  '../../lib/features/gamification/presentation/mascot_shop_page.dart', import.meta.url), 'utf8');
+const slots = {head:[],face:[],neck:[],beard:[]};
+for (const migration of ['202612130003_gamification_cosmetics','202612130005_gamification_accessories','202612150002_gamification_catalog_expansion']) {
   const sql = await readFile(new URL('../../supabase/migrations/' + migration + '.sql', import.meta.url),'utf8');
-  for (const [,id,category] of sql.matchAll(/\('([a-z_]+)', '(head|face|neck)'/g)) {
+  for (const [,id,category] of sql.matchAll(/\('([a-z_]+)', '(head|face|neck|beard)'/g)) {
     slots[category].push(id);
+    assert.ok(shop.includes(`'${id}': '${category}'`), id + ' missing in shop');
     const image = await readFile(new URL('../../assets/mascot3d/cosmetics/' + id + '.png', import.meta.url));
     assert.equal(image.readUInt32BE(0),0x89504e47,id);
   }
 }
-assert.equal(new Set(Object.values(slots).flat()).size,15);
+assert.equal(new Set(Object.values(slots).flat()).size,27);
 const mixer = new T.AnimationMixer(scene);
 const point = new T.Vector3();
 const camera = new T.PerspectiveCamera(32, 1, .01, 100);
@@ -55,10 +58,21 @@ frame.add(scene);
 frame.position.copy(original.getCenter(new T.Vector3())).negate();
 
 let peak = 0, maxTriangles = 0;
-for (let index = 0; index < Math.max(...Object.values(slots).map(ids => ids.length)); index++) {
-  const outfit = {};
-  for (const [slot, ids] of Object.entries(slots)) outfit[slot] = ids[index % ids.length];
-  equip(outfit);
+const outfits = Array.from({length:Math.max(...Object.values(slots).map(ids => ids.length))},
+  (_,index) => Object.fromEntries(Object.entries(slots).map(([slot,ids]) => [slot,ids[index % ids.length]])));
+assert.ok(equip({head:'santa_hat', beard:'santa_beard'}));
+const beard = node('santa_beard');
+equip({head:'reindeer_antlers', beard:'santa_beard'});
+assert.equal(node('santa_beard'),beard);
+equip({head:'reindeer_antlers', face:'santa_beard'});
+assert.equal(beard.parent,null);
+assert.equal(equip({beard:'santa_beard'}),false);
+outfits.push({beard:'santa_beard'}, {
+  head:'santa_hat', beard:'santa_beard', face:'round_glasses', neck:'dark_plaid_scarf',
+});
+for (const outfit of outfits) {
+  frameMascot(camera,height,equip(outfit));
+  camera.updateMatrixWorld();
   const parts = Object.values(outfit).map(node);
   let triangles = 0;
   for (const [slot, id] of Object.entries(outfit)) {
@@ -102,4 +116,4 @@ for (let index = 0; index < Math.max(...Object.values(slots).map(ids => ids.leng
 equip({});
 frame.remove(scene);
 assert.ok(original.equals(new T.Box3().setFromObject(scene)));
-console.log({maxTriangles, peak, clips:animations.length, items:15, checks:'passed'});
+console.log({maxTriangles, peak, clips:animations.length, items:27, checks:'passed'});

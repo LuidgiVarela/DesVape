@@ -18,27 +18,30 @@ function tube(parent, material, radius, points) {
 // the seam keep the normals continuous, including the ribs in the wool.
 function knit(parent, material, rows, ribs = 0, drape = 0) {
   const n = ribs ? ribs * 4 : 48;
-  const positions = [], indices = [];
+  const stride = material.map ? n + 1 : n;
+  const positions = [], indices = [], uv = [];
   for (const [y, width, depth, z = 0, x = 0] of rows) {
     const start = positions.length / 3;
-    for (let j = 0; j < n; j++) {
+    for (let j = 0; j < stride; j++) {
       const a = j * 2 * Math.PI / n;
       const r = ribs ? 1 + .009 * Math.cos(a * ribs) : 1;
       positions.push(x + width * r * Math.sin(a), y - drape * Math.cos(a),
         z + depth * r * Math.cos(a));
-      if (!start) continue;
-      const i = start + j, next = start + (j + 1) % n;
-      indices.push(i - n, next - n, i, i, next - n, next);
+      if (material.map) uv.push(j / n, y * 4);
+      if (!start || (material.map && j === n)) continue;
+      const i = start + j, next = start + (j + 1) % stride;
+      indices.push(i - stride, next - stride, i, i, next - stride, next);
     }
   }
   const geo = new T.BufferGeometry();
   geo.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
+  if (material.map) geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
   geo.setIndex(indices);
   geo.computeVertexNormals();
   return mesh(parent, geo, material);
 }
 
-function beanie(group, base = 0xe34780, trim = 0xff81ae) {
+function beanie(group, base = 0xe34780, trim = 0xff81ae, patchVisible = true) {
   const rose = fabric(base), pink = fabric(trim), cream = fabric(0xffefcd);
   knit(group, rose, [
     [.30,.51,.417], [.40,.484,.396], [.48,.417,.34], [.55,.31,.25,0,-.02],
@@ -51,6 +54,7 @@ function beanie(group, base = 0xe34780, trim = 0xff81ae) {
   ], 52);
   // Plush pom and a small cream heart patch stitched onto the turned brim.
   mesh(group, new T.SphereGeometry(.124, 24, 16), pink, -.075,.674,0);
+  if (!patchVisible) return;
   const heart = new T.Shape();
   heart.moveTo(0,-.045);
   heart.bezierCurveTo(-.106,.026,-.028,.069,0,.026);
@@ -65,6 +69,7 @@ function sunglasses(group, style = 'classic') {
   const acetate = new T.MeshStandardMaterial({color:0x241e32, roughness:.32});
   const glass = new T.MeshStandardMaterial({color:0x15233e, roughness:.18, metalness:.32});
   const gold = new T.MeshStandardMaterial({color:0xffce83, roughness:.33, metalness:.45});
+  const streamlined = style === 'mirror' || style === 'sport';
   const reflection = new T.MeshBasicMaterial({color:0x8fa9c6});
   // Rounded, slightly swept wayfarer lenses. The back clears HappyEyes too.
   const shape = new T.Shape();
@@ -73,7 +78,23 @@ function sunglasses(group, style = 'classic') {
   shape.bezierCurveTo(.19,.065,.159,-.084,.102,-.103);
   shape.bezierCurveTo(.036,-.126,-.098,-.12,-.133,-.076);
   shape.quadraticCurveTo(-.17,-.028,-.169,.065);
-  if (style === 'round') {
+  if (streamlined) {
+    group.position.y = -.043;
+    const mirror = style === 'mirror';
+    acetate.color.setHex(mirror ? 0x8a98a8 : 0x24272a);
+    acetate.metalness = mirror ? .7 : .1;
+    gold.color.setHex(mirror ? 0xc1d4da : 0xe45432);
+    glass.color.setHex(mirror ? 0x45b7ce : 0x5e354c);
+    glass.metalness = mirror ? .75 : .32;
+    glass.roughness = mirror ? .1 : .21;
+    reflection.color.setHex(mirror ? 0xc5f4ff : 0xc47c78);
+    shape.curves.length = 0;
+    shape.moveTo(-.174,.047);
+    shape.bezierCurveTo(-.14,.093,.06,.105,.175,.095);
+    shape.quadraticCurveTo(.211,.071,.143,-.029);
+    shape.bezierCurveTo(.084,-.116,-.114,-.084,-.156,-.038);
+    shape.quadraticCurveTo(-.187,-.003,-.174,.047);
+  } else if (style === 'round') {
     acetate.color.setHex(0x533326);
     glass.color.setHex(0x8eedef);
     glass.transparent = true;
@@ -102,9 +123,10 @@ function sunglasses(group, style = 'classic') {
     group.add(half);
     half.scale.x = side;
     half.position.set(.224 * side,.039,.542);
-    half.rotation.y = side * .23;
+    half.rotation.y = side * (streamlined ? .32 : .23);
     mesh(half, frame, acetate, 0,0,style === 'round' ? .026 : 0);
     mesh(half, lens, glass, 0,0,.038).scale.set(.96,.95,1);
+    if (streamlined) half.scale.y = style === 'mirror' ? .94 : 1.09;
     mesh(half, new T.SphereGeometry(.014,10,8), gold, .155,.066,.038);
     // Parallel softbox reflections on both lenses.
     for (const offset of [-.021,.021]) {
@@ -118,12 +140,35 @@ function sunglasses(group, style = 'classic') {
       [side*.555,.073,.065], [side*.518,.02,-.133],
     ]);
   }
-  tube(group, acetate, .022, [[-.067,.074,.59],[0,.091,.602],[.067,.074,.59]]);
+  tube(group, acetate, streamlined ? .016 : .022, [[-.067,.074,.59],[0,.091,.602],[.067,.074,.59]]);
 }
 
-function scarf(group, base = 0x10897f, trim = 0x27b5a5, rainbow = false) {
+function scarf(group, base = 0x10897f, trim = 0x27b5a5, rainbow = false, plaid = false) {
   const teal = fabric(base), sea = fabric(trim);
   const ivory = fabric(0xffedc6), honey = fabric(0xffb747);
+  if (plaid) {
+    // Small woven check in UV space, shared across the collar folds and tail.
+    const size = 32, pixels = new Uint8Array(size * size * 4);
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const block = Number(x % 8 < 4) + Number(y % 8 < 4);
+        const stripe = x % 8 === 1 || y % 8 === 1;
+        const cell = [30,34,43].map((base, i) => base + block * 19 +
+          (stripe ? [48,29,21][i] : 0) + (x+y)%2*4);
+        pixels.set([...cell,255],4*(y*size+x));
+      }
+    }
+    const pattern = new T.DataTexture(pixels,size,size);
+    pattern.colorSpace = T.SRGBColorSpace;
+    pattern.wrapS = pattern.wrapT = T.RepeatWrapping;
+    pattern.magFilter = T.LinearFilter;
+    pattern.minFilter = T.LinearMipmapLinearFilter;
+    pattern.generateMipmaps = true;
+    pattern.needsUpdate = true;
+    teal.map = sea.map = pattern;
+    teal.color.setHex(0xffffff);
+    sea.color.setHex(0xd5d7df);
+  }
   // Body-local collar with a dipped front and two overlapping folds.
   knit(group, teal, [
     [.365,.36,.29], [.36,.483,.398], [.392,.527,.448],
@@ -148,7 +193,7 @@ function scarf(group, base = 0x10897f, trim = 0x27b5a5, rainbow = false) {
       const row = h => [h,.538 - 2*(h-.47)**2,.476 - 2*(h-.47)**2];
       knit(group, stripe, [row(level-.032),row(level)],0,.047);
     }
-  } else for (const [y, mat] of [[-.078, ivory],[-.033, honey]]) {
+  } else if (!plaid) for (const [y, mat] of [[-.078, ivory],[-.033, honey]]) {
     knit(group, mat, [end(y,.096,.048),end(y+.023,.096,.048)]);
   }
   mesh(group, new T.SphereGeometry(1,20,14), sea, -.19,.391,.438)
@@ -164,9 +209,11 @@ function oval(parent, material, position, radii) {
   return part;
 }
 
-function cap(group, duck = false) {
-  const top = fabric(duck ? 0xffbf20 : 0x3169db);
-  const brim = fabric(duck ? 0xffdc45 : 0x224795);
+function cap(group, duck = false, style = 'blue') {
+  const backwards = style === 'red';
+  const flat = style === 'black';
+  const top = fabric(duck ? 0xffbf20 : backwards ? 0xb2242e : flat ? 0x222330 : 0x3169db);
+  const brim = fabric(duck ? 0xffdc45 : backwards ? 0x761523 : flat ? 0x101117 : 0x224795);
   const white = fabric(0xfff4da);
   knit(group, top, [
     [.23,.47,.38],[.25,.507,.421],[.34,.49,.407],[.43,.433,.36],
@@ -186,12 +233,33 @@ function cap(group, duck = false) {
     oval(group,fabric(0xed7120),[0,.35,.42],[.098,.035,.074]);
     return;
   }
-  oval(group,brim,[0,.26,.372],[.47,.035,.286]).rotation.x = -.06;
+  if (flat) {
+    const visor = new T.Shape();
+    visor.moveTo(-.45,.29);
+    visor.quadraticCurveTo(-.44,.61,-.35,.66);
+    visor.quadraticCurveTo(0,.72,.35,.66);
+    visor.quadraticCurveTo(.44,.61,.45,.29);
+    visor.closePath();
+    const peak = mesh(group,new T.ExtrudeGeometry(visor,{
+      depth:.026, bevelSize:.022, bevelThickness:.008, bevelSegments:1, curveSegments:7,
+    }),brim,0,.249,0);
+    peak.rotation.x = Math.PI/2;
+  } else {
+    oval(group,brim,[0,.26,backwards ? -.36 : .372],[.47,.035,.286])
+      .rotation.x = backwards ? .08 : -.06;
+  }
   oval(group,brim,[0,.581,0],[.055,.023,.055]);
   for (const side of [-1,1]) {
     tube(group,brim,.006,[[side*.29,.26,.345],[side*.235,.434,.305],
       [side*.115,.547,.16],[0,.58,0]]);
   }
+  if (backwards) {
+    // Visible adjustment strap and compact buckle at the front.
+    tube(group,brim,.023,[[-.19,.278,.394],[0,.278,.431],[.19,.278,.394]]);
+    oval(group,fabric(0xde7755),[.09,.278,.426],[.045,.027,.015]);
+    return;
+  }
+  if (flat) return;
   const badge = mesh(group,new T.CircleGeometry(.076,26),white,0,.391,.397);
   badge.rotation.x = -.46;
   tube(group,brim,.012,[[-.04,.396,.416],[0,.362,.425],[.04,.413,.4]]);
@@ -271,6 +339,88 @@ function necklace(group) {
     .scale.set(.81,.81,.72);
 }
 
+function bucket(group) {
+  const green = fabric(0x198347), underside = fabric(0x0b5535);
+  knit(group,green,[
+    [.195,.61,.50],[.23,.593,.485],[.305,.515,.427],[.46,.447,.373],
+    [.516,.381,.312],[.522,.28,.229],[.522,0,0],
+  ],0,.018);
+  knit(group,underside,[[.21,.46,.36],[.188,.606,.497],[.195,.612,.501]],
+    0,.018);
+  knit(group,fabric(0xf4ce42),[[.296,.522,.433],[.313,.515,.431],
+    [.345,.5,.418],[.355,.495,.414]],0,.018);
+}
+
+function chain(group, color) {
+  const metal = new T.MeshStandardMaterial({color,metalness:.72,roughness:.27});
+  const count = 38, link = new T.TorusGeometry(.042,.011,6,12);
+  const geometry = [];
+  const tangent = new T.Vector3();
+  const up = new T.Vector3(0,1,0);
+  const position = a => {
+    const front = Math.cos(a);
+    return new T.Vector3((.46+.08*front)*Math.sin(a),.401-.178*front,
+      (.36+.139*Math.max(0,front))*front);
+  };
+  for (let i=0; i<count; i++) {
+    const a = i*2*Math.PI/count;
+    tangent.subVectors(position(a+.01),position(a-.01)).normalize();
+    const across = new T.Vector3().crossVectors(up,tangent).normalize();
+    const height = new T.Vector3().crossVectors(tangent,across);
+    const transform = new T.Matrix4().makeBasis(tangent,height,across)
+      .multiply(new T.Matrix4().makeRotationX(i%2 ? .97 : -.29))
+      .scale(new T.Vector3(1.35,.73,1)).setPosition(position(a));
+    geometry.push(link.clone().applyMatrix4(transform));
+  }
+  mesh(group,mergeGeometries(geometry),metal);
+}
+
+function santaHat(group) {
+  const velvet = fabric(0xca2134), fur = fabric(0xfff5e7);
+  knit(group,velvet,[
+    [.277,.50,.42],[.38,.482,.393],[.48,.42,.338,.004,.029],
+    [.59,.326,.259,.008,.08],[.679,.219,.18,.012,.168],
+    [.721,.128,.107,.016,.258],[.702,.077,.069,.027,.375],
+    [.646,.046,.048,.058,.451],[.61,0,0,.073,.47],
+  ],18);
+  knit(group,fur,[[.225,.45,.365],[.217,.509,.424],[.247,.539,.451],
+    [.313,.525,.435],[.352,.487,.4],[.338,.466,.379]],26);
+  oval(group,fur,[.47,.598,.073],[.107,.103,.101]);
+}
+
+function antlers(group) {
+  const leather = fabric(0x4d291e), wood = fabric(0xa97448), tip = fabric(0xd49c63);
+  knit(group,leather,[[.235,.479,.393],[.253,.517,.432],[.285,.509,.43],
+    [.303,.476,.4]],0,.022);
+  const rack = new T.Group();
+  rack.scale.y = .85;
+  rack.position.y = .042;
+  group.add(rack);
+  for (const side of [-1,1]) {
+    const branch = (radius,points) => tube(rack,wood,radius,
+      points.map(([x,y,z]) => [x*side,y,z]));
+    branch(.042,[[.36,.276,.06],[.44,.43,.049],[.55,.59,.028],[.65,.74,-.045]]);
+    branch(.032,[[.488,.51,.041],[.387,.603,.069],[.351,.718,.038]]);
+    branch(.026,[[.568,.623,.015],[.526,.716,.058],[.493,.806,.06]]);
+    for (const [x,y,z,r] of [[.65,.74,-.045,.041],[.351,.718,.038,.032],[.493,.806,.06,.026]]) {
+      oval(rack,tip,[x*side,y,z],[r,r*1.19,r]);
+    }
+  }
+}
+
+function beard(group) {
+  const cream = fabric(0xf3e9db), soft = fabric(0xfff9f0);
+  // A cupped profile hugs the cheeks and leaves the beak and eyes uncovered.
+  oval(group,cream,[0,-.301,.405],[.322,.188,.147]);
+  for (const side of [-1,1]) {
+    oval(group,soft,[.229*side,-.241,.432],[.131,.103,.083]).rotation.z = side*.34;
+    oval(group,soft,[.175*side,-.339,.472],[.124,.133,.077]).rotation.z = -side*.32;
+    oval(group,cream,[.094*side,-.403,.475],[.102,.131,.074]).rotation.z = -side*.23;
+    oval(group,soft,[.097*side,-.197,.51],[.129,.055,.062]).rotation.z = side*.22;
+  }
+  oval(group,soft,[0,-.429,.485],[.111,.123,.078]);
+}
+
 // One local factory per known item. No server-supplied paths or executable code.
 const items = new Map([
   ['pink_beanie', {slot:'head', build:beanie}],
@@ -288,6 +438,18 @@ const items = new Map([
   ['bow_tie', {slot:'neck', build:g => bow(g,true)}],
   ['heart_necklace', {slot:'neck', build:necklace}],
   ['rainbow_scarf', {slot:'neck', build:g => scarf(g,0x8153cc,0xf2426f,true)}],
+  ['mirrored_glasses', {slot:'face', build:g => sunglasses(g,'mirror')}],
+  ['sport_glasses', {slot:'face', build:g => sunglasses(g,'sport')}],
+  ['gold_chain', {slot:'neck', build:g => chain(g,0xffca56)}],
+  ['silver_chain', {slot:'neck', build:g => chain(g,0xd2e2ee)}],
+  ['black_flat_cap', {slot:'head', build:g => cap(g,false,'black')}],
+  ['red_backward_cap', {slot:'head', build:g => cap(g,false,'red')}],
+  ['brazil_bucket_hat', {slot:'head', build:bucket}],
+  ['black_beanie', {slot:'head', build:g => beanie(g,0x191b24,0x2b2f39,false)}],
+  ['dark_plaid_scarf', {slot:'neck', build:g => scarf(g,0x242733,0x333947,false,true)}],
+  ['santa_hat', {slot:'head', build:santaHat}],
+  ['reindeer_antlers', {slot:'head', build:antlers}],
+  ['santa_beard', {slot:'beard', build:beard}],
 ]);
 
 // The undecorated model defines the baseline. Leave room for the pom even
@@ -307,7 +469,7 @@ function batchFabric(group) {
   group.traverse(part => {
     const m = part.material;
     if (part.isMesh && m.isMeshStandardMaterial && m.roughness === .92 &&
-        !m.transparent && m.side === T.FrontSide && part.matrixWorld.determinant() > 0) {
+        !m.map && !m.transparent && m.side === T.FrontSide && part.matrixWorld.determinant() > 0) {
       parts.push(part);
     }
   });
@@ -324,14 +486,16 @@ function batchFabric(group) {
   });
   const combined = mergeGeometries(geometries);
   if (!combined) return;
+  const originals = new Set(parts.flatMap(part => [part.geometry, part.material]));
   for (const part of parts) part.removeFromParent();
+  for (const original of originals) original.dispose();
   const material = fabric(0xffffff);
   material.vertexColors = true;
   mesh(group, combined, material);
 }
 
 export function wardrobe(model) {
-  const slots = {head:'Head', face:'Head', neck:'Body'};
+  const slots = {head:'Head', face:'Head', neck:'Body', beard:'Head'};
   const attached = new Map();
   // Bounded to one recently removed item per slot for A/B previews.
   const spare = new Map();
@@ -352,7 +516,9 @@ export function wardrobe(model) {
         if (evicted) {
           const resources = new Set();
           evicted.group.traverse(part => {
-            if (part.isMesh) resources.add(part.geometry).add(part.material);
+            if (!part.isMesh) return;
+            resources.add(part.geometry).add(part.material);
+            if (part.material.map) resources.add(part.material.map);
           });
           for (const resource of resources) resource.dispose();
         }

@@ -25,6 +25,18 @@ const _accessorySlots = {
   'bow_tie': 'neck',
   'heart_necklace': 'neck',
   'rainbow_scarf': 'neck',
+  'mirrored_glasses': 'face',
+  'sport_glasses': 'face',
+  'gold_chain': 'neck',
+  'silver_chain': 'neck',
+  'black_flat_cap': 'head',
+  'red_backward_cap': 'head',
+  'brazil_bucket_hat': 'head',
+  'black_beanie': 'head',
+  'dark_plaid_scarf': 'neck',
+  'santa_hat': 'head',
+  'reindeer_antlers': 'head',
+  'santa_beard': 'beard',
 };
 
 bool _canRender(Cosmetic item) => _accessorySlots[item.id] == item.category;
@@ -53,7 +65,12 @@ class MascotShopPage extends ConsumerWidget {
   }
 }
 
-const _categories = {'head': 'Cabeça', 'face': 'Rosto', 'neck': 'Pescoço'};
+const _categories = {
+  'head': 'Cabeça',
+  'face': 'Rosto',
+  'neck': 'Pescoço',
+  'beard': 'Barba',
+};
 
 enum _Section { shop, wardrobe }
 

@@ -74,7 +74,7 @@ void main() {
         'portrait': base64Encode(
           args['p_handle'] == 'bad' ? Uint8List(1) : bytes,
         ),
-        'equipment': {'head': 'pink_beanie'},
+        'equipment': {'head': 'santa_hat', 'beard': 'santa_beard'},
       };
     });
     await repo.join(
@@ -110,7 +110,7 @@ void main() {
           case 'community_profile':
             return {
               'nickname': 'Sol',
-              'equipment': {'head': 'pink_beanie'},
+              'equipment': {'head': 'santa_hat', 'beard': 'santa_beard'},
             };
           case 'community_report':
             expect(args, {'p_handle': 'Sol', 'p_reason': 'minor'});
@@ -138,12 +138,18 @@ void main() {
       expect(find.byType(Mascot3dView), findsNothing);
       await tap(tester, 'Sol');
       expect(tester.widget<Mascot3dView>(find.byType(Mascot3dView)).equipment, {
-        'head': 'pink_beanie',
+        'head': 'santa_hat',
+        'beard': 'santa_beard',
       });
       expect(find.text('XP semanal'), findsOneWidget);
       expect(find.text('15'), findsOneWidget);
-      expect(find.text('Peça equipada'), findsOneWidget);
+      expect(find.text('Peças equipadas'), findsOneWidget);
       expect(find.bySemanticsLabel('Foto do participante'), findsNothing);
+      await tester.scrollUntilVisible(
+        find.text('Denunciar'),
+        180,
+        scrollable: find.byType(Scrollable).last,
+      );
       await tap(tester, 'Denunciar');
       await tap(tester, 'Possível menor de idade');
       await tester.pump(const Duration(seconds: 4));
