@@ -6,7 +6,7 @@ Base `5d6588f` na branch `feature/gamification`. Android API 36 em emulador, bui
 
 | Gravidade | Evidência e ação necessária |
 | --- | --- |
-| Crítica | Após logout, o mesmo token recebeu 403 em Auth e 200 em `gamification_sync`. O cliente agora consulta Auth e renova credenciais expiradas. Clientes antigos continuam expostos à janela de validade do JWT. A migration local `202612150003_active_sessions.sql` exige sessão ativa nas RPCs, perfis e avatares. Antes de publicar, conferir backup e lote no dry-run, obter autorização, aplicar apenas essa versão e repetir os testes de revogação com Auth e Storage reais. |
+| Crítica | A migration `202612150003_active_sessions.sql` foi aplicada isoladamente. A revogação passou no Auth, nas RPCs e na leitura de perfil. Uma leitura repetida da URL privada de um avatar ainda teve sucesso após o logout. A causa no Storage segue em aberto. |
 | Alta | Cadastro e recuperação retornaram `email_address_invalid` para endereços reservados. Validar entrega, confirmação, PKCE, troca de senha, links expirados e reutilizados com caixa de teste controlada. Homologar OAuth Google e Apple. O handler de exclusão ainda retorna 409 para contas Apple. Concluir a revogação Apple antes de disponibilizar esse login. |
 | Alta | Conferir os produtos, preços localizados, elegibilidade, compra, restauração, renovação, cancelamento e perda de acesso no sandbox RevenueCat das duas lojas. Revisar assinatura do binário, links de retorno e distribuição interna no Play e TestFlight. |
 | Alta | Revisar política publicada e declarações de dados das lojas para jornada opcional, perfil público, retenção, exclusão, cópias locais e backups. Confirmar operação de revisão das fotos, denúncias, suspensões, recurso e proteção de menores. O filtro de nomes tem cobertura parcial e a idade é autodeclarada. |
@@ -20,3 +20,11 @@ Base `5d6588f` na branch `feature/gamification`. Android API 36 em emulador, bui
 - As duas contas foram excluídas. Quinze verificações de limpeza confirmaram ausência de dados das contas em Auth, perfis, jornada, gamificação, comunidade e avatares. Os eventos de atividade seguem declarados pelo cliente e sujeitos aos limites do servidor.
 - Em uma amostra de rolagem da loja, `dumpsys gfxinfo` reportou 95 de 267 quadros com atraso e p95 de 53 ms. O processo do app registrou PSS de aproximadamente 485 MiB. Esses números incluem o custo de Debug e da emulação. Falta medir uma sessão longa e comparar com o orçamento de quadro dos dispositivos físicos.
 - Passaram `flutter analyze`, 285 testes Flutter, cinco verificações 3D, `git diff --check` e a suíte SQL em PostgreSQL 16 descartável. A renovação por expiração foi exercitada com o SDK e servidor HTTP local. A revogação foi exercitada no Supabase real. O banco local simula Auth e Storage.
+
+## Homologação remota de sessões
+
+O dry-run listou apenas `202612150003_active_sessions.sql`. O dry-run posterior confirmou que o banco estava atualizado. A alteração seguiu a [checagem de sessão ativa documentada pelo Supabase](https://supabase.com/docs/guides/auth/sessions#how-to-ensure-an-access-token-jwt-cannot-be-used-after-a-user-signs-out).
+
+Em contas temporárias, passaram a renovação de credenciais, a leitura de carteira e histórico, a compra e equipagem, a sincronização da jornada, os perfis e as operações de comunidade. A conta B teve acesso negado ao perfil, à jornada e ao avatar privado da conta A. Após logout de A, o Auth negou o token e a renovação, as RPCs testadas retornaram 403 e a consulta de perfil retornou zero linhas.
+
+A homologação foi interrompida quando o endpoint do Storage aceitou a leitura repetida do avatar de A com a sessão revogada. O teste usou a mesma URL que havia sido consultada antes do logout. Ainda falta distinguir reaproveitamento de resposta em cache de acesso direto no Storage. As duas contas e os registros de teste foram removidos.
