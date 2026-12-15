@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -23,13 +22,10 @@ class MemoryPuzzle extends StatefulWidget {
 
 class _MemoryPuzzleState extends State<MemoryPuzzle> {
   late MemoryRound _round = _newRound();
-  int get _pairs => widget.levelIndex == null
-      ? 8
-      : [3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8][widget.levelIndex!];
-  MemoryRound _newRound() => MemoryRound(
-    pairs: _pairs,
-    random: widget.levelIndex == null ? null : Random(73 + widget.levelIndex!),
-  );
+  int get _pairs => _round.cards.length ~/ 2;
+  MemoryRound _newRound() => widget.levelIndex == null
+      ? MemoryRound()
+      : MemoryRound.at(widget.levelIndex!);
   Timer? _hide;
   Timer? _finish;
   static const _icons = [

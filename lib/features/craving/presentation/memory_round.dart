@@ -8,6 +8,20 @@ class MemoryRound {
           ..shuffle(random),
       );
 
+  MemoryRound._(this.cards);
+
+  factory MemoryRound.at(int index) {
+    if (index < 12) {
+      return MemoryRound(pairs: 3 + index ~/ 2, random: Random(73 + index));
+    }
+    // Alternate board sizes and cycle the symbol window before repeating it.
+    final pairs = const [4, 6, 5, 7][index % 4];
+    final offset = (index ~/ 4 + index % 4 * 3) % 8;
+    final deck = List.generate(pairs * 2, (i) => (offset + i ~/ 2) % 8)
+      ..shuffle(Random(73 + index));
+    return MemoryRound._(List.unmodifiable(deck));
+  }
+
   final List<int> cards;
   final Set<int> matched = {};
   int? first;
