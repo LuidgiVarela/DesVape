@@ -1,8 +1,35 @@
+import 'package:desvape/features/distractions/domain/details_game.dart';
 import 'package:desvape/features/craving/presentation/memory_round.dart';
 import 'package:desvape/features/distractions/domain/paths_game.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('details rotate subsets and keep hit boxes on the rendered objects', () {
+    final recent = <String>[];
+    for (var i = 0; i < 500; i++) {
+      final scene = DetailScenes.at(i);
+      final game = DetailsGame(scene);
+      final ids = scene.targets.map((t) => t.id).toList()..sort();
+      final key = '${scene.id}-${scene.mirrored}-$ids';
+      expect(recent, isNot(contains(key)));
+      recent.add(key);
+      if (recent.length > 30) recent.removeAt(0);
+      for (final t in scene.targets) {
+        final original = DetailScenes.all[i % 8].targets.singleWhere(
+          (o) => o.id == t.id,
+        );
+        final x = original.x + original.width / 2;
+        expect(
+          game.tap(
+            scene.mirrored ? 1 - x : x,
+            original.y + original.height / 2,
+          ),
+          t.id,
+        );
+      }
+      expect(game.solved, isTrue);
+    }
+  });
   test(
     'garden decks are repeatable, varied and have exactly two of each symbol',
     () {

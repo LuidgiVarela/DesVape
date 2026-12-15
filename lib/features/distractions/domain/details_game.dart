@@ -1,3 +1,5 @@
+import 'dart:math';
+
 class SceneTarget {
   const SceneTarget(this.id, this.x, this.y, this.width, this.height);
   final String id;
@@ -7,12 +9,34 @@ class SceneTarget {
 }
 
 class DetailScene {
-  const DetailScene(this.id, this.asset, this.targets);
+  const DetailScene(this.id, this.asset, this.targets, {this.mirrored = false});
+  final bool mirrored;
   final String id, asset;
   final List<SceneTarget> targets;
 }
 
 abstract final class DetailScenes {
+  static DetailScene at(int index) {
+    if (index < all.length) return all[index];
+    final base = all[index % all.length];
+    final cycle = index ~/ all.length;
+    final mirrored = cycle.isOdd;
+    // Rotate the omitted object and vary which other object is omitted.
+    final offset = (cycle + index % all.length) % base.targets.length;
+    final count = 3 + (cycle ~/ 5 + index % all.length) % 2;
+    final targets = <SceneTarget>[];
+    for (var i = 0; i < count; i++) {
+      final t = base.targets[(offset + i) % base.targets.length];
+      targets.add(
+        mirrored
+            ? SceneTarget(t.id, 1 - t.x - t.width, t.y, t.width, t.height)
+            : t,
+      );
+    }
+    targets.shuffle(Random(index));
+    return DetailScene(base.id, base.asset, targets, mirrored: mirrored);
+  }
+
   // Normalized image coordinates, measured on the bundled, uncropped square assets.
   static const all = [
     DetailScene('garden', 'assets/activities/garden.png', [

@@ -16,7 +16,7 @@ class DetailsPuzzle extends StatefulWidget {
 }
 
 class _DetailsPuzzleState extends State<DetailsPuzzle> {
-  late final game = DetailsGame(DetailScenes.all[widget.level]);
+  late final game = DetailsGame(DetailScenes.at(widget.level));
   final _transform = TransformationController();
   SceneTarget? _hint;
   Timer? _hide, _finish;
@@ -68,12 +68,15 @@ class _DetailsPuzzleState extends State<DetailsPuzzle> {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      Image.asset(
-                        game.scene.asset,
-                        fit: BoxFit.fill,
-                        semanticLabel: s.detailsSceneLabel,
-                        errorBuilder: (_, _, _) =>
-                            Center(child: Text(s.activityAssetError)),
+                      Transform.flip(
+                        flipX: game.scene.mirrored,
+                        child: Image.asset(
+                          game.scene.asset,
+                          fit: BoxFit.fill,
+                          semanticLabel: s.detailsSceneLabel,
+                          errorBuilder: (_, _, _) =>
+                              Center(child: Text(s.activityAssetError)),
+                        ),
                       ),
                       for (final target in game.scene.targets)
                         if (game.found.contains(target.id) || _hint == target)
