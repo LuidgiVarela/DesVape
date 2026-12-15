@@ -79,3 +79,7 @@ begin
   end if;
 end;
 $$;
+
+-- Other suites check the exact production catalog in the same sandbox.
+delete from auth.users where id = '00000000-0000-4000-8000-000000000003';
+delete from gamification.catalog where item_id in ('one','two','three');

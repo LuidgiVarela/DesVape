@@ -38,9 +38,14 @@ try {
     Invoke-GamificationSql (Join-Path $migrations '202612130004_gamification_daily_missions.sql')
     Invoke-GamificationSql (Join-Path $tests 'daily_missions.sql')
     Invoke-GamificationSql (Join-Path $migrations '202612130005_gamification_accessories.sql')
-    Invoke-GamificationSql (Join-Path $tests 'accessories.sql')
     Invoke-GamificationSql (Join-Path $migrations '202612130006_journey_sync.sql')
+    Invoke-GamificationSql (Join-Path $migrations '202612140001_community.sql')
+    Invoke-GamificationSql (Join-Path $migrations '202612140002_community_name_normalization.sql')
+    Invoke-GamificationSql (Join-Path $migrations '202612150001_continuous_puzzles.sql')
+    Invoke-GamificationSql (Join-Path $migrations '202612150002_gamification_catalog_expansion.sql')
+    Invoke-GamificationSql (Join-Path $tests 'accessories.sql')
     Invoke-GamificationSql (Join-Path $tests '../journey_sync.sql')
+    Invoke-GamificationSql (Join-Path $tests '../community.sql')
 } finally {
     docker stop --timeout 3 $instance | Out-Null
     if ($LASTEXITCODE -ne 0) { Write-Warning "Check disposable container $instance" }
