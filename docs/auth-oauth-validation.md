@@ -41,3 +41,23 @@ flutter run --debug --dart-define-from-file=config/local.json
 ```
 
 Testar com usuário Google de teste: consentimento → retorno ao app → conferir provider Google em Supabase Users → sair → entrar novamente e verificar mesmo UID/jornada. Testar fechar navegador, negar consentimento, offline, deep links de confirmação/reset, botão/gesto voltar e light/dark. Apple oficial continua pendente, sem credenciais inventadas.
+
+## Validação no Windows em 15/12/2026
+
+- Build Debug instalado no Android. O app abriu a página real do Google. Um callback de erro simulado voltou ao app, exibiu a falha e liberou nova tentativa. O Android abriu apenas os caminhos `/callback` e `/reset-password` nos testes de resolução.
+- O projeto exige confirmação por e-mail e autoriza os dois callbacks do app. No Supabase real, contas temporárias passaram por alteração de senha, renovação, logout, rejeição do token revogado e exclusão. Quinze verificações de limpeza passaram.
+- Os links gerados pela API administrativa para uma conta descartável também passaram na confirmação, na redefinição, na rejeição do reuso e na rejeição do prazo vencido. Esse teste usou a API de verificação diretamente e não envolveu envio de e-mail nem o callback PKCE do app. A conta foi removida.
+- Passaram 24 testes Flutter direcionados, `flutter analyze` e `git diff --check`.
+- A entrega de confirmação e recuperação a uma caixa acessível, o retorno desses links via PKCE e o consentimento Google com sessão no app dependem de interação. Abra os links no mesmo Android que iniciou o fluxo. Use uma conta descartável. Caso o projeto use o SMTP padrão, use um endereço autorizado da equipe e respeite os limites de envio. [Regras de entrega do Supabase](https://supabase.com/docs/guides/auth/auth-smtp)
+
+### Continuação no Mac
+
+Use o mesmo Flutter estável do Windows, com a versão mínima do `pubspec.yaml`, Xcode com runtime iOS e um checkout que inclua os checkpoints locais. Recrie o `config/local.json` ignorado pelo Git a partir das chaves públicas e flags do projeto. Abra `ios/Runner.xcworkspace` para configurar Team e provisioning do Runner e da extensão Quick Access. O app tem deployment target iOS 15 e a extensão iOS 17. Consulte [o guia do ambiente](windows-development-setup.md).
+
+```sh
+flutter doctor -v
+flutter pub get
+flutter run -d <id-do-iphone> --debug --dart-define-from-file=config/local.json
+```
+
+No iPhone, confirme callbacks com o app aberto e encerrado, retorno do Safari, persistência e renovação via Keychain, cancelamento e repetição de links, logout e exclusão. Para Sign in with Apple, teste capability e provisioning, nonce e retorno da Apple. A revogação da autorização Apple no servidor é pendência para liberar a exclusão dessa modalidade. Consulte [a configuração de serviços](prelaunch-services.md).

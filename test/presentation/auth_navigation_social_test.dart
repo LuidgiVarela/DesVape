@@ -116,6 +116,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(router.routeInformationProvider.value.uri.path, '/acesso');
   });
+  testWidgets('early Google callback error leaves retry enabled', (
+    tester,
+  ) async {
+    final repo = PendingGoogle();
+    await start(tester, repo);
+    await tester.tap(find.text('Continuar com Google'));
+    await tester.pump();
+    repo.events.addError(const AuthException('expired', code: 'otp_expired'));
+    await tester.pump();
+    repo.launched.complete();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('validar o retorno'), findsOneWidget);
+    expect(find.textContaining('Conclua o acesso no navegador'), findsNothing);
+    expect(
+      tester
+          .widget<SocialSignInButton>(find.byType(SocialSignInButton))
+          .onPressed,
+      isNotNull,
+    );
+  });
   for (final dark in [false, true]) {
     testWidgets(
       'social loading and waiting prevent duplicate launch; theme dark=$dark',

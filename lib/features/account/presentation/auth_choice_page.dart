@@ -29,6 +29,7 @@ class _AuthChoicePageState extends ConsumerState<AuthChoicePage> {
       await ref.read(accountProvider.notifier).signInProvider(provider);
       if (mounted &&
           !ref.read(accountProvider).signedIn &&
+          !ref.read(accountProvider).linkError &&
           provider == SocialProvider.google) {
         setState(() {
           _waitingForGoogle = true;
