@@ -29,6 +29,7 @@ class SupabaseProfileRemote implements ProfileRemote {
         .select('display_name, avatar_path')
         .eq('id', owner)
         .maybeSingle();
+    _checkOwner();
     final metadata = client.auth.currentUser?.userMetadata;
     final suggested = metadata?['full_name'] ?? metadata?['name'];
     final fallbackName = suggested is String ? suggested.trim() : '';
@@ -37,7 +38,18 @@ class SupabaseProfileRemote implements ProfileRemote {
     Uint8List? photo;
     if (path != null && path.startsWith('$owner/')) {
       _checkOwner();
-      photo = await client.storage.from('avatars').download(path);
+      final response = await client.functions.invoke(
+        'private-avatar',
+        headers: {'X-Avatar-Path': path},
+      );
+      final bytes = response.data;
+      if (response.status != 200 ||
+          bytes is! Uint8List ||
+          bytes.isEmpty ||
+          bytes.length > 2 * 1024 * 1024) {
+        throw StateError('Invalid private avatar response');
+      }
+      photo = bytes;
     }
     _checkOwner();
     return AccountProfile(
@@ -77,7 +89,10 @@ class SupabaseProfileRemote implements ProfileRemote {
         .uploadBinary(
           path,
           bytes,
-          fileOptions: const FileOptions(contentType: 'image/png'),
+          fileOptions: const FileOptions(
+            contentType: 'image/png',
+            cacheControl: '0',
+          ),
         );
     try {
       _checkOwner();

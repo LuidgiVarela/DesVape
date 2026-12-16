@@ -22,7 +22,11 @@ end;
 $$;
 create trigger mock_session after insert on auth.users for each row execute function auth.mock_session();
 create schema storage;
-create table storage.objects(bucket_id text);
+create table storage.objects(bucket_id text, name text);
+create function storage.allow_only_operation(expected text) returns boolean
+language sql stable as $$
+  select current_setting('storage.operation', true) = expected
+$$;
 grant usage on schema storage to authenticated;
 grant select on storage.objects, public.profiles to authenticated;
 alter table storage.objects enable row level security;
