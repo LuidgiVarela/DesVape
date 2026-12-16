@@ -50,6 +50,14 @@ Testar com usuário Google de teste: consentimento → retorno ao app → confer
 - Passaram 24 testes Flutter direcionados, `flutter analyze` e `git diff --check`.
 - A entrega de confirmação e recuperação a uma caixa acessível, o retorno desses links via PKCE e o consentimento Google com sessão no app dependem de interação. Abra os links no mesmo Android que iniciou o fluxo. Use uma conta descartável. Caso o projeto use o SMTP padrão, use um endereço autorizado da equipe e respeite os limites de envio. [Regras de entrega do Supabase](https://supabase.com/docs/guides/auth/auth-smtp)
 
+### Incidente de retorno do Google
+
+O navegador recebeu `invalid_request`, `bad_oauth_state` e `OAuth state has expired`. O estado expirado impediu o Supabase de recuperar o deep link daquela tentativa. O retorno com erro usou a Site URL, então configurada em `http://localhost:3000`. Uma tentativa nova, iniciada no app, retornou ao onboarding. [Implementação do callback no Supabase Auth](https://github.com/supabase/auth/blob/master/internal/api/external.go)
+
+A configuração autorizada mudou somente `auth.site_url` para `https://luidgivarela.github.io/desvape-legal/`. O retorno com erro agora aponta para essa página HTTPS, que respondeu com HTTP 200. O Google continua recebendo o callback HTTPS do Supabase, e um fluxo novo registra `br.com.desvape.desvape://auth/callback` como destino no app. Os callbacks de login e recuperação permanecem na lista autorizada. Se a tentativa expirar, volte ao DesVape e inicie outra pelo botão do Google. [Política de URLs de redirecionamento](https://supabase.com/docs/guides/auth/redirect-urls)
+
+Após a alteração, um novo login Google em um perfil temporário do Android retornou ao onboarding do DesVape. O perfil original do emulador foi preservado.
+
 ### Continuação no Mac
 
 Use o mesmo Flutter estável do Windows, com a versão mínima do `pubspec.yaml`, Xcode com runtime iOS e um checkout que inclua os checkpoints locais. Recrie o `config/local.json` ignorado pelo Git a partir das chaves públicas e flags do projeto. Abra `ios/Runner.xcworkspace` para configurar Team e provisioning do Runner e da extensão Quick Access. O app tem deployment target iOS 15 e a extensão iOS 17. Consulte [o guia do ambiente](windows-development-setup.md).
