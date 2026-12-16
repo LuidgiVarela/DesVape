@@ -6,7 +6,7 @@ Base `5d6588f` na branch `feature/gamification`. Android API 36 em emulador, bui
 
 | Gravidade | Evidência e ação necessária |
 | --- | --- |
-| Crítica | A migration `202612150003_active_sessions.sql` foi aplicada isoladamente. A revogação passou no Auth, nas RPCs e na leitura de perfil. Uma leitura repetida da URL privada de um avatar ainda teve sucesso após o logout. A CDN devolveu a cópia anterior. A correção local exige publicação coordenada da função, do app e da política de Storage. |
+| Resolvida | A migration `202612150003_active_sessions.sql` foi aplicada isoladamente. A revogação passou no Auth, nas RPCs e na leitura de perfil. Uma leitura repetida da URL privada de um avatar ainda teve sucesso após o logout. A CDN devolveu a cópia anterior. A função e as novas políticas foram homologadas. A troca do avatar de teste invalidou as URLs antigas após a propagação da CDN. |
 | Alta | Cadastro e recuperação retornaram `email_address_invalid` para endereços reservados. Validar entrega, confirmação, PKCE, troca de senha, links expirados e reutilizados com caixa de teste controlada. Homologar OAuth Google e Apple. O handler de exclusão ainda retorna 409 para contas Apple. Concluir a revogação Apple antes de disponibilizar esse login. |
 | Alta | Conferir os produtos, preços localizados, elegibilidade, compra, restauração, renovação, cancelamento e perda de acesso no sandbox RevenueCat das duas lojas. Revisar assinatura do binário, links de retorno e distribuição interna no Play e TestFlight. |
 | Alta | Revisar política publicada e declarações de dados das lojas para jornada opcional, perfil público, retenção, exclusão, cópias locais e backups. Confirmar operação de revisão das fotos, denúncias, suspensões, recurso e proteção de menores. O filtro de nomes tem cobertura parcial e a idade é autodeclarada. |
@@ -33,9 +33,12 @@ Com contas temporárias e sem cache HTTP local, a URL autenticada já lida devol
 
 A função `private-avatar` autentica o titular, consulta o perfil sob RLS, baixa apenas o PNG atual e confere o perfil novamente antes de devolver os bytes com `no-store`. A miniatura moderada da comunidade continua separada. O teste local do handler usou Auth, perfis e Storage reais com uma segunda sessão do titular no download interno. A suíte SQL simula as [operações de Storage](https://supabase.com/docs/guides/storage/security/permissions). As contas de teste foram excluídas.
 
-### Publicação pendente de autorização
+### Implantação homologada
 
-1. Publicar `private-avatar` e verificar o gateway com o JWT do app, resposta binária, troca de foto, logout e exclusão em contas temporárias. Não registrar caminhos, imagens ou tokens.
-2. Atualizar os clientes antes de retirar a leitura direta. Versões antigas perderão o download. O cliente novo não recorre ao Storage se a função estiver indisponível.
-3. Conferir no dry-run somente `202612150004_private_avatar_reads.sql` e aplicar após autorização. Validar upload novo e remoção pelo SDK, bloqueio de downloads diretos, listagens e assinaturas, e continuidade da moderação.
-4. A política não revoga links assinados já emitidos nem apaga entradas antigas da CDN. Antes de encerrar o incidente, verificar URLs anteriores e a invalidação do cache. Para links ainda válidos, migrar os objetos afetados para novas chaves com verificação da cópia e do perfil antes de excluir os originais e confirmar a propagação. Não há como recolher cópias já baixadas.
+Antes da implantação, o bucket de avatares estava vazio e nenhum perfil apontava para uma foto. A função foi publicada primeiro. O SDK Flutter autenticou, enviou e leu a foto, atualizou o perfil e renovou a sessão no Supabase real. A função devolveu os bytes com `no-store` ao titular e rejeitou outra conta, sessão ausente, revogada e sessão temporária com prazo `not_after` vencido.
+
+O dry-run listou apenas `202612150004_private_avatar_reads.sql`. Após a aplicação, o histórico coincidiu com o local e o novo dry-run ficou vazio. O SDK voltou a passar com troca de avatar. O Storage negou downloads diretos inéditos e novas assinaturas. Listagens do cliente não expuseram objetos. A impressão digital das definições verificadas, excluídas as duas novas políticas, permaneceu igual. Carteira, jornada, isolamento de perfis e aprovação e retirada da miniatura na comunidade passaram.
+
+Os testes aqueceram as URLs autenticadas e uma URL assinada antes do corte. Após substituir a foto de teste, uma leitura antiga ainda retornou 200 durante a propagação. No teste seguinte, as duas rotas autenticadas e a assinada retornaram 400 com `BYPASS`, ainda dentro da validade original do link assinado. As duas contas temporárias foram excluídas. As 15 verificações de limpeza passaram e a leitura com a conta excluída falhou pela função e pelo Storage. O bucket e a quantidade de perfis com foto voltaram a zero.
+
+O cliente atualizado foi validado via SDK Flutter. Builds anteriores que baixam diretamente do Storage precisam de atualização para carregar fotos. Nenhum binário de loja foi publicado nesta implantação.
