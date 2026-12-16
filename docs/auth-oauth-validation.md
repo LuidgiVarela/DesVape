@@ -48,7 +48,7 @@ Testar com usuário Google de teste: consentimento → retorno ao app → confer
 - O projeto exige confirmação por e-mail e autoriza os dois callbacks do app. No Supabase real, contas temporárias passaram por alteração de senha, renovação, logout, rejeição do token revogado e exclusão. Quinze verificações de limpeza passaram.
 - Os links gerados pela API administrativa para uma conta descartável também passaram na confirmação, na redefinição, na rejeição do reuso e na rejeição do prazo vencido. Esse teste usou a API de verificação diretamente e não envolveu envio de e-mail nem o callback PKCE do app. A conta foi removida.
 - Passaram 24 testes Flutter direcionados, `flutter analyze` e `git diff --check`.
-- A entrega de confirmação e recuperação a uma caixa acessível, o retorno desses links via PKCE e o consentimento Google com sessão no app dependem de interação. Abra os links no mesmo Android que iniciou o fluxo. Use uma conta descartável. Caso o projeto use o SMTP padrão, use um endereço autorizado da equipe e respeite os limites de envio. [Regras de entrega do Supabase](https://supabase.com/docs/guides/auth/auth-smtp)
+- A entrega real dos e-mails e seu retorno via PKCE seguem pendentes. O proprietário confirmou pessoalmente o login Google e o retorno automático ao DesVape no Android, encerrando a homologação desse fluxo.
 
 ### Incidente de retorno do Google
 
@@ -57,6 +57,12 @@ O navegador recebeu `invalid_request`, `bad_oauth_state` e `OAuth state has expi
 A configuração autorizada mudou somente `auth.site_url` para `https://luidgivarela.github.io/desvape-legal/`. O retorno com erro agora aponta para essa página HTTPS, que respondeu com HTTP 200. O Google continua recebendo o callback HTTPS do Supabase, e um fluxo novo registra `br.com.desvape.desvape://auth/callback` como destino no app. Os callbacks de login e recuperação permanecem na lista autorizada. Se a tentativa expirar, volte ao DesVape e inicie outra pelo botão do Google. [Política de URLs de redirecionamento](https://supabase.com/docs/guides/auth/redirect-urls)
 
 Após a alteração, um novo login Google em um perfil temporário do Android retornou ao onboarding do DesVape. O perfil original do emulador foi preservado.
+
+### E-mails em Android — teste pendente
+
+O formulário de cadastro abriu em um perfil isolado do Android. A rodada parou antes do envio porque não havia uma caixa de teste acessível. Nenhum cadastro ou pedido de recuperação foi disparado. A conta Google pessoal foi preservada.
+
+Para retomar, use um endereço de teste sem conta existente no DesVape. Se o projeto usar o SMTP padrão do Supabase, o endereço precisa estar autorizado pela equipe. Solicite o cadastro no app, verifique a entrega e abra o link no mesmo perfil Android para confirmar o retorno e a sessão. Depois, com a conta de teste desconectada, solicite a recuperação. Verifique a entrega, abra o link no perfil que solicitou a recuperação e confirme que o app mostra a tela de nova senha. Valide um login com a nova senha. Digite credenciais apenas no app ou no provedor de e-mail. [Regras de entrega do Supabase](https://supabase.com/docs/guides/auth/auth-smtp)
 
 ### Continuação no Mac
 
@@ -68,4 +74,4 @@ flutter pub get
 flutter run -d <id-do-iphone> --debug --dart-define-from-file=config/local.json
 ```
 
-No iPhone, confirme callbacks com o app aberto e encerrado, retorno do Safari, persistência e renovação via Keychain, cancelamento e repetição de links, logout e exclusão. Para Sign in with Apple, teste capability e provisioning, nonce e retorno da Apple. A revogação da autorização Apple no servidor é pendência para liberar a exclusão dessa modalidade. Consulte [a configuração de serviços](prelaunch-services.md).
+No iPhone, confirme a entrega e a abertura dos e-mails de cadastro e recuperação no mesmo aparelho que solicitou o envio. Valide o deep link com o app aberto e encerrado, a tela de nova senha, o retorno do Google pelo Safari e a persistência e renovação via Keychain. Exercite também cancelamento, repetição de links, logout e exclusão. Para Sign in with Apple, teste capability e provisioning, nonce e retorno da Apple. A revogação da autorização Apple no servidor é pendência para liberar a exclusão dessa modalidade. Consulte [a configuração de serviços](prelaunch-services.md).
