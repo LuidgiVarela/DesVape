@@ -10,6 +10,7 @@ import android.media.SoundPool
 import android.provider.Settings
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 
 class MainActivity : FlutterActivity() {
     private var pool: SoundPool? = null
@@ -17,9 +18,22 @@ class MainActivity : FlutterActivity() {
     private val loaded = mutableSetOf<Int>()
     private var stream = 0
     private var resumed = false
+    private var mascotAnimating = false
+    private var previousRefreshRate: Float? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "desvape/mascot_display")
+            .setMethodCallHandler { call, result ->
+                val active = call.arguments as? Boolean
+                if (call.method != "prefer60Hz" || active == null) {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                mascotAnimating = active
+                applyMascotRefreshRate()
+                result.success(null)
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "desvape/app_settings")
             .setMethodCallHandler { call, result ->
                 if (call.method == "timeZone") { result.success(java.util.TimeZone.getDefault().id); return@setMethodCallHandler }
@@ -57,7 +71,31 @@ class MainActivity : FlutterActivity() {
                 result.success(null)
             }
     }
-    override fun onResume() { super.onResume(); resumed = true }
-    override fun onPause() { resumed = false; pool?.stop(stream); super.onPause() }
+    private fun applyMascotRefreshRate() {
+        // API 34+ resolves a rate preference independently of the display mode.
+        if (Build.VERSION.SDK_INT < 34) return
+        val attributes = window.attributes
+        if (resumed && mascotAnimating) {
+            if (previousRefreshRate != null) return
+            previousRefreshRate = attributes.preferredRefreshRate
+            attributes.preferredRefreshRate = 60f
+        } else {
+            attributes.preferredRefreshRate = previousRefreshRate ?: return
+            previousRefreshRate = null
+        }
+        window.attributes = attributes
+    }
+
+    override fun onResume() {
+        super.onResume()
+        resumed = true
+        applyMascotRefreshRate()
+    }
+    override fun onPause() {
+        resumed = false
+        applyMascotRefreshRate()
+        pool?.stop(stream)
+        super.onPause()
+    }
     override fun onDestroy() { pool?.release(); pool = null; super.onDestroy() }
 }

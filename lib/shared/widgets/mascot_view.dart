@@ -23,6 +23,7 @@ class MascotView extends StatelessWidget {
     this.reaction = 0,
     this.attention = 0,
     this.interactive = false,
+    this.matchDisplayToAnimation = false,
     this.soundEnabled = true,
     this.mood = MascotMood.calm,
     this.milestones = 0,
@@ -37,6 +38,7 @@ class MascotView extends StatelessWidget {
   final int reaction;
   final int attention;
   final bool interactive;
+  final bool matchDisplayToAnimation;
   final bool soundEnabled;
   final MascotMood mood;
   final int milestones;
@@ -60,6 +62,7 @@ class MascotView extends StatelessWidget {
                 equipment: equipment,
                 attention: attention,
                 interactive: interactive,
+                matchDisplayToAnimation: matchDisplayToAnimation,
                 soundEnabled: soundEnabled,
                 mood: mood,
                 milestones: milestones,

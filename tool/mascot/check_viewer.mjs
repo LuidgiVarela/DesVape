@@ -2,10 +2,25 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 const source = (await readFile(new URL('./viewer.mjs', import.meta.url), 'utf8')).replace(/^import .*;$/gm, '');
+const room = await readFile(new URL('../../assets/mascot3d/room-environment.js', import.meta.url), 'utf8');
+const html = await readFile(new URL('../../assets/mascot3d/viewer.html', import.meta.url), 'utf8');
 let scheduled=0;
 const callbacks=[];
 const sounds=[];
 const context=vm.createContext({window:{addEventListener(){},MascotBridge:{postMessage(v){sounds.push(v);}}},document:{hidden:false,addEventListener(){}},T:{LoopOnce:2200,LoopRepeat:2201},requestAnimationFrame(fn){callbacks.push(fn);return ++scheduled;},cancelAnimationFrame(){}});
+vm.runInContext(room, context);
+const {width, height, pixels} = context.window.desvapeRoomMap;
+assert.deepEqual([width,height], [336,256]);
+const reflection = Buffer.from(pixels, 'base64');
+assert.equal(reflection.length, width*height*8, 'four half-float channels per texel');
+let hasHdr = false;
+for (let i=0; i<reflection.length; i+=2) {
+  const value = reflection.readUInt16LE(i);
+  if (value > 0x3c00 && value < 0x7c00) { hasHdr = true; break; }
+}
+assert.ok(hasHdr, 'reflection map retains values above SDR white');
+assert.ok(html.indexOf('room-environment.js') !== -1 &&
+  html.indexOf('room-environment.js') < html.indexOf('viewer.bundle.js'));
 vm.runInContext(source+`
 globalThis.plays={};
 for(const name of ['Idle','Bright','Support','Hop','Attention','Celebrate','Craving']) {

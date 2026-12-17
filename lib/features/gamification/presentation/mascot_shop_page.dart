@@ -405,6 +405,7 @@ class _Stage extends StatelessWidget {
                 child: MascotView(
                   size: 258,
                   interactive: true,
+                  matchDisplayToAnimation: true,
                   soundEnabled: false,
                   mood: MascotMood.bright,
                   milestones: reactions,

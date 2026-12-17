@@ -45,6 +45,7 @@ flutter:
     - assets/mascot3d/cosmetics/
     - assets/mascot3d/sounds/
     - assets/mascot3d/viewer.html
+    - assets/mascot3d/room-environment.js
     - assets/mascot3d/viewer.bundle.js
     - assets/mascot3d/vendor/LICENSE-three.txt
   uses-material-design: true

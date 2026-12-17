@@ -115,7 +115,7 @@ A Home renderiza uma malha **glTF 2.0 binária (GLB)** com materiais, normais, i
 ## Tecnologia e arquivos
 
 - Flutter: `MascotView` → `Mascot3dView`, via `webview_flutter 4.14.1` (WKWebView no iOS, WebView no Android).
-- WebGL2: Three.js r180, `GLTFLoader`, `RoomEnvironment`. Código vendorizado com licença MIT em `assets/mascot3d/vendor/`. Nenhum CDN ou servidor local.
+- WebGL2: Three.js r180 e `GLTFLoader`. Código vendorizado com licença MIT em `assets/mascot3d/vendor/`. O mapa de reflexos HDR 64 da `RoomEnvironment` é gerado em desenvolvimento e empacotado em `room-environment.js`, sem cálculo por WebView. Nenhum CDN ou servidor local.
 - Asset: `assets/mascot3d/companion.glb`, **66.744 bytes**, 17 meshes e 21.328 triângulos renderizados.
 - Viewer em `viewer.html` e `viewer.bundle.js` (~634 KiB), com fontes em `tool/mascot/viewer.mjs`. O app inclui a prévia transparente `companion-still.png` (576 × 576). As fontes vendor/exporter ficam fora do app.
 - Configuração única: `lib/shared/widgets/mascot_3d_config.dart` (caminhos, clips, timeout).
@@ -158,6 +158,8 @@ flutter run --dart-define-from-file=config/local.json
 ```
 
 Bundle gerado com esbuild 0.25.11 (ferramenta de desenvolvimento, não dependência do app). O exporter é Three.js r180 sob a mesma licença MIT; imports foram ajustados para arquivos locais. Não editar o bundle minificado manualmente.
+
+Para regenerar o mapa após alterar a iluminação de ambiente, bundle `tool/mascot/bake_room_environment.mjs` com o mesmo esbuild e execute o script em uma página HTML vazia no Chromium com WebGL2. Copie o texto gerado no `<pre>` para `assets/mascot3d/room-environment.js`. O resultado contém a textura CubeUV linear RGBA16F com os mesmos parâmetros usados na geração em tempo real. Rode `node tool/mascot/check_viewer.mjs` após atualizar o arquivo.
 
 ## Performance e limites
 

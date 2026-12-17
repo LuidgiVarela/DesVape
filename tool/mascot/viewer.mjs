@@ -1,7 +1,22 @@
 import * as T from '../../assets/mascot3d/vendor/three.module.min.js';
 import { GLTFLoader } from '../../assets/mascot3d/vendor/GLTFLoader.js';
-import { RoomEnvironment } from '../../assets/mascot3d/vendor/RoomEnvironment.js';
 import { frameMascot, wardrobe } from './accessories.mjs';
+
+function roomTexture() {
+  const {width, height, pixels} = window.desvapeRoomMap;
+  const raw = atob(pixels);
+  if (raw.length !== width * height * 8) throw new Error('Invalid reflection map');
+  const bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  const texture = new T.DataTexture(
+    new Uint16Array(bytes.buffer), width, height, T.RGBAFormat, T.HalfFloatType,
+  );
+  texture.mapping = T.CubeUVReflectionMapping;
+  texture.colorSpace = T.LinearSRGBColorSpace;
+  texture.minFilter = texture.magFilter = T.LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
+}
 
 let renderer, scene, camera, mixer, model, idle, positive, attention, frame, turntable;
 const actions = {};
@@ -141,12 +156,8 @@ async function load(base64, options) {
     document.body.appendChild(renderer.domElement);
     renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); fail(); });
     scene = new T.Scene();
-    const pmrem = new T.PMREMGenerator(renderer), room = new RoomEnvironment();
-    // Small, mostly matte surfaces only need a low-resolution reflection map.
-    const environment = pmrem.fromScene(room, .04, .1, 100, {size: 64});
-    scene.environment = environment.texture;
+    scene.environment = roomTexture();
     scene.environmentIntensity = .35;
-    room.dispose(); pmrem.dispose();
     scene.add(new T.HemisphereLight(0xf8f4df, 0x426760, 1.1));
     const key = new T.DirectionalLight(0xfff1db, 2.2); key.position.set(-3, 4, 5); scene.add(key);
     const rim = new T.DirectionalLight(0x9dcfc0, 1.2); rim.position.set(3, 2, -2); scene.add(rim);

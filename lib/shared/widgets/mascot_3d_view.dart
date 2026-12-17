@@ -17,6 +17,7 @@ class Mascot3dView extends StatefulWidget {
     this.reaction = 0,
     this.attention = 0,
     this.interactive = false,
+    this.matchDisplayToAnimation = false,
     this.soundEnabled = true,
     this.mood = MascotMood.calm,
     this.milestones = 0,
@@ -28,6 +29,7 @@ class Mascot3dView extends StatefulWidget {
   final int reaction;
   final int attention;
   final bool interactive;
+  final bool matchDisplayToAnimation;
   final bool soundEnabled;
   final MascotMood mood;
   final int milestones;
@@ -45,6 +47,8 @@ class _Mascot3dViewState extends State<Mascot3dView>
   bool get wantKeepAlive => widget.interactive;
 
   static String? _companion;
+  static const _display = MethodChannel('desvape/mascot_display');
+  static final _animatedMascots = <_Mascot3dViewState>{};
   late final Future<String?> _model;
   Widget? _surface;
   WebViewController? _controller;
@@ -215,6 +219,7 @@ class _Mascot3dViewState extends State<Mascot3dView>
     _seenMilestones = widget.milestones;
     if (_pending != null ||
         oldWidget.mood != widget.mood ||
+        oldWidget.matchDisplayToAnimation != widget.matchDisplayToAnimation ||
         !mapEquals(oldWidget.equipment, widget.equipment)) {
       _sync();
     }
@@ -230,6 +235,8 @@ class _Mascot3dViewState extends State<Mascot3dView>
     if (!_ready || _failed || !mounted) return;
     final active =
         _resumed && _onScreen && TickerMode.valuesOf(context).enabled;
+    final motion = !MediaQuery.disableAnimationsOf(context);
+    _preferMascotRate(active && motion && widget.matchDisplayToAnimation);
     // A craving may finish on another route. Deliver its positive reaction
     // when Home becomes visible, rather than consuming it behind the route.
     if (active && _pending != null) {
@@ -239,7 +246,7 @@ class _Mascot3dViewState extends State<Mascot3dView>
     }
     final json = jsonEncode({
       'active': active,
-      'motion': !MediaQuery.disableAnimationsOf(context),
+      'motion': motion,
       'mood': widget.mood.name,
       'equipment': widget.equipment,
       'event': _eventId,
@@ -257,6 +264,22 @@ class _Mascot3dViewState extends State<Mascot3dView>
           .catchError((_) {
             _fail();
           }),
+    );
+  }
+
+  void _preferMascotRate(bool animated) {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    final wasAnimated = _animatedMascots.isNotEmpty;
+    if (animated) {
+      _animatedMascots.add(this);
+    } else {
+      _animatedMascots.remove(this);
+    }
+    if (wasAnimated == _animatedMascots.isNotEmpty) return;
+    unawaited(
+      _display
+          .invokeMethod<void>('prefer60Hz', !wasAnimated)
+          .catchError((_) {}),
     );
   }
 
@@ -302,6 +325,7 @@ class _Mascot3dViewState extends State<Mascot3dView>
   }
 
   void _sendStop() {
+    _preferMascotRate(false);
     unawaited(
       _controller
           ?.runJavaScript(
