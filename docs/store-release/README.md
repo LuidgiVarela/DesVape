@@ -3,6 +3,7 @@
 - [Fichas pt-BR para Google Play e App Store](fichas-pt-BR.md)
 - [Rascunhos de declarações de dados, idade e assinatura](declaracoes.md)
 - [Capturas Android](google-play/screenshots/)
+- [Preparação iOS e capturas para App Store](ios-distribution.md)
 - [Guia de publicação e retomada no Mac](../release-handoff.md)
 
 ## Capturas Android
