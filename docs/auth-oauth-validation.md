@@ -70,6 +70,12 @@ Na retomada de 17/12/2026, a caixa estava acessível. A consulta ao remetente re
 
 A conta temporária do DesVape foi excluída pelo fluxo existente e a ausência do registro foi confirmada pelo identificador da conta e pelo alias exato. A conta original foi preservada. Nenhuma alteração de código ou configuração remota foi necessária. [Rastreamento de links no Supabase Auth](https://supabase.com/docs/guides/deployment/going-into-prod#email-link-validity)
 
+### Retomada do teste direto no Gmail para Android
+
+O Pixel 10 foi iniciado em modo somente leitura. O Gmail abriu na tela inicial e, após a apresentação, exibiu **Add an email address**. O Android não listou nenhuma conta Google cadastrada. A caixa acessível pelo conector Gmail não estava autenticada no cliente do emulador.
+
+O ensaio foi encerrado na barreira de autenticação. Nenhum e-mail foi enviado, nenhuma conta temporária foi criada e o perfil original foi preservado. Permanecem pendentes a abertura direta dos links de confirmação e recuperação, o retorno ao app e a verificação do efeito do rastreamento do Brevo nesse trajeto. A retomada depende de autenticar a caixa no emulador antes de iniciar os dois fluxos com um alias temporário.
+
 ### Continuação no Mac
 
 Use o mesmo Flutter estável do Windows, com a versão mínima do `pubspec.yaml`, Xcode com runtime iOS e um checkout que inclua os checkpoints locais. Recrie o `config/local.json` ignorado pelo Git a partir das chaves públicas e flags do projeto. Abra `ios/Runner.xcworkspace` para configurar Team e provisioning do Runner e da extensão Quick Access. O app tem deployment target iOS 15 e a extensão iOS 17. Consulte [o guia do ambiente](windows-development-setup.md).
