@@ -38,16 +38,28 @@ A revisão de 17/12/2026 confirmou denúncia, bloqueio e barreira de autodeclara
 
 ## Retomada no Mac
 
-O [pacote de preparação para as lojas](store-release/README.md) reúne fichas, capturas Android e rascunhos das declarações. As capturas iOS devem ser produzidas no Mac. Use os bundles gerados para esta rodada na pasta `build/release-handoff`. O bundle do app traz a branch `feature/gamification` e o bundle separado do site jurídico traz a branch `main` de `desvape-legal`. Os bundles contêm commits versionados. Configuração local, chaves, sessões e perfis de assinatura são restaurados separadamente.
+O lançamento iOS tem prioridade. O [pacote das lojas](store-release/README.md) reúne a ficha e os rascunhos das declarações. Produza as capturas iOS no Mac e mantenha o Android para uma etapa posterior.
 
-Transfira o bundle Git local por um canal privado e execute `git bundle verify /caminho/desvape-feature-gamification.bundle` no checkout. Importe com `git fetch /caminho/desvape-feature-gamification.bundle refs/heads/feature/gamification`. Crie a branch apontando para `FETCH_HEAD` se ela ainda não existir. Se já existir, confira a divergência antes de atualizá-la por avanço rápido. O bundle contém o histórico Git e deve trafegar separado de chaves e configurações privadas.
+Transfira os dois bundles e o `SHA256SUMS.txt` da pasta `build/release-handoff/mac-ios-23b38c7`. O bundle do app inclui `23b38c7` e este roteiro na branch `feature/gamification`. O bundle separado do site legal inclui `1ca685e` na branch `main`.
 
-Para uma retomada em pastas novas:
+No Mac, use pastas novas fora de diretórios sincronizados:
 
 ```sh
-git clone -b feature/gamification /caminho/desvape-feature-gamification.bundle DesVape
-git clone -b main /caminho/desvape-legal.bundle desvape-legal
+cd /caminho/da/transferencia
+shasum -a 256 -c SHA256SUMS.txt
+git clone -b feature/gamification ./desvape-feature-gamification.bundle DesVape
+git clone -b main ./desvape-legal.bundle desvape-legal
+git -C DesVape log -2 --oneline
+git -C desvape-legal log -1 --oneline
 ```
+
+Em um checkout existente, use `git fetch /caminho/da/transferencia/desvape-feature-gamification.bundle refs/heads/feature/gamification` e crie um branch separado com `git switch -c retomada-ios FETCH_HEAD`. No checkout legal, use o bundle legal, `refs/heads/main` e um branch separado.
+
+### Configuração local a restaurar
+
+- Recrie `config/local.json` a partir de `config/example.json`. Preencha `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `REVENUECAT_IOS_PUBLIC_KEY` e `REVENUECAT_ENTITLEMENT_ID` com os valores públicos do ambiente autorizado. Use `false` para `ALLOW_DEV_GUEST`, `SUBSCRIPTION_DEV_PREVIEW`, `SCREENSHOT_DEMO` e, inicialmente, `ENABLE_APPLE_SIGN_IN`. Confirme com `git check-ignore config/local.json`.
+- No Xcode, restaure pelo acesso autorizado o Team, os certificados no Keychain e o provisionamento de Runner e QuickAccess. Chaves privadas Apple, credenciais de App Store Connect e RevenueCat, configurações do Supabase e sessões ficam nos ambientes autorizados correspondentes.
+- Priorize build de simulador, assinatura e instalação no iPhone, autenticação e exclusão, RevenueCat em sandbox e Archive. Depois, produza as capturas iOS e confira as declarações. A liberação da comunidade continua vinculada à janela da migração e à atualização do app.
 
 Use Flutter 3.47.7 stable ou versão compatível com o lockfile, Xcode 26 ou posterior com SDK iOS 26 e um checkout fora de pastas sincronizadas. Restaure `config/local.json` fora do Git com as configurações públicas. Selecione o Team em `ios/Runner.xcworkspace` e prepare assinatura e provisioning para `br.com.desvape.desvape` e `br.com.desvape.desvape.QuickAccess`. Os deployment targets são iOS 15 para Runner e iOS 17 para a extensão. [Requisitos do App Store Connect](https://developer.apple.com/support/upcoming-requirements/requirement-20260428a/)
 
