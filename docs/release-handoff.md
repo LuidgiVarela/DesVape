@@ -70,6 +70,8 @@ Inspecione o Archive no Xcode, inclusive os manifests de privacidade dos SDKs e 
 
 ## Ordem de implantação da comunidade
 
+Consulte a [matriz de compatibilidade e o plano de incidentes](operacao-e-recuperacao.md) antes da janela.
+
 1. Em ambiente isolado, homologar `202612170001_community_rules_acceptance.sql` com a build nova, uma adesão anterior e uma conta nova. Conferir ocultação do perfil antigo, novo aceite com preservação dos dados, saída sem aceite, denúncia e bloqueio. Confirmar também que a assinatura permite entrar no fluxo.
 2. Preparar as versões de distribuição com os demais bloqueadores resolvidos e controlar a liberação das lojas. A RPC antiga é removida pela migration. Antes dela, o cliente novo ainda não consegue aderir. Depois dela, o cliente antigo não consegue aderir ou renovar e pode receber erro de acesso à comunidade. Combinar uma janela curta para a transição e orientar atualização caso já existam usuários.
 3. Na janela autorizada, confirmar backup recuperável, aplicar a migration, verificar em ambiente real com contas de teste autorizadas e liberar as builds já aprovadas. Monitorar os erros de adesão e o retorno dos perfis após novo aceite. Se houver problema, priorizar correção compatível com os aceites já gravados. Restaurar a RPC antiga sem proteção reabriria a adesão sem aceite.

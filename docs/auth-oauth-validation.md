@@ -66,6 +66,8 @@ O cadastro e a recuperação foram solicitados pelo app em um perfil isolado do 
 
 Os dois links foram reescritos pelo rastreamento do Brevo. O link recebido retornou HTTP 302 para o Supabase, que retornou HTTP 303 para o deep link esperado. O ensaio seguiu os redirecionamentos HTTPS e entregou a URI final ao Android via ADB no mesmo perfil que iniciou cada solicitação. A confirmação abriu o onboarding e a recuperação abriu Nova senha. A senha foi redefinida pelo app, a anterior foi rejeitada e a nova foi aceita no Supabase. Esse ensaio não mede como cada navegador ou cliente de e-mail entrega o link ao app.
 
+Na retomada de 17/12/2026, a caixa estava acessível. A consulta ao remetente retornou as duas mensagens da rodada já homologada, sem uma solicitação nova no perfil Android que pudesse ser aberta para validar o retorno automático. A checagem ficou nos metadados. Para a próxima homologação autorizada, iniciar cada fluxo num perfil Android com a caixa acessível, abrir a mensagem nesse mesmo aparelho pelo cliente de e-mail, tocar no link recebido e verificar a tela de destino. Isso testa a entrega real do link ao app, inclusive o redirecionamento do Brevo.
+
 A conta temporária do DesVape foi excluída pelo fluxo existente e a ausência do registro foi confirmada pelo identificador da conta e pelo alias exato. A conta original foi preservada. Nenhuma alteração de código ou configuração remota foi necessária. [Rastreamento de links no Supabase Auth](https://supabase.com/docs/guides/deployment/going-into-prod#email-link-validity)
 
 ### Continuação no Mac
