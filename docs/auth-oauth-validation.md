@@ -56,6 +56,8 @@ O navegador recebeu `invalid_request`, `bad_oauth_state` e `OAuth state has expi
 
 A configuração autorizada mudou somente `auth.site_url` para `https://luidgivarela.github.io/desvape-legal/`. O retorno com erro agora aponta para essa página HTTPS, que respondeu com HTTP 200. O Google continua recebendo o callback HTTPS do Supabase, e um fluxo novo registra `br.com.desvape.desvape://auth/callback` como destino no app. Os callbacks de login e recuperação permanecem na lista autorizada. Se a tentativa expirar, volte ao DesVape e inicie outra pelo botão do Google. [Política de URLs de redirecionamento](https://supabase.com/docs/guides/auth/redirect-urls)
 
+Em 17/12/2026, a Site URL passou para `https://desvape.app.br`. A comparação da configuração pela API do Supabase confirmou que somente `site_url` mudou. Os callbacks `br.com.desvape.desvape://auth/callback` e `br.com.desvape.desvape://auth/reset-password` seguem autorizados. [API de configuração do Supabase Auth](https://supabase.com/docs/reference/api/v1-update-auth-service-config)
+
 Após a alteração, um novo login Google em um perfil temporário do Android retornou ao onboarding do DesVape. O perfil original do emulador foi preservado.
 
 ### E-mails em Android com Brevo
