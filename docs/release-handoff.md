@@ -27,6 +27,8 @@ O build final incluiu a fonte Cupertino, que a compilação inicial indicou esta
 3. Validar juridicamente e publicar a revisão local de privacidade e termos preparada em 17/12/2026 no commit `1d15469` de `desvape-legal`. Ajustar Data Safety, App Privacy e classificação etária. Homologar o pedido de exclusão pela web antes de cadastrar seu endereço no Play Console. [Privacidade](https://desvape.app.br/privacy.html) · [Termos](https://desvape.app.br/terms.html) · [Suporte](https://desvape.app.br/support.html)
 4. Concluir moderação operacional, suporte e procedimentos de denúncia, proteção de menores e exclusão. No iOS, resolver a revogação Apple na exclusão antes de habilitar o método publicamente. Preparar screenshots, textos, classificação, instruções de revisão e trilhas de teste das lojas. Veja [o checklist de pré-lançamento](prelaunch-checklist.md) e [a documentação da comunidade](community.md).
 
+A revisão de 17/12/2026 confirmou denúncia, bloqueio e barreira de autodeclaração na comunidade. Antes da abertura, resolver aceite das regras antes do envio de conteúdo, operação de moderação e suficiência da restrição etária. Na Play Console, preencher também a declaração de recursos de saúde. Na App Store, manter a ficha coerente com a finalidade de redução e cessação de vape e com a classificação etária efetiva. [Procedimento de moderação](community.md#procedimento-operacional-de-moderação) · [Exclusão pelo app e pelo site](account-deletion-deploy.md) · [Declaração de saúde da Play](https://support.google.com/googleplay/android-developer/answer/14738291) · [Apple 1.4.3](https://developer.apple.com/app-store/review/guidelines/#physical-harm)
+
 ### Domínio e revisão legal em 17/12/2026
 
 - O DNS de `desvape.app.br` resolveu para o GitHub Pages. A página inicial, a política, os termos e o suporte retornaram HTTP 200 com validação de certificado. HTTP redirecionou para HTTPS com 301. O 403 da lista de espera foi resolvido ao acrescentar `https://desvape.app.br` à lista de origens exatas no Supabase. O preflight retornou 204, o POST com o payload do formulário retornou 200 e somente a inscrição temporária foi removida. A Site URL agora é `https://desvape.app.br`. A comparação da configuração de autenticação antes e depois mostrou apenas a mudança da Site URL. [Histórico da autenticação](auth-oauth-validation.md)
@@ -40,11 +42,18 @@ Transfira o bundle Git local por um canal privado e execute `git bundle verify /
 
 Use Flutter 3.47.7 stable ou versão compatível com o lockfile, Xcode 26 ou posterior com SDK iOS 26 e um checkout fora de pastas sincronizadas. Restaure `config/local.json` fora do Git com as configurações públicas. Selecione o Team em `ios/Runner.xcworkspace` e prepare assinatura e provisioning para `br.com.desvape.desvape` e `br.com.desvape.desvape.QuickAccess`. Os deployment targets são iOS 15 para Runner e iOS 17 para a extensão. [Requisitos do App Store Connect](https://developer.apple.com/support/upcoming-requirements/requirement-20260428a/)
 
+### Verificação no Windows e sequência no Mac
+
+1. Os plists e entitlements foram analisados no Windows. O Runner declara acesso à galeria e registra `br.com.desvape.desvape`. O roteamento automático de deep links do Flutter está desativado e os callbacks de login e recuperação são atendidos via Supabase e `app_links`. As notificações do app são locais. Conferir no iPhone callbacks com o app aberto e fechado, recusa de notificações e seleção de foto. Validar o Runner em iOS 15 ou no sistema mais antigo disponível e a extensão em iOS 17 ou superior.
+2. Debug usa o grupo de Keychain sem entitlement de Apple Sign In. Profile e Release incluem Apple Sign In e exigem provisioning correspondente, mesmo com a flag Dart desligada. A opção Apple vem desativada e o Google está disponível no login principal. Antes da submissão, decidir o atendimento da regra 4.8 de login equivalente e, se habilitar Apple, concluir revogação na exclusão. No Mac, validar o fluxo com Team habilitado, retorno ao app, sessão no Keychain e exclusão de contas descartáveis. [Apple 4.8](https://developer.apple.com/app-store/review/guidelines/#login-services) · [Personal Team](iphone-personal-team.md)
+3. Os mínimos iOS dos manifests conferidos de `app_links`, picker, Keychain, notificações, WebView, Apple Sign In e RevenueCat são compatíveis com o Runner 15. Os dois `Package.resolved` coincidem e fixam `purchases-hybrid-common` 19.10.0, a versão pedida por `purchases_flutter` 10.15.2. Resolver Swift Packages no Xcode e fazer primeiro o build de simulador abaixo. A validação estática do Windows não verifica link, assinatura nem os manifests de privacidade que entram no Archive. [Requisitos de SDKs de terceiros](https://developer.apple.com/support/third-party-SDK-requirements/)
+4. Para o sandbox iOS, o responsável precisa disponibilizar `REVENUECAT_IOS_PUBLIC_KEY` e `REVENUECAT_ENTITLEMENT_ID` no JSON local, além do app, dos produtos e da integração App Store Connect no RevenueCat. Conferir o offering mensal e trimestral e a associação ao entitlement. Usar conta de sandbox no iPhone para compra de teste, trial elegível e inelegível, restauração, cancelamento, expiração, troca de UID e cache offline. [Integração Flutter do RevenueCat](https://www.revenuecat.com/docs/getting-started/installation/flutter) · [Sandbox](https://www.revenuecat.com/docs/test-and-launch/sandbox)
+5. Com o Team e os dois perfis de provisionamento corretos, gerar o Archive pelo comando abaixo, comparar entitlements assinados e revisar os manifests e o relatório de privacidade no Organizer. Usar o histórico de FinderInfo caso o build esteja em pasta sincronizada. [Diagnóstico de CodeSign](ios-codesign.md)
+
 ```sh
 flutter doctor -v
 flutter pub get
-flutter analyze
-flutter test
+flutter build ios --simulator --debug --dart-define-from-file=config/local.json
 flutter build ipa --release --dart-define-from-file=config/local.json --build-number=<novo-build>
 ```
 

@@ -1,6 +1,13 @@
 # URLs legais e exclusão de conta
 
-## Código pronto / implantação pendente
+## Estado verificado em 17/12/2026
+
+- **App.** Configurações oferece a exclusão à conta autenticada. A [homologação Android](estabilizacao-android-20261215.md) e a [homologação da jornada](journey-sync.md) já registram exclusões de contas de teste e verificação de limpeza. Nesta rodada, os testes Flutter direcionados e os nove testes do handler passaram. O fluxo Apple continua retornando 409 antes de apagar dados. A Apple exige início da exclusão dentro do app e revogação dos tokens de Sign in with Apple quando usado. [Exclusão de conta na Apple](https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion/)
+- **Site.** O suporte publicado em `https://desvape.app.br/support.html` carrega, mas ainda usa a orientação genérica para procurar o e-mail de contato. A revisão local de `desvape-legal` em `1d15469` tem a seção `#exclusao-de-conta` e o link de e-mail dedicado. O recebimento e o atendimento de um pedido por esse canal ainda precisam ser homologados. A Play aceita e-mail de suporte se a página for acessível, o fluxo estiver em destaque e permitir a solicitação sem reinstalar o app. [Exclusão de conta no Google Play](https://support.google.com/googleplay/android-developer/answer/13327111)
+- **Operação do canal web.** Designar responsável, definir verificação de titularidade inclusive para contas sociais ou sem acesso ao e-mail original, registrar o pedido e executar a remoção por UID verificado com o mesmo escopo do fluxo do app. Conferir o desfecho e responder pelo canal acordado. Definir prazos e retenção por categoria antes de publicar. O fluxo de suporte precisa informar que a renovação da assinatura é gerenciada separadamente pela loja.
+- **Diferenças nos textos.** Os rascunhos descrevem exclusão concluída e o canal web, mas não explicitam a limitação de contas Apple se esse provedor for oferecido. O aviso sobre limpeza local precisa continuar condicionado à confirmação do servidor e ao término da limpeza, conforme a limitação de interrupções abaixo. O texto da comunidade descreve corretamente a idade declarada e a saída. As regras foram redigidas nos termos, mas o app ainda só recolhe consentimento de compartilhamento na adesão. A frase sobre consulta ao suporte em decisões de moderação requer um canal atendido e procedimento de contestação. Os textos locais seguem sob revisão.
+
+## Registro histórico de implantação
 
 URLs reais centralizadas em `lib/core/config/legal_links.dart`: Configurações e paywall usam o mesmo destino. `url_launcher` abre navegador externo em iOS/Android. Falha/recusa mostra feedback pt-BR. Os três endpoints responderam HTTP 200; abertura em aparelho ainda requer teste manual. Nenhuma permissão nova necessária.
 
