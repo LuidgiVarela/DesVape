@@ -1,4 +1,4 @@
-# Assinatura e trial — prévia sem cobrança
+# Assinaturas e homologação
 
 ## Fluxo
 
@@ -18,7 +18,7 @@ Após confirmar o resumo, a jornada é salva e o roteador abre `/planos`, sem re
 
 `subscription_controller.dart` concentra a fonte e o estado Riverpod. O único bloqueio de navegação está no roteador: todas as rotas principais passam por `hasAppAccessProvider`; Perfil/conta são a exceção deliberada. Mudança de conta reinicia o estado; resultados assíncronos antigos são descartados. Falha de consulta não concede assinatura.
 
-`PreviewEntitlementSource` retorna indisponível e recusa compra/restauração com erro explícito. A interface inclui load/restore/purchase para um adaptador futuro. Selecionar trimestral/mensal não compra nada. Restaurar exibe que a integração ainda não está disponível. O CTA de trial está habilitado e abre um sheet único explicando a indisponibilidade de compra/trial nesta prévia. Não chama purchase nem concede acesso. Há apenas um aviso compacto “Prévia · sem cobrança” junto ao botão. A tela tem três benefícios, plano trimestral destacado como “Melhor escolha”, alternativa mensal e rodapé curto.
+A fonte sem configuração retorna indisponível e recusa compra e restauração. Com RevenueCat configurado, o app carrega o offering atual, exibe os preços localizados e compra o pacote exibido. O adaptador aceita pacotes mensal e trimestral com períodos `P1M` e `P3M`. No Android, a folha da Play confirma as condições da oferta. No iOS, a UI só anuncia um trial gratuito com elegibilidade confirmada.
 
 ## Desenvolvimento
 
@@ -32,12 +32,19 @@ flutter run --dart-define-from-file=config/local.json --dart-define=SUBSCRIPTION
 
 Release/profile não oferecem bypass, mesmo com a flag verdadeira. Esta build de prévia não está pronta para distribuição paga: sem billing o usuário não pode adquirir acesso real. Contas com onboarding já concluído também passam pelo paywall ao iniciar uma nova sessão do app; o histórico não é apagado.
 
-## Integração futura com RevenueCat
+## RevenueCat e validação local em 17/12/2026
 
-Faltam: configurar produtos mensal/trimestral e ofertas de trial nas lojas; configurar entitlement/offering no RevenueCat; implementar adaptador por identidade da conta, catálogo/preços localizados e elegibilidade reais; ligar checkout/restauração e atualizações do CustomerInfo; definir comportamento de cache offline/grace period; testar cancelamento, expiração, restauração, troca de conta e falhas em sandbox. A oferta real da loja deve prevalecer sobre `trialDays`, inclusive quando o cliente não for elegível.
+O SDK usa o UID Supabase como App User ID. As operações de billing são serializadas e uma troca de conta invalida resultados antigos e compras enfileiradas. O app consulta o SDK ao voltar ao primeiro plano e quando recebe atualização de `CustomerInfo`. O acesso segue `isActive` do entitlement, inclusive durante um trial ativo. Cancelar a renovação e expirar são eventos distintos.
 
-Antes de produção, incluir URLs reais de termos/privacidade e revisar textos de renovação/preço. Não acrescentar exclusividades artificiais: assinatura dá acesso à experiência atual inteira. Nenhuma nova dependência de billing foi adicionada.
+Os 14 testes direcionados passaram. Com fontes simuladas foram exercitados compra que libera premium, abandono da compra, oferta ausente, erro offline, restauração, bloqueio de rotas, evento de sessão com o mesmo UID e troca de conta. Com objetos `CustomerInfo` de teste, o adaptador preservou o acesso após desligar a renovação e o bloqueou na expiração. O teste de renovação de token usa o SDK Supabase com servidor HTTP local. A regressão de concorrência reproduziu a reativação do botão por uma consulta anterior durante uma compra pendente. A correção faz compra e restauração prevalecerem sobre essas respostas.
 
-Metas de redução continuam personalizadas e o registro diário já preserva a meta daquele dia. Uma política futura de redução progressiva pode calcular novos limites no repositório sem reinterpretar dias históricos; nenhum algoritmo progressivo foi adicionado nesta etapa.
+Se a consulta de acesso falhar, o app bloqueia premium até obter novo estado. Se o SDK devolver um entitlement ativo do cache, o app usa esse estado. O cache e a tolerância offline pertencem ao SDK e precisam de verificação em aparelho. Os testes locais exercitam a falha e a recuperação, sem emular o cache nativo. O isolamento local do UID também não verifica o comportamento de transferência de recibos no projeto RevenueCat. [Cache do SDK](https://www.revenuecat.com/docs/test-and-launch/debugging/caching) · [Transferências na restauração](https://www.revenuecat.com/docs/projects/restore-behavior)
 
-Identifiers centralizados em `SubscriptionPlan`: `quarterly` e `monthly`. O adaptador futuro deve mapear esses valores aos produtos/offerings reais da loja.
+## Retomada do sandbox Android
+
+A homologação real ficou bloqueada. A configuração local não contém `REVENUECAT_ANDROID_PUBLIC_KEY` nem `REVENUECAT_ENTITLEMENT_ID`. O responsável pelas contas precisa confirmar na Play Console e no RevenueCat o pacote Android, produtos e planos de teste, credenciais de integração, offering atual, entitlement dos dois pacotes e a política de restauração entre UIDs. Para validar o cancelamento sem depender de um novo sync iniciado pelo app, confirmar as notificações em tempo real da Play (RTDN). [Sandbox Google Play no RevenueCat](https://www.revenuecat.com/docs/test-and-launch/sandbox/google-play-store)
+
+1. Usar o pacote `br.com.desvape.desvape` com os valores locais de sandbox e `SUBSCRIPTION_DEV_PREVIEW=false`. Entrar na Play com um testador de licença e confirmar que o seletor oferece pagamento de teste. Uma trilha de teste, por si só, não impede cobranças. [Configuração de testes da Play](https://developer.android.com/google/play/billing/test/setup)
+2. Com a conta A sem assinatura, cancelar a folha de compra e conferir que o app segue bloqueado. Fazer uma compra de teste e confirmar o entitlement ativo para o UID de A, o acesso às rotas premium e o preço e período exibidos. Reinstalar ou usar uma instalação limpa e restaurar com o mesmo UID.
+3. Com A ativa, renovar a sessão Supabase e conferir que o UID e o acesso permanecem. Sair e entrar na conta B no mesmo aparelho, com a mesma conta Play. Conferir o bloqueio antes e depois de tentar restaurar. Verificar no RevenueCat que o recibo não foi transferido se a política adotada exigir vínculo exclusivo com A.
+4. Confirmar uma renovação acelerada. Cancelar a renovação pela Play e conferir que o acesso continua até o fim do período. Após expirar, voltar ao app e confirmar o bloqueio. Com acesso ativo e cache preenchido, testar retorno ao app e partida fria sem rede. Testar também partida sem cache, voltar à rede e conferir novamente ambos os UIDs.
