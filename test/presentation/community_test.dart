@@ -25,8 +25,9 @@ Json board(String name, {bool more = false}) => {
   'more': more,
   'rows': [row(name)],
 };
-Json membership(bool joined) => {
+Json membership(bool joined, {bool rulesRequired = false}) => {
   'joined': joined,
+  'rules_required': rulesRequired,
   'suspended': false,
   'count': joined ? 2 : 0,
 };
@@ -81,6 +82,7 @@ void main() {
       shareName: false,
       adult: true,
       consent: true,
+      rulesAccepted: true,
       portrait: bytes,
     );
     expect((await repo.profile('ok')).portrait, bytes);
@@ -102,6 +104,8 @@ void main() {
               'p_share_name': true,
               'p_consent': true,
               'p_adult': true,
+              'p_rules_accepted': true,
+              'p_rules_version': 1,
               'p_portrait': null,
             });
             joined = true;
@@ -141,6 +145,11 @@ void main() {
       );
       expect(calls, isNot(contains('community_join')));
       await tap(tester, 'Tenho 18 anos ou mais.');
+      expect(
+        tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+        isNull,
+      );
+      await tap(tester, 'Li e aceito as regras da comunidade.');
       await tap(tester, 'Participar da comunidade');
       expect(find.byType(Mascot3dView), findsNothing);
       await tap(tester, 'Sol');
@@ -173,6 +182,48 @@ void main() {
       await tester.pumpAndSettle();
       await tap(tester, 'Sair');
       expect(joined, isFalse);
+    },
+  );
+
+  testWidgets(
+    'existing members can accept rules without editing their profile',
+    (tester) async {
+      var accepted = false;
+      final calls = <String>[];
+      final repo = CommunityRepository((name, args) async {
+        calls.add(name);
+        switch (name) {
+          case 'community_status':
+            return membership(true, rulesRequired: !accepted);
+          case 'community_join':
+            expect(args['p_rules_accepted'], isTrue);
+            expect(args['p_rules_version'], 1);
+            expect(args['p_portrait'], isNull);
+            accepted = true;
+            return null;
+          case 'community_ranking':
+            return board('Sol');
+        }
+        fail('Unexpected RPC: $name');
+      });
+      await show(tester, repo);
+      expect(calls, ['community_status']);
+      expect(find.text('Usar meu nome de exibição'), findsNothing);
+      expect(find.text('Sair da comunidade'), findsOneWidget);
+      await tap(tester, 'Tenho 18 anos ou mais.');
+      await tap(
+        tester,
+        'Concordo em compartilhar esses dados com a comunidade.',
+      );
+      await tap(tester, 'Li e aceito as regras da comunidade.');
+      await tap(tester, 'Confirmar participação');
+      expect(calls, [
+        'community_status',
+        'community_join',
+        'community_status',
+        'community_ranking',
+      ]);
+      expect(find.text('Sol'), findsOneWidget);
     },
   );
 

@@ -21,21 +21,30 @@ Future<Uint8List> _thumbnail(Uint8List bytes) async {
 }
 
 class _Invitation extends ConsumerStatefulWidget {
-  const _Invitation(this.repo, this.count, {required this.onJoined});
+  const _Invitation(
+    this.repo,
+    this.count, {
+    required this.onJoined,
+    required this.renewing,
+    this.onLeave,
+  });
   final CommunityRepository repo;
   final int count;
   final Future<void> Function() onJoined;
+  final Future<void> Function()? onLeave;
+  final bool renewing;
   @override
   ConsumerState<_Invitation> createState() => _InvitationState();
 }
 
 class _InvitationState extends ConsumerState<_Invitation> {
-  bool _adult = false, _consent = false, _busy = false, _shareName = false;
+  bool _adult = false, _consent = false, _rules = false;
+  bool _busy = false, _shareName = false;
   Uint8List? _photo;
   String? _error;
 
   Future<void> _join() async {
-    if (_busy || !_adult || !_consent) {
+    if (_busy || !_adult || !_consent || !_rules) {
       return;
     }
     setState(() {
@@ -49,6 +58,7 @@ class _InvitationState extends ConsumerState<_Invitation> {
         shareName: _shareName,
         adult: _adult,
         consent: _consent,
+        rulesAccepted: _rules,
         portrait: portrait,
       );
       if (mounted) await widget.onJoined();
@@ -112,7 +122,16 @@ class _InvitationState extends ConsumerState<_Invitation> {
                   ),
                 ),
                 const SizedBox(height: 20),
-                Text('Participe se quiser', style: theme.textTheme.titleLarge),
+                Text(
+                  widget.renewing
+                      ? 'Confirme sua participação'
+                      : 'Participe se quiser',
+                  style: theme.textTheme.titleLarge,
+                ),
+                if (widget.renewing)
+                  const Text(
+                    'Seu perfil volta a aparecer após o aceite. Sua identificação e foto compartilhada serão mantidas.',
+                  ),
                 const SizedBox(height: 8),
                 const Text(
                   'Outros participantes verão seu pinguim, posição, XP semanal e geral e a identificação que você escolher.',
@@ -122,18 +141,19 @@ class _InvitationState extends ConsumerState<_Invitation> {
                   'Cada moeda ganha em atividades vale 1 XP. Compras não reduzem o XP. Consumo, abstinência e outros registros da jornada ficam privados.',
                 ),
                 const SizedBox(height: 20),
-                SwitchListTile.adaptive(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Usar meu nome de exibição'),
-                  subtitle: const Text(
-                    'Se desativado, você aparece como Pinguim e um código. Alterações no seu nome passam pelo filtro antes de aparecer.',
+                if (!widget.renewing)
+                  SwitchListTile.adaptive(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Usar meu nome de exibição'),
+                    subtitle: const Text(
+                      'Se desativado, você aparece como Pinguim e um código. Alterações no seu nome passam pelo filtro antes de aparecer.',
+                    ),
+                    value: _shareName,
+                    onChanged: _busy
+                        ? null
+                        : (value) => setState(() => _shareName = value),
                   ),
-                  value: _shareName,
-                  onChanged: _busy
-                      ? null
-                      : (value) => setState(() => _shareName = value),
-                ),
-                if (photo != null)
+                if (!widget.renewing && photo != null)
                   SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
                     secondary: CircleAvatar(
@@ -148,7 +168,7 @@ class _InvitationState extends ConsumerState<_Invitation> {
                         ? null
                         : (v) => setState(() => _photo = v ? photo : null),
                   )
-                else
+                else if (!widget.renewing)
                   const ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: _Still(44),
@@ -175,15 +195,48 @@ class _InvitationState extends ConsumerState<_Invitation> {
                   ),
                 ),
                 const SizedBox(height: 12),
+                Text(
+                  'Regras da comunidade · versão ${CommunityRepository.rulesVersion}',
+                  style: theme.textTheme.titleMedium,
+                ),
+                const Text(
+                  'Use apenas nome e foto que você tenha direito de compartilhar. '
+                  'Respeite as outras pessoas. Não publique conteúdo ofensivo, discriminatório, sexual, violento ou ilegal, '
+                  'não divulgue dados de terceiros, não se passe por outra pessoa e não manipule o ranking. '
+                  'Fotos passam por revisão. Você pode denunciar ou bloquear perfis. '
+                  'A moderação pode remover fotos ou suspender a participação.',
+                ),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  value: _rules,
+                  onChanged: _busy
+                      ? null
+                      : (value) => setState(() => _rules = value == true),
+                  title: const Text('Li e aceito as regras da comunidade.'),
+                ),
                 if (_error != null)
                   Text(
                     _error!,
                     style: TextStyle(color: theme.colorScheme.error),
                   ),
                 FilledButton(
-                  onPressed: _adult && _consent && !_busy ? _join : null,
-                  child: Text(_busy ? 'Entrando…' : 'Participar da comunidade'),
+                  onPressed: _adult && _consent && _rules && !_busy
+                      ? _join
+                      : null,
+                  child: Text(
+                    _busy
+                        ? 'Confirmando…'
+                        : widget.renewing
+                        ? 'Confirmar participação'
+                        : 'Participar da comunidade',
+                  ),
                 ),
+                if (widget.onLeave != null)
+                  TextButton(
+                    onPressed: _busy ? null : widget.onLeave,
+                    child: const Text('Sair da comunidade'),
+                  ),
                 const SizedBox(height: 12),
                 const Text(
                   'Você pode sair a qualquer momento. Seu perfil deixará de aparecer e suas moedas serão preservadas.',

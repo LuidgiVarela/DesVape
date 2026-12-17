@@ -48,6 +48,9 @@ String _message(Object error) {
       'member_unavailable' ||
       'join_required' => 'Este perfil não está mais disponível.',
       'suspended' => 'Participação suspensa.',
+      'rules_required' => 'Aceite as regras para participar da comunidade.',
+      'invalid_rules_version' =>
+        'Atualize o aplicativo para ler e aceitar as regras atuais.',
       'invalid_display_name' => 'O nome do seu perfil não está disponível para uso na comunidade. Escolha a identificação gerada ou ajuste o nome no Perfil.',
       _ => 'A comunidade está indisponível no momento.',
     };
@@ -120,6 +123,7 @@ class _SpaceState extends State<_Space> with WidgetsBindingObserver {
       final status = await widget.repo.status();
       if (!mounted || id != _request) return;
       if (!status.joined ||
+          status.rulesRequired ||
           status.count != _board?.count ||
           status.roster != _membership?.roster ||
           (_weekly && status.week != _board?.week)) {
@@ -147,7 +151,7 @@ class _SpaceState extends State<_Space> with WidgetsBindingObserver {
           : _membership!;
       if (!mounted || id != _request) return;
       _membership = status;
-      if (!status.joined || !widget.access) {
+      if (!status.joined || status.rulesRequired || !widget.access) {
         setState(() {});
         return;
       }
@@ -252,8 +256,14 @@ class _SpaceState extends State<_Space> with WidgetsBindingObserver {
             : const Text('Você não participa da comunidade.'),
       );
     }
-    if (!member.joined) {
-      return _Invitation(widget.repo, member.count, onJoined: _load);
+    if (!member.joined || member.rulesRequired) {
+      return _Invitation(
+        widget.repo,
+        member.count,
+        onJoined: _load,
+        onLeave: member.joined && !_busy ? _leave : null,
+        renewing: member.joined,
+      );
     }
     final children = <Widget>[
       Row(

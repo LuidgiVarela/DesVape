@@ -28,6 +28,7 @@ final communityProfileSourceProvider = FutureProvider.autoDispose((ref) async {
 
 typedef Membership = ({
   bool joined,
+  bool rulesRequired,
   bool suspended,
   int count,
   String? roster,
@@ -70,6 +71,7 @@ class Leaderboard {
 
 class CommunityRepository {
   CommunityRepository(this._rpc);
+  static const rulesVersion = 1;
   final GamificationRpc _rpc;
 
   Future<Object?> _call(String method, [Json args = const {}]) =>
@@ -79,6 +81,7 @@ class CommunityRepository {
     final result = await _call('status') as Json;
     return (
       joined: result['joined'] as bool,
+      rulesRequired: result['rules_required'] == true,
       suspended: result['suspended'] as bool,
       week: result['week'] as String?,
       roster: result['roster'] as String?,
@@ -90,12 +93,15 @@ class CommunityRepository {
     required bool shareName,
     required bool adult,
     required bool consent,
+    required bool rulesAccepted,
     Uint8List? portrait,
   }) async {
     await _call('join', {
       'p_share_name': shareName,
       'p_adult': adult,
       'p_consent': consent,
+      'p_rules_accepted': rulesAccepted,
+      'p_rules_version': rulesVersion,
       'p_portrait': portrait == null ? null : base64Encode(portrait),
     });
   }

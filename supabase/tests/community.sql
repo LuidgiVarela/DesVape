@@ -4,6 +4,57 @@ select 'gamification_test_sandbox'::regnamespace;
 set local plpgsql.check_asserts = on;
 do $$
 declare
+  existing uuid := gen_random_uuid();
+  newcomer uuid := gen_random_uuid();
+  original community.members%rowtype;
+  updated community.members%rowtype;
+begin
+  insert into auth.users(id,email_confirmed_at) values (existing,now()),(newcomer,now());
+  insert into public.profiles(id,display_name) values (existing,'Luz'),(newcomer,'Sol');
+  -- Legacy rows have sharing consent and may already have an approved photo.
+  insert into community.members(user_id,share_profile_name,portrait,portrait_approved)
+    values(existing,true,decode(repeat('A',49152),'base64'),true)
+    returning * into original;
+  assert original.rules_version is null and original.rules_accepted_at is null;
+  assert to_regprocedure('public.community_join(boolean,boolean,boolean,text)') is null;
+  assert not has_function_privilege('anon','public.community_join(boolean,boolean,boolean,boolean,integer,text)','execute');
+  set local role authenticated;
+  perform set_config('request.jwt.claim.sub',existing::text,true);
+  assert public.community_status() @> '{"joined":true,"rules_required":true,"count":0}';
+  begin
+    perform public.community_ranking(true); raise exception 'legacy ranking';
+  exception when raise_exception then assert sqlerrm='rules_required'; end;
+  begin
+    perform public.community_join(false,true,true,false,1); raise exception 'legacy rules bypass';
+  exception when raise_exception then assert sqlerrm='rules_required'; end;
+  perform set_config('request.jwt.claim.sub',newcomer::text,true);
+  begin
+    perform public.community_join(false,true,true,null,1); raise exception 'missing acceptance';
+  exception when raise_exception then assert sqlerrm='rules_required'; end;
+  begin
+    perform public.community_join(false,true,true,true,0); raise exception 'outdated rules';
+  exception when raise_exception then assert sqlerrm='invalid_rules_version'; end;
+  perform public.community_join(false,true,true,true,1);
+  assert public.community_status() @> '{"joined":true,"rules_required":false,"count":1}';
+  begin
+    perform public.community_profile(original.handle); raise exception 'legacy visible';
+  exception when raise_exception then assert sqlerrm='member_unavailable'; end;
+  perform set_config('request.jwt.claim.sub',existing::text,true);
+  perform public.community_join(false,true,true,true,1);
+  perform public.community_join(false,true,true,true,1);
+  assert public.community_status() @> '{"joined":true,"rules_required":false,"count":2}';
+  reset role;
+  select * into updated from community.members where user_id=existing;
+  assert updated.rules_version=1 and updated.rules_accepted_at is not null;
+  assert updated.handle=original.handle and updated.share_profile_name=original.share_profile_name
+    and updated.portrait=original.portrait and updated.portrait_approved=original.portrait_approved
+    and updated.consent_version=original.consent_version and updated.consent_at=original.consent_at;
+  delete from auth.users where id in (existing,newcomer);
+end;
+$$;
+
+do $$
+declare
   a uuid := gen_random_uuid(); b uuid := gen_random_uuid(); c uuid := gen_random_uuid();
   day date := (statement_timestamp() at time zone 'UTC')::date;
   old date := date_trunc('week',day::timestamp)::date - 1;
@@ -15,7 +66,7 @@ begin
   update auth.users set is_anonymous=true where id=c;
   perform set_config('request.jwt.claim.sub',c::text,true);
   begin
-    perform public.community_join(false,true,true); raise exception 'anonymous auth';
+    perform public.community_join(false,true,true,true,1); raise exception 'anonymous auth';
   exception when insufficient_privilege then null; end;
   update auth.users set is_anonymous=false where id=c;
   perform set_config('request.jwt.claim.sub','',true);
@@ -35,13 +86,13 @@ begin
     perform public.community_ranking(true); raise exception 'nonmember ranking';
   exception when raise_exception then assert sqlerrm='join_required'; end;
   begin
-    perform public.community_join(false,false,true); raise exception 'minor';
+    perform public.community_join(false,false,true,true,1); raise exception 'minor';
   exception when raise_exception then assert sqlerrm='consent_required'; end;
   begin
-    perform public.community_join(false,true,null); raise exception 'no consent';
+    perform public.community_join(false,true,null,true,1); raise exception 'no consent';
   exception when raise_exception then assert sqlerrm='consent_required'; end;
   begin
-    perform public.community_join(false,true,true,'url'); raise exception 'unsafe image';
+    perform public.community_join(false,true,true,true,1,'url'); raise exception 'unsafe image';
   exception when raise_exception then assert sqlerrm='invalid_profile'; end;
   foreach entry in array array['"https://site.com"'::jsonb,'"P0RN"'::jsonb,'"PØRN"'::jsonb,'"P Ó R N"'::jsonb,
     '"ＦＵＣＫ"'::jsonb,'"P​uta"'::jsonb,'"N-a-z-i-s"'::jsonb,'"F U C K"'::jsonb] loop
@@ -49,7 +100,7 @@ begin
     update public.profiles set display_name=entry#>>'{}' where id=a;
     set local role authenticated;
     begin
-      perform public.community_join(true,true,true); raise exception 'unsafe display name';
+      perform public.community_join(true,true,true,true,1); raise exception 'unsafe display name';
     exception when raise_exception then assert sqlerrm='invalid_display_name'; end;
   end loop;
   reset role;
@@ -58,7 +109,7 @@ begin
   foreach uid in array array[a,b,c] loop
     perform set_config('request.jwt.claim.sub',uid::text,true);
     perform public.community_join(uid<>c,
-      true,true,case when uid=b then repeat('A',49152) end);
+      true,true,true,1,case when uid=b then repeat('A',49152) end);
     if uid=c then continue; end if;
     req := gen_random_uuid();
     receipt := public.gamification_reward(req,day,'puzzle_completed','paths');
@@ -130,7 +181,7 @@ begin
   assert public.community_status() @> '{"joined":false,"suspended":true}';
   assert public.gamification_sync() @> '{"balance":15}';
   begin
-    perform public.community_join(true,true,true); raise exception 'banned';
+    perform public.community_join(true,true,true,true,1); raise exception 'banned';
   exception when raise_exception then assert sqlerrm='suspended'; end;
   perform set_config('request.jwt.claim.sub',a::text,true);
   perform public.community_leave();
@@ -141,12 +192,12 @@ begin
   exception when raise_exception then assert sqlerrm='member_unavailable'; end;
   perform set_config('request.jwt.claim.sub',a::text,true);
   for i in 1..3 loop
-    perform public.community_join(false,true,true);
+    perform public.community_join(false,true,true,true,1);
     assert public.community_ranking(false)->'me'->>'handle'<>h2::text;
     perform public.community_leave();
   end loop;
   begin
-    perform public.community_join(false,true,true); raise exception 'no throttle';
+    perform public.community_join(false,true,true,true,1); raise exception 'no throttle';
   exception when raise_exception then assert sqlerrm='community_rate_limit'; end;
   reset role;
   delete from auth.users where id in (a,b,c);
