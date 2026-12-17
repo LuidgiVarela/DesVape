@@ -351,6 +351,10 @@ class _Mascot3dViewState extends State<Mascot3dView>
     final fade = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 220);
+    // WKWebView needs a composited surface before it can present its first frame.
+    final loadingOpacity = defaultTargetPlatform == TargetPlatform.iOS
+        ? .01
+        : 0.0;
     return Semantics(
       label: widget.interactive ? 'Pinguim companheiro' : null,
       button: widget.interactive,
@@ -394,7 +398,7 @@ class _Mascot3dViewState extends State<Mascot3dView>
                 if (_surface != null && !_failed)
                   AnimatedOpacity(
                     duration: fade,
-                    opacity: showModel ? 1 : 0,
+                    opacity: showModel ? 1 : loadingOpacity,
                     child: _surface,
                   ),
               ],

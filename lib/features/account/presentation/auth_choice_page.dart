@@ -98,7 +98,7 @@ class _AuthChoicePageState extends ConsumerState<AuthChoicePage> {
               ),
             ),
           for (final provider in providers)
-            if (kDebugMode ||
+            if ((kDebugMode && provider == SocialProvider.google) ||
                 (repository is SocialAccountRepository &&
                     (repository as SocialAccountRepository).available(
                       provider,

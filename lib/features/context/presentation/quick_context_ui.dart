@@ -121,6 +121,7 @@ Future<void> askPuffTrigger(BuildContext context, WidgetRef ref) async {
     }
     await showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       useSafeArea: true,
       isScrollControlled: true,
       builder: (_) =>

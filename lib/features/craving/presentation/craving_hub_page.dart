@@ -50,7 +50,19 @@ class _CravingHubPageState extends ConsumerState<CravingHubPage> {
         if (didPop) ref.read(activitySessionProvider.notifier).abandon();
       },
       child: Scaffold(
-        appBar: AppBar(title: Text(s.appName)),
+        appBar: AppBar(
+          leading: BackButton(
+            onPressed: () {
+              if (context.canPop()) {
+                context.pop();
+              } else {
+                ref.read(activitySessionProvider.notifier).abandon();
+                context.go('/hoje');
+              }
+            },
+          ),
+          title: Text(s.appName),
+        ),
         body: AppPage(
           children: [
             PageHeading(title: s.activityHubTitle),

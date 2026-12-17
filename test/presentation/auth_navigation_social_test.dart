@@ -107,6 +107,17 @@ void main() {
     expect(find.text('Continuar com Google'), findsOneWidget);
     expect(find.text('Continuar com Apple'), findsNothing);
   });
+  for (final enabled in [false, true]) {
+    testWidgets('iOS Apple action follows provider availability ($enabled)', (
+      tester,
+    ) async {
+      await start(tester, FakeSocial()..enabled = enabled);
+      expect(
+        find.text('Continuar com Apple'),
+        enabled ? findsOneWidget : findsNothing,
+      );
+    }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
+  }
   testWidgets('direct email root has a safe fallback to access', (
     tester,
   ) async {

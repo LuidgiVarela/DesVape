@@ -10,6 +10,24 @@ import '../app_test.dart'
 import '../support/fixtures.dart';
 
 void main() {
+  testWidgets('activity hub can return home when opened as the root route', (
+    tester,
+  ) async {
+    final app = await startApp(tester, profile: reduceInput);
+    final router = app.container.read(appRouterProvider);
+    router.go('/vontade');
+    final skip = find.byKey(const Key('skipIntensityBefore'));
+    await waitForControl(tester, skip);
+    await revealControl(tester, skip);
+    await tester.runAsync(() => tester.tap(skip));
+    final back = find.byType(BackButton).hitTestable();
+    await waitForControl(tester, back);
+    await tester.tap(back);
+    await tester.pumpAndSettle();
+    expect(router.routeInformationProvider.value.uri.path, '/hoje');
+    expect(app.container.read(activitySessionProvider), isNull);
+  }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
+
   for (final brightness in Brightness.values) {
     testWidgets(
       'hub and paths work in $brightness without recording on completion',
