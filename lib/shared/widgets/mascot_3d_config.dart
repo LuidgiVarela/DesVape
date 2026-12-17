@@ -6,4 +6,6 @@ abstract final class Mascot3dConfig {
   static const positiveClip = 'Positive';
   static const attentionClip = 'Attention';
   static const loadTimeout = Duration(seconds: 12);
+  // Cold WKWebView startup delayed page navigation by over 60 seconds in QA.
+  static const iosLoadTimeout = Duration(seconds: 90);
 }

@@ -142,7 +142,10 @@ class _Mascot3dViewState extends State<Mascot3dView>
       );
       if (!mounted) return;
       setState(() => _surface = WebViewWidget(controller: controller));
-      _timeout = Timer(Mascot3dConfig.loadTimeout, _fail);
+      final loadTimeout = defaultTargetPlatform == TargetPlatform.iOS
+          ? Mascot3dConfig.iosLoadTimeout
+          : Mascot3dConfig.loadTimeout;
+      _timeout = Timer(loadTimeout, _fail);
       await controller.loadFlutterAsset(Mascot3dConfig.viewer);
     } catch (_) {
       _fail();
