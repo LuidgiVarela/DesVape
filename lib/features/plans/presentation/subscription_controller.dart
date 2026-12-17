@@ -48,6 +48,7 @@ final hasAppAccessProvider = Provider(
 class SubscriptionController extends Notifier<SubscriptionState> {
   Object? _generation;
   bool _refreshing = false;
+  int _storeOperation = 0;
   Future<void> refresh() async {
     if (state.loading || _refreshing || _generation == null) return;
     await _refresh(ref.read(entitlementSourceProvider), _generation!);
@@ -71,10 +72,13 @@ class SubscriptionController extends Notifier<SubscriptionState> {
 
   Future<void> _refresh(EntitlementSource source, Object generation) async {
     if (!ref.mounted || !identical(_generation, generation)) return;
+    final operation = _storeOperation;
     _refreshing = true;
     try {
       final entitlement = await source.load();
-      if (ref.mounted && identical(_generation, generation)) {
+      if (ref.mounted &&
+          identical(_generation, generation) &&
+          _storeOperation == operation) {
         state = SubscriptionState(
           entitlement: entitlement,
           developmentAccess: state.developmentAccess,
@@ -85,7 +89,9 @@ class SubscriptionController extends Notifier<SubscriptionState> {
       }
     } catch (_) {
       productTelemetry.failure(FailureArea.subscription);
-      if (ref.mounted && identical(_generation, generation)) {
+      if (ref.mounted &&
+          identical(_generation, generation) &&
+          _storeOperation == operation) {
         state = const SubscriptionState(failed: true);
       }
     } finally {
@@ -104,6 +110,7 @@ class SubscriptionController extends Notifier<SubscriptionState> {
 
   Future<void> purchase(SubscriptionPlan plan) async {
     if (state.loading) return;
+    _storeOperation++;
     final generation = _generation;
     final previous = state;
     state = SubscriptionState(
@@ -132,6 +139,7 @@ class SubscriptionController extends Notifier<SubscriptionState> {
 
   Future<void> restore() async {
     if (state.loading) return;
+    _storeOperation++;
     final generation = _generation;
     final previous = state;
     state = SubscriptionState(
