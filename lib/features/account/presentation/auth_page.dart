@@ -19,6 +19,8 @@ class AuthPage extends ConsumerStatefulWidget {
 }
 
 class _AuthPageState extends ConsumerState<AuthPage> {
+  // Leave room for floating labels when a short viewport scrolls to the caret.
+  static const _fieldScrollPadding = EdgeInsets.fromLTRB(20, 36, 20, 20);
   final _form = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
@@ -207,6 +209,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                           TextFormField(
                             key: const Key('authEmail'),
                             controller: _email,
+                            scrollPadding: _fieldScrollPadding,
                             enabled: !_busy,
                             keyboardType: TextInputType.emailAddress,
                             autofillHints: const [AutofillHints.email],
@@ -224,6 +227,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                           TextFormField(
                             key: const Key('authPassword'),
                             controller: _password,
+                            scrollPadding: _fieldScrollPadding,
                             enabled: !_busy,
                             obscureText: !_visible,
                             autocorrect: false,
@@ -261,6 +265,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                           TextFormField(
                             key: const Key('authConfirmation'),
                             controller: _confirmation,
+                            scrollPadding: _fieldScrollPadding,
                             enabled: !_busy,
                             obscureText: true,
                             autocorrect: false,

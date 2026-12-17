@@ -9,7 +9,10 @@ import '../../../core/database/app_database.dart';
 import '../../../core/design/app_tokens.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/observability/product_events.dart';
+import '../../../shared/widgets/app_sheet.dart';
 import '../../../shared/widgets/async_action_button.dart';
+import '../../account/presentation/account_controller.dart';
+import '../../account/presentation/auth_feedback.dart';
 import '../../journey/domain/models.dart';
 import '../../journey/domain/progress_calculator.dart';
 import '../../journey/presentation/journey_controller.dart';
@@ -44,6 +47,31 @@ class _JourneySetupState extends ConsumerState<_JourneySetup> {
   final _spending = ExpansibleController();
   bool _ready = false, _failed = false, _saving = false, _saveError = false;
   Future<void> _writes = Future.value();
+
+  Future<bool> _signOut(AppLocalizations s) async {
+    final confirmed = await showAppSheet(
+      context,
+      title: s.signOut,
+      body: s.logoutHint,
+      closeLabel: s.cancelButton,
+      confirmLabel: s.signOut,
+    );
+    if (confirmed != true || !mounted) return false;
+    try {
+      await ref.read(accountProvider.notifier).signOut();
+      return true;
+    } catch (error) {
+      if (mounted) {
+        await showAppSheet(
+          context,
+          title: s.signOut,
+          body: authFeedback(error, s),
+          closeLabel: s.backButton,
+        );
+      }
+      return false;
+    }
+  }
 
   @override
   void initState() {
@@ -476,6 +504,7 @@ class _JourneySetupState extends ConsumerState<_JourneySetup> {
     }
     final step = draft.step;
     final first = step == IntroStep.welcome;
+    final account = ref.watch(accountProvider);
     final last = step == IntroStep.summary;
     final optional = step == IntroStep.motivation && draft.motivation == null;
     final hasAccess = last && ref.watch(hasAppAccessProvider);
@@ -561,7 +590,16 @@ class _JourneySetupState extends ConsumerState<_JourneySetup> {
                           key: _form,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: _content(s),
+                            children: [
+                              ..._content(s),
+                              if (first && (account.signedIn || account.guest))
+                                AsyncActionButton(
+                                  key: const Key('onboardingSignOut'),
+                                  label: s.signOut,
+                                  secondary: true,
+                                  action: () => _signOut(s),
+                                ),
+                            ],
                           ),
                         ),
                       ),

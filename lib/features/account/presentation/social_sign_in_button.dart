@@ -37,9 +37,9 @@ class SocialSignInButton extends StatelessWidget {
         shape: const RoundedRectangleBorder(borderRadius: radius),
       ),
       onPressed: onPressed,
-      child: Row(
-        children: [
-          ExcludeSemantics(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final logo = ExcludeSemantics(
             child: apple
                 ? SizedBox.square(
                     dimension: 24,
@@ -63,16 +63,35 @@ class SocialSignInButton extends StatelessWidget {
                     height: 24,
                     fit: BoxFit.contain,
                   ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              apple ? 'Continuar com Apple' : 'Continuar com Google',
-              textAlign: TextAlign.center,
+          );
+          final label = Text(
+            apple ? 'Continuar com Apple' : 'Continuar com Google',
+            textAlign: TextAlign.center,
+          );
+          final word = TextPainter(
+            text: TextSpan(
+              text: 'Continuar',
+              style: DefaultTextStyle.of(context).style,
             ),
-          ),
-          const SizedBox(width: 36),
-        ],
+            textDirection: Directionality.of(context),
+            textScaler: MediaQuery.textScalerOf(context),
+          )..layout();
+          final stack = word.width > constraints.maxWidth - 72;
+          word.dispose();
+          return stack
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [logo, const SizedBox(height: 8), label],
+                )
+              : Row(
+                  children: [
+                    logo,
+                    const SizedBox(width: 12),
+                    Expanded(child: label),
+                    const SizedBox(width: 36),
+                  ],
+                );
+        },
       ),
     );
   }

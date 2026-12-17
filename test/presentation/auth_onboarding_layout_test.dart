@@ -14,6 +14,41 @@ import 'package:flutter_test/flutter_test.dart';
 import '../app_test.dart' show revealControl, settleWithIo;
 
 void main() {
+  testWidgets(
+    'social label has full button width on narrow large-text screens',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 28),
+                child: SocialSignInButton(
+                  provider: SocialProvider.google,
+                  onPressed: () {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final button = find.byType(OutlinedButton);
+      final label = find.text('Continuar com Google');
+      expect(tester.getSize(label).width, greaterThan(180));
+      expect(
+        tester.getBottomLeft(find.byType(Image)).dy,
+        lessThan(tester.getTopLeft(label).dy),
+      );
+      expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   for (final dark in [false, true]) {
     Widget app(Widget child) => ProviderScope(
       child: MaterialApp(

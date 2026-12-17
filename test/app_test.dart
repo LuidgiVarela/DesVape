@@ -453,6 +453,35 @@ void main() {
     expect(find.text('Hoje, no seu ritmo'), findsOneWidget);
   });
 
+  testWidgets('compact tabs keep accessible labels at large text sizes', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final semantics = tester.ensureSemantics();
+    await startApp(tester, profile: reduceInput);
+
+    final bar = find.byType(NavigationBar);
+    expect(
+      tester.widget<NavigationBar>(bar).labelBehavior,
+      NavigationDestinationLabelBehavior.alwaysHide,
+    );
+    final progress = find.bySemanticsLabel(RegExp('^Progresso'));
+    expect(progress, findsOneWidget);
+    final target = tester.getSize(progress);
+    expect(target.width, greaterThanOrEqualTo(48));
+    expect(target.height, greaterThanOrEqualTo(48));
+    await tester.tap(progress);
+    await tester.pumpAndSettle();
+    expect(tester.widget<NavigationBar>(bar).selectedIndex, 1);
+    expect(tester.takeException(), isNull);
+    semantics.dispose();
+  });
+
   testWidgets('craving only counts after 60 seconds and explicit completion', (
     tester,
   ) async {

@@ -1,5 +1,6 @@
 import 'package:desvape/app/app_router.dart';
 import 'package:desvape/core/l10n/generated/app_localizations_pt.dart';
+import 'package:desvape/features/account/domain/account_repository.dart';
 import 'package:desvape/features/journey/presentation/journey_controller.dart';
 import 'package:desvape/features/plans/domain/entitlement.dart';
 import 'package:desvape/features/plans/presentation/subscription_controller.dart';
@@ -8,8 +9,49 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../app_test.dart' show startApp, tapVisible, nextIntroSteps;
 import '../support/fixtures.dart';
+import 'account_test.dart' show FakeAccountRepository;
 
 void main() {
+  testWidgets(
+    'Android back and sign-out preserve the onboarding and paywall gates',
+    (tester) async {
+      final account = FakeAccountRepository()
+        ..session = const AccountSession(
+          id: 'owner-a',
+          email: 'qa@example.test',
+        );
+      final h = await startApp(
+        tester,
+        guest: false,
+        previewAccess: false,
+        accountRepository: account,
+      );
+      addTearDown(account.events.close);
+      await tapVisible(tester, find.byKey(const Key('onboardingNext')));
+      expect(find.text('Quero parar'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      final logout = find.byKey(const Key('onboardingSignOut'));
+      await tapVisible(tester, logout);
+      await tapVisible(tester, find.text('Cancelar'));
+      expect(account.calls, isEmpty);
+      await tapVisible(tester, logout);
+      await tapVisible(tester, find.text('Sair da conta').last);
+      expect(account.calls, ['signout']);
+      expect(find.byKey(const Key('onboardingNext')), findsNothing);
+
+      final router = h.container.read(appRouterProvider);
+      router.go('/hoje');
+      await tester.pumpAndSettle();
+      expect(router.routeInformationProvider.value.uri.path, '/acesso');
+      await account.signIn('qa@example.test', 'fixture');
+      await tester.pumpAndSettle();
+      expect(router.routeInformationProvider.value.uri.path, '/boas-vindas');
+      expect(h.container.read(hasAppAccessProvider), isFalse);
+    },
+  );
+
   testWidgets(
     'personalized quit onboarding saves now then paywall; dev access is not trial',
     (tester) async {
