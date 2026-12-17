@@ -48,7 +48,7 @@ Testar com usuário Google de teste: consentimento → retorno ao app → confer
 - O projeto exige confirmação por e-mail e autoriza os dois callbacks do app. No Supabase real, contas temporárias passaram por alteração de senha, renovação, logout, rejeição do token revogado e exclusão. Quinze verificações de limpeza passaram.
 - Os links gerados pela API administrativa para uma conta descartável também passaram na confirmação, na redefinição, na rejeição do reuso e na rejeição do prazo vencido. Esse teste usou a API de verificação diretamente e não envolveu envio de e-mail nem o callback PKCE do app. A conta foi removida.
 - Passaram 24 testes Flutter direcionados, `flutter analyze` e `git diff --check`.
-- A entrega real dos e-mails e seu retorno via PKCE seguem pendentes. O proprietário confirmou pessoalmente o login Google e o retorno automático ao DesVape no Android, encerrando a homologação desse fluxo.
+- O proprietário confirmou pessoalmente o login Google e o retorno automático ao DesVape no Android. A homologação do e-mail está registrada abaixo.
 
 ### Incidente de retorno do Google
 
@@ -58,11 +58,13 @@ A configuração autorizada mudou somente `auth.site_url` para `https://luidgiva
 
 Após a alteração, um novo login Google em um perfil temporário do Android retornou ao onboarding do DesVape. O perfil original do emulador foi preservado.
 
-### E-mails em Android — teste pendente
+### E-mails em Android com Brevo
 
-O formulário de cadastro abriu em um perfil isolado do Android. A rodada parou antes do envio porque não havia uma caixa de teste acessível. Nenhum cadastro ou pedido de recuperação foi disparado. A conta Google pessoal foi preservada.
+O cadastro e a recuperação foram solicitados pelo app em um perfil isolado do emulador. As duas mensagens foram entregues ao Gmail no alias de teste, com o remetente `noreply@desvape.app.br`.
 
-Para retomar, use um endereço de teste sem conta existente no DesVape. Se o projeto usar o SMTP padrão do Supabase, o endereço precisa estar autorizado pela equipe. Solicite o cadastro no app, verifique a entrega e abra o link no mesmo perfil Android para confirmar o retorno e a sessão. Depois, com a conta de teste desconectada, solicite a recuperação. Verifique a entrega, abra o link no perfil que solicitou a recuperação e confirme que o app mostra a tela de nova senha. Valide um login com a nova senha. Digite credenciais apenas no app ou no provedor de e-mail. [Regras de entrega do Supabase](https://supabase.com/docs/guides/auth/auth-smtp)
+Os dois links foram reescritos pelo rastreamento do Brevo. O link recebido retornou HTTP 302 para o Supabase, que retornou HTTP 303 para o deep link esperado. O ensaio seguiu os redirecionamentos HTTPS e entregou a URI final ao Android via ADB no mesmo perfil que iniciou cada solicitação. A confirmação abriu o onboarding e a recuperação abriu Nova senha. A senha foi redefinida pelo app, a anterior foi rejeitada e a nova foi aceita no Supabase. Esse ensaio não mede como cada navegador ou cliente de e-mail entrega o link ao app.
+
+A conta temporária do DesVape foi excluída pelo fluxo existente e a ausência do registro foi confirmada pelo identificador da conta e pelo alias exato. A conta original foi preservada. Nenhuma alteração de código ou configuração remota foi necessária. [Rastreamento de links no Supabase Auth](https://supabase.com/docs/guides/deployment/going-into-prod#email-link-validity)
 
 ### Continuação no Mac
 
