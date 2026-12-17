@@ -9,7 +9,7 @@
 
 ### Retomada da publicação Android
 
-1. O AAB de referência está em `build/app/outputs/bundle/release/app-release.aab` (96.756.379 bytes, SHA-256 `d4d15c737d97effd05fcdfd57a6f9033955ec37e530919b2229796319fb78080`). Preserve-o como evidência das verificações de `73a26e6`. Ele antecede as mudanças de links e a correção de assinaturas.
+1. O AAB atualizado está em `build/release-handoff/DesVape-0.1.0+2-release-unsigned.aab` (96.941.464 bytes, SHA-256 `6b7180dd030420f2d5197b9f28225e240a32296256fea5c770f4fc4a6784ee2c`). Bundletool 1.18.3 validou o bundle, o pacote, os callbacks, API mínima 24, target 36, Play Billing 8.3.0 e configuração de páginas de 16 KiB. Os segmentos LOAD das 15 bibliotecas ELF têm alinhamento de pelo menos 16 KiB. O manifesto contém rede, estado da rede, notificações, reboot, vibração, receptor interno e faturamento. Não há entradas de assinatura JAR. A análise estática e os 291 testes Flutter passaram na única rodada consolidada. O código 2 é local e deve ser validado no console. As chaves RevenueCat estão ausentes desta candidata, portanto ela ainda não serve para distribuição com assinatura. [Ciclo de versões da Play Billing](https://developer.android.com/google/play/billing/deprecation-faq)
 2. O proprietário precisa confirmar o app e o último `versionCode` na Play Console, disponibilizar a chave de upload correspondente e conferir a inscrição em Play App Signing. `android/key.properties` está ausente neste checkout. Após receber assinatura e configuração RevenueCat, gerar um AAB atualizado com `flutter build appbundle --release --dart-define-from-file=config/local.json --build-number=<novo-codigo>`. Conferir o certificado de upload com `keytool -printcert -jarfile build/app/outputs/bundle/release/app-release.aab` e compará-lo com o certificado de upload na Play Console. [Assinatura Android](https://developer.android.com/studio/publish/app-signing)
 3. Quando autorizado, usar uma trilha interna para validar a instalação distribuída pela Play e executar o [roteiro de sandbox](subscriptions.md). Reaproveitar os resultados físicos do [laboratório Android](android-device-lab.md). Na build candidata, conferir instalação em ambiente de páginas de 16 KiB, notificações e reboot, seletor de foto e retorno de confirmação e recuperação para o app.
 4. O proprietário precisa concluir os formulários e materiais da Play Console, incluindo Data Safety, classificação etária, acesso para revisão, contatos, URL de exclusão homologada e ficha da loja. Confirmar o tipo e a data de criação da conta. Se a regra para contas pessoais criadas após 13/11/2023 se aplicar, concluir teste fechado com pelo menos 12 testadores inscritos continuamente por 14 dias e solicitar acesso à produção. [Requisitos de teste da Play](https://support.google.com/googleplay/android-developer/answer/14151465)
@@ -38,7 +38,16 @@ A revisão de 17/12/2026 confirmou denúncia, bloqueio e barreira de autodeclara
 
 ## Retomada no Mac
 
+O [pacote de preparação para as lojas](store-release/README.md) reúne fichas, capturas Android e rascunhos das declarações. As capturas iOS devem ser produzidas no Mac. Use os bundles gerados para esta rodada na pasta `build/release-handoff`. O bundle do app traz a branch `feature/gamification` e o bundle separado do site jurídico traz a branch `main` de `desvape-legal`. Os bundles contêm commits versionados. Configuração local, chaves, sessões e perfis de assinatura são restaurados separadamente.
+
 Transfira o bundle Git local por um canal privado e execute `git bundle verify /caminho/desvape-feature-gamification.bundle` no checkout. Importe com `git fetch /caminho/desvape-feature-gamification.bundle refs/heads/feature/gamification`. Crie a branch apontando para `FETCH_HEAD` se ela ainda não existir. Se já existir, confira a divergência antes de atualizá-la por avanço rápido. O bundle contém o histórico Git e deve trafegar separado de chaves e configurações privadas.
+
+Para uma retomada em pastas novas:
+
+```sh
+git clone -b feature/gamification /caminho/desvape-feature-gamification.bundle DesVape
+git clone -b main /caminho/desvape-legal.bundle desvape-legal
+```
 
 Use Flutter 3.47.7 stable ou versão compatível com o lockfile, Xcode 26 ou posterior com SDK iOS 26 e um checkout fora de pastas sincronizadas. Restaure `config/local.json` fora do Git com as configurações públicas. Selecione o Team em `ios/Runner.xcworkspace` e prepare assinatura e provisioning para `br.com.desvape.desvape` e `br.com.desvape.desvape.QuickAccess`. Os deployment targets são iOS 15 para Runner e iOS 17 para a extensão. [Requisitos do App Store Connect](https://developer.apple.com/support/upcoming-requirements/requirement-20260428a/)
 
@@ -58,3 +67,9 @@ flutter build ipa --release --dart-define-from-file=config/local.json --build-nu
 ```
 
 Inspecione o Archive no Xcode, inclusive os manifests de privacidade dos SDKs e o relatório agregado, e valide em iPhone físico os links de autenticação, Keychain, RevenueCat em sandbox, notificações, fotos e a Home e loja em Profile. Consulte [o ambiente Windows/Mac](windows-development-setup.md) e [as pendências de autenticação](auth-oauth-validation.md). [Requisitos de SDKs da Apple](https://developer.apple.com/support/third-party-SDK-requirements/)
+
+## Ordem de implantação da comunidade
+
+1. Em ambiente isolado, homologar `202612170001_community_rules_acceptance.sql` com a build nova, uma adesão anterior e uma conta nova. Conferir ocultação do perfil antigo, novo aceite com preservação dos dados, saída sem aceite, denúncia e bloqueio. Confirmar também que a assinatura permite entrar no fluxo.
+2. Preparar as versões de distribuição com os demais bloqueadores resolvidos e controlar a liberação das lojas. A RPC antiga é removida pela migration. Antes dela, o cliente novo ainda não consegue aderir. Depois dela, o cliente antigo não consegue aderir ou renovar e pode receber erro de acesso à comunidade. Combinar uma janela curta para a transição e orientar atualização caso já existam usuários.
+3. Na janela autorizada, confirmar backup recuperável, aplicar a migration, verificar em ambiente real com contas de teste autorizadas e liberar as builds já aprovadas. Monitorar os erros de adesão e o retorno dos perfis após novo aceite. Se houver problema, priorizar correção compatível com os aceites já gravados. Restaurar a RPC antiga sem proteção reabriria a adesão sem aceite.
