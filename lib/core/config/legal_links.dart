@@ -1,11 +1,8 @@
 /// Public product URLs: one source for Settings and the paywall on both OSes.
 abstract final class LegalLinks {
-  static const privacy =
-      'https://luidgivarela.github.io/desvape-legal/privacy.html';
-  static const terms =
-      'https://luidgivarela.github.io/desvape-legal/terms.html';
-  static const support =
-      'https://luidgivarela.github.io/desvape-legal/support.html';
+  static const privacy = 'https://desvape.app.br/privacy.html';
+  static const terms = 'https://desvape.app.br/terms.html';
+  static const support = 'https://desvape.app.br/support.html';
 }
 
 Future<bool> tryPublicLink(
