@@ -13,8 +13,8 @@ void main() {
     }.entries) {
       expect(
         await tryPublicLink(entry.key, (uri) async {
-          expect(uri.host, 'luidgivarela.github.io');
-          expect(uri.path, '/desvape-legal/${entry.value}');
+          expect(uri.host, 'desvape.app.br');
+          expect(uri.path, '/${entry.value}');
           return true;
         }),
         isTrue,

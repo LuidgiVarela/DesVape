@@ -134,6 +134,13 @@ void main() {
         tester,
         'Concordo em compartilhar esses dados com a comunidade.',
       );
+      await tap(tester, 'Tenho 18 anos ou mais.');
+      expect(
+        tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+        isNull,
+      );
+      expect(calls, isNot(contains('community_join')));
+      await tap(tester, 'Tenho 18 anos ou mais.');
       await tap(tester, 'Participar da comunidade');
       expect(find.byType(Mascot3dView), findsNothing);
       await tap(tester, 'Sol');
