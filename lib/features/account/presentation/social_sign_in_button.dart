@@ -1,3 +1,5 @@
+import '../../../core/l10n/localized_context.dart';
+
 import 'package:flutter/material.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
@@ -65,12 +67,14 @@ class SocialSignInButton extends StatelessWidget {
                   ),
           );
           final label = Text(
-            apple ? 'Continuar com Apple' : 'Continuar com Google',
+            apple
+                ? context.l10n.continueWithApple
+                : context.l10n.continueWithGoogle,
             textAlign: TextAlign.center,
           );
           final word = TextPainter(
             text: TextSpan(
-              text: 'Continuar',
+              text: context.l10n.continueButton,
               style: DefaultTextStyle.of(context).style,
             ),
             textDirection: Directionality.of(context),

@@ -1,3 +1,5 @@
+import '../../../core/l10n/localized_context.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -26,12 +28,12 @@ class JourneySyncTile extends ConsumerWidget {
           ),
           label: Text(
             busy
-                ? 'Sincronizando jornada…'
+                ? context.l10n.syncingYourJourney
                 : enabled
-                ? 'Sincronizar agora'
+                ? context.l10n.syncNow
                 : restore
-                ? 'Restaurar e sincronizar jornada'
-                : 'Ativar sincronização da jornada',
+                ? context.l10n.restoreAndSyncYourJourney
+                : context.l10n.turnOnJourneySync,
           ),
           onPressed: busy
               ? null
@@ -41,21 +43,18 @@ class JourneySyncTile extends ConsumerWidget {
                   final accepted = await showDialog<bool>(
                     context: context,
                     builder: (context) => AlertDialog(
-                      title: const Text('Sincronizar sua jornada?'),
-                      content: const SingleChildScrollView(
-                        child: Text(
-                          'Sua conta no Supabase guardará metas, estimativas de gasto, consumo e horários, abstinência, atividades e resultados, aparência, avatar e som. Motivos, gatilhos e intensidades ficam neste aparelho.\n\n'
-                          'Registros de aparelhos diferentes serão somados. Vale a primeira meta salva na conta. Ao pausar, os dados já enviados continuam na conta e as mudanças locais aguardam a retomada.',
-                        ),
+                      title: Text(context.l10n.syncYourJourney),
+                      content: SingleChildScrollView(
+                        child: Text(context.l10n.yourSupabaseAccountWillStore),
                       ),
                       actions: [
                         TextButton(
                           onPressed: () => Navigator.pop(context, false),
-                          child: const Text('Cancelar'),
+                          child: Text(context.l10n.cancelButton),
                         ),
                         FilledButton(
                           onPressed: () => Navigator.pop(context, true),
-                          child: const Text('Ativar'),
+                          child: Text(context.l10n.turnOn),
                         ),
                       ],
                     ),
@@ -69,23 +68,19 @@ class JourneySyncTile extends ConsumerWidget {
                 },
         ),
         if (status == JourneySyncStatus.pending)
-          const Text(
-            'Sincronização pendente. Seus dados locais estão disponíveis. Vamos tentar de novo.',
-          ),
+          Text(context.l10n.syncPendingYourLocalData),
         if (status == JourneySyncStatus.failed)
-          const Text(
-            'Não foi possível ativar a sincronização. Tente novamente.',
-          ),
+          Text(context.l10n.couldNotTurnOnSync),
         if (status == JourneySyncStatus.synced)
           Text(
             restore
-                ? 'Nenhuma jornada encontrada. Você pode começar abaixo.'
-                : 'Jornada sincronizada.',
+                ? context.l10n.noJourneyWasFoundYou
+                : context.l10n.journeySynced,
           ),
         if (enabled)
           TextButton(
             onPressed: () => controller.sync(enable: false),
-            child: const Text('Pausar neste aparelho'),
+            child: Text(context.l10n.pauseOnThisDevice),
           ),
       ],
     );

@@ -1,3 +1,4 @@
+import 'package:desvape/core/l10n/generated/app_localizations.dart';
 import 'package:desvape/core/database/app_database.dart';
 import 'package:desvape/features/context/data/context_repository.dart';
 import 'package:desvape/features/context/domain/quick_context.dart';
@@ -33,6 +34,9 @@ void main() {
             ),
           ],
           child: MaterialApp(
+            locale: const Locale('pt', 'BR'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
               body: SingleChildScrollView(
                 child: AfterIntensityCheckIn(
@@ -74,6 +78,9 @@ void main() {
       ProviderScope(
         overrides: [contextRepositoryProvider.overrideWithValue(repo)],
         child: MaterialApp(
+          locale: const Locale('pt', 'BR'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: Consumer(
               builder: (context, ref, _) => TextButton(

@@ -1,3 +1,5 @@
+import '../../../core/l10n/localized_context.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -63,7 +65,9 @@ class _PlansPageState extends ConsumerState<PlansPage> {
         children: [
           PageHeading(title: s.paywallTitle),
           Text(
-            preview ? s.trialFullAccess(SubscriptionConfig.trialDays) : 'Tenha o DesVape ao seu lado enquanto você reduz ou deixa o vape.',
+            preview
+                ? s.trialFullAccess(SubscriptionConfig.trialDays)
+                : context.l10n.paywallSubtitle,
             style: theme.textTheme.bodyLarge,
           ),
           const SizedBox(height: 24),
@@ -86,7 +90,8 @@ class _PlansPageState extends ConsumerState<PlansPage> {
           Text(
             preview
                 ? s.trialPreview(SubscriptionConfig.trialDays)
-                : (selectedOffer?.eligibleTrialLabel ?? 'Acesso completo'),
+                : (selectedOffer?.eligibleTrialLabel ??
+                      context.l10n.fullAccess),
             style: theme.textTheme.titleLarge,
           ),
           const SizedBox(height: 16),
@@ -138,7 +143,7 @@ class _PlansPageState extends ConsumerState<PlansPage> {
                               offerFor(plan) == null
                                   ? (preview
                                         ? s.pricePending
-                                        : 'Plano indisponível no momento')
+                                        : context.l10n.planCurrentlyUnavailable)
                                   : '${offerFor(plan)!.price} / ${offerFor(plan)!.period}',
                               style: theme.textTheme.bodySmall,
                             ),
@@ -164,19 +169,23 @@ class _PlansPageState extends ConsumerState<PlansPage> {
                       if (context.mounted && ref.read(hasAppAccessProvider)) {
                         context.go('/hoje');
                       } else if (mounted) {
-                        setState(() => _feedback = 'A loja ainda não confirmou acesso ativo. Aguarde a confirmação ou tente restaurar suas compras.');
+                        setState(
+                          () =>
+                              _feedback = context.l10n.theStoreHasNotConfirmed,
+                        );
                       }
                     } on PurchaseCancelled {
                       if (mounted) {
                         setState(
                           () => _feedback =
-                              'Compra cancelada. Nenhuma alteração foi feita.',
+                              context.l10n.purchaseCanceledNothingChanged,
                         );
                       }
                     } catch (_) {
                       if (mounted) {
                         setState(
-                          () => _feedback = 'Não foi possível concluir a compra. Tente novamente.',
+                          () => _feedback =
+                              context.l10n.couldNotCompleteThePurchase,
                         );
                       }
                     }
@@ -191,10 +200,10 @@ class _PlansPageState extends ConsumerState<PlansPage> {
               preview
                   ? s.startTrialDays(SubscriptionConfig.trialDays)
                   : selectedOffer?.eligibleTrialLabel != null
-                  ? 'Começar ${selectedOffer!.eligibleTrialLabel}'
+                  ? context.l10n.startArg(selectedOffer!.eligibleTrialLabel!)
                   : available
-                  ? 'Assinar'
-                  : 'Assinaturas indisponíveis',
+                  ? context.l10n.subscribe
+                  : context.l10n.subscriptionsUnavailable,
             ),
           ),
           const SizedBox(height: 8),
@@ -208,18 +217,18 @@ class _PlansPageState extends ConsumerState<PlansPage> {
           Text(
             preview || selectedOffer?.eligibleTrialLabel != null
                 ? s.billingTermsPreview
-                : 'A assinatura será renovada automaticamente. Cancele quando quiser nos ajustes da loja.',
+                : context.l10n.yourSubscriptionRenewsAutomaticallyCancel,
             style: theme.textTheme.bodySmall,
           ),
           Wrap(
             children: [
               TextButton(
                 onPressed: () => openPublicLink(context, AppConfig.privacyUrl),
-                child: const Text('Privacidade'),
+                child: Text(context.l10n.privacy),
               ),
               TextButton(
                 onPressed: () => openPublicLink(context, AppConfig.termsUrl),
-                child: const Text('Termos de uso'),
+                child: Text(context.l10n.termsOfUse),
               ),
             ],
           ),
@@ -228,9 +237,7 @@ class _PlansPageState extends ConsumerState<PlansPage> {
                   (!offersState.isLoading && offers.isEmpty)))
             TextButton(
               onPressed: () => ref.invalidate(storeOffersProvider),
-              child: const Text(
-                'Não foi possível carregar os planos. Tentar novamente',
-              ),
+              child: Text(context.l10n.couldNotLoadPlansTry),
             ),
           TextButton(
             key: const Key('restorePurchases'),

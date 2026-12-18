@@ -1,3 +1,6 @@
+import '../../../core/l10n/generated/app_localizations.dart';
+import '../../../core/l10n/localized_context.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/observability/product_events.dart';
@@ -12,18 +15,18 @@ import '../../journey/presentation/journey_controller.dart';
 import '../domain/quick_context.dart';
 import 'context_providers.dart';
 
-String intensityLabel(UrgeIntensity value) =>
-    const ['Leve', 'Média', 'Forte'][value.index];
-String triggerLabel(PuffTrigger value) => const [
-  'Tédio',
-  'Ansiedade',
-  'Estresse',
-  'Depois de comer',
-  'Com amigos',
-  'Álcool',
-  'Trabalho/estudo',
-  'Hábito automático',
-  'Outro',
+String intensityLabel(UrgeIntensity value, AppLocalizations s) =>
+    [s.mild, s.moderate, s.strong][value.index];
+String triggerLabel(PuffTrigger value, AppLocalizations s) => [
+  s.boredom,
+  s.anxiety,
+  s.stress,
+  s.afterEating,
+  s.withFriends,
+  s.alcohol,
+  s.workOrStudy,
+  s.habit,
+  s.other,
 ][value.index];
 
 Future<void> openCravingReasons(BuildContext context, WidgetRef ref) async {
@@ -77,7 +80,7 @@ Future<void> askIntensityBefore(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Como está a vontade agora?',
+            context.l10n.activityCheckIn,
             style: Theme.of(sheet).textTheme.headlineSmall,
           ),
           const SizedBox(height: 20),
@@ -89,14 +92,14 @@ Future<void> askIntensityBefore(
                 onPressed: () => Navigator.pop(sheet, intensity),
                 child: Padding(
                   padding: const EdgeInsets.all(10),
-                  child: Text(intensityLabel(intensity)),
+                  child: Text(intensityLabel(intensity, context.l10n)),
                 ),
               ),
             ),
           TextButton(
             key: const Key('skipIntensityBefore'),
             onPressed: () => Navigator.pop(sheet),
-            child: const Text('Pular'),
+            child: Text(context.l10n.skip),
           ),
         ],
       ),
@@ -131,11 +134,7 @@ Future<void> askPuffTrigger(BuildContext context, WidgetRef ref) async {
   } catch (_) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'O puff foi salvo. Não foi possível guardar o gatilho.',
-          ),
-        ),
+        SnackBar(content: Text(context.l10n.yourPuffWasLoggedCould)),
       );
     }
   }
@@ -161,7 +160,7 @@ class _TriggerSheetState extends State<_TriggerSheet> {
       if (mounted) {
         setState(() {
           _busy = false;
-          _error = 'O puff está salvo. Tente o gatilho novamente ou pule.';
+          _error = context.l10n.yourPuffIsSavedTry;
         });
       }
     }
@@ -175,7 +174,7 @@ class _TriggerSheetState extends State<_TriggerSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'O que mais pesou agora?',
+          context.l10n.whatTriggeredItThisTime,
           style: Theme.of(context).textTheme.headlineSmall,
         ),
         const SizedBox(height: 20),
@@ -186,7 +185,7 @@ class _TriggerSheetState extends State<_TriggerSheet> {
             for (final trigger in PuffTrigger.values)
               ActionChip(
                 key: Key('trigger-${trigger.name}'),
-                label: Text(triggerLabel(trigger)),
+                label: Text(triggerLabel(trigger, context.l10n)),
                 onPressed: _busy ? null : () => _save(trigger),
               ),
           ],
@@ -196,7 +195,7 @@ class _TriggerSheetState extends State<_TriggerSheet> {
         TextButton(
           key: const Key('skipTrigger'),
           onPressed: _busy ? null : () => Navigator.pop(context),
-          child: const Text('Pular'),
+          child: Text(context.l10n.skip),
         ),
       ],
     ),
@@ -240,7 +239,7 @@ class _AfterIntensityCheckInState extends ConsumerState<AfterIntensityCheckIn> {
       if (record?.improved == true) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('Sua vontade diminuiu.')));
+        ).showSnackBar(SnackBar(content: Text(context.l10n.yourCravingEased)));
       }
       await widget.onAnswer(
         _handled
@@ -251,7 +250,7 @@ class _AfterIntensityCheckInState extends ConsumerState<AfterIntensityCheckIn> {
       );
     } catch (_) {
       if (mounted) {
-        setState(() => _error = 'Não foi possível salvar. Tente novamente.');
+        setState(() => _error = context.l10n.couldNotSaveTryAgain);
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -263,7 +262,7 @@ class _AfterIntensityCheckInState extends ConsumerState<AfterIntensityCheckIn> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Text(
-        'E agora?',
+        context.l10n.howDoYouFeelNow,
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.titleLarge,
       ),
@@ -273,7 +272,7 @@ class _AfterIntensityCheckInState extends ConsumerState<AfterIntensityCheckIn> {
         contentPadding: EdgeInsets.zero,
         value: _handled,
         onChanged: _busy ? null : (v) => setState(() => _handled = v ?? false),
-        title: const Text('Consegui passar por essa vontade'),
+        title: Text(context.l10n.cravingDone),
       ),
       for (final intensity in UrgeIntensity.values)
         Padding(
@@ -283,14 +282,14 @@ class _AfterIntensityCheckInState extends ConsumerState<AfterIntensityCheckIn> {
             onPressed: _busy ? null : () => _finish(intensity),
             child: Padding(
               padding: const EdgeInsets.all(8),
-              child: Text(intensityLabel(intensity)),
+              child: Text(intensityLabel(intensity, context.l10n)),
             ),
           ),
         ),
       TextButton(
         key: const Key('skipIntensityAfter'),
         onPressed: _busy ? null : () => _finish(null),
-        child: const Text('Pular'),
+        child: Text(context.l10n.skip),
       ),
       if (_busy) const LinearProgressIndicator(),
       if (_error != null) Text(_error!),

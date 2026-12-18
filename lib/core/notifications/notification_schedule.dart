@@ -1,4 +1,5 @@
 import 'notification_plan.dart';
+import '../l10n/generated/app_localizations.dart';
 
 class ScheduledReminder {
   const ScheduledReminder(this.id, this.at, this.body);
@@ -11,8 +12,9 @@ class ScheduledReminder {
 /// on launch/resume; finite by design. No account IDs or private content.
 List<ScheduledReminder> notificationSchedule(
   DateTime now,
-  NotificationFrequency frequency,
-) {
+  NotificationFrequency frequency, {
+  AppLocalizations? strings,
+}) {
   final result = <ScheduledReminder>[];
   for (var day = 0; day < 14; day++) {
     final date = DateTime(now.year, now.month, now.day + day);
@@ -31,7 +33,7 @@ List<ScheduledReminder> notificationSchedule(
           ScheduledReminder(
             4100 + day * 3 + period.index,
             at,
-            NotificationPlan.message(period, index),
+            NotificationPlan.message(period, index, strings: strings),
           ),
         );
       }

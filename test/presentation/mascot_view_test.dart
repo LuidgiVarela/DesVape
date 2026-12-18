@@ -1,3 +1,4 @@
+import 'package:desvape/core/l10n/generated/app_localizations.dart';
 import 'package:desvape/shared/widgets/mascot_view.dart';
 import 'package:desvape/shared/widgets/mascot_3d_view.dart';
 import 'package:desvape/shared/widgets/mascot_motion.dart';
@@ -9,7 +10,12 @@ void main() {
     tester,
   ) async {
     Future<void> show(Map<String, String> items) => tester.pumpWidget(
-      MaterialApp(home: MascotView(equipment: items, interactive: true)),
+      MaterialApp(
+        locale: const Locale('pt', 'BR'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: MascotView(equipment: items, interactive: true),
+      ),
     );
     final renderer = find.byType(Mascot3dView);
     await show(const {'head': 'pink_beanie', 'neck': 'scarf'});
@@ -34,6 +40,9 @@ void main() {
   ) async {
     await tester.pumpWidget(
       const MaterialApp(
+        locale: Locale('pt', 'BR'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Center(
           child: MascotView(interactive: true, attention: 2, reaction: 3),
         ),
@@ -54,6 +63,9 @@ void main() {
   ) async {
     await tester.pumpWidget(
       const MaterialApp(
+        locale: Locale('pt', 'BR'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Center(child: MascotView(state: MascotVisualState.positive)),
       ),
     );
@@ -65,6 +77,9 @@ void main() {
     for (final brightness in Brightness.values) {
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('pt', 'BR'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: ThemeData(brightness: brightness),
           home: const Center(child: MascotView(size: 72)),
         ),
@@ -85,6 +100,9 @@ void main() {
     'motion stops in background, with reduced motion and hidden ticker',
     (tester) async {
       Widget host({bool reduced = false, bool enabled = true}) => MaterialApp(
+        locale: const Locale('pt', 'BR'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: MediaQuery(
           data: MediaQueryData(disableAnimations: reduced),
           child: TickerMode(
@@ -124,7 +142,12 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      const MaterialApp(home: Center(child: MascotView(asset: null))),
+      const MaterialApp(
+        locale: Locale('pt', 'BR'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Center(child: MascotView(asset: null)),
+      ),
     );
     expect(tester.getSize(find.byType(MascotView)), Size.zero);
   });
@@ -135,6 +158,9 @@ void main() {
     MascotVisualState? state;
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('pt', 'BR'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: MediaQuery(
           data: const MediaQueryData(disableAnimations: true),
           child: MascotView(

@@ -1,8 +1,11 @@
+import '../../../core/l10n/localized_context.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/generated/app_localizations.dart';
+import '../../../core/l10n/language_menu.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/config/external_links.dart';
 import '../../account/presentation/delete_account_sheet.dart';
@@ -35,29 +38,33 @@ class SettingsPage extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Configurações')),
+      appBar: AppBar(title: Text(context.l10n.settings)),
       body: JourneyView(
         liveClock: false,
         builder: (context, data, now) => AppPage(
           children: [
             MetricCard(
-              title: 'Conta',
+              title: context.l10n.account,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
                     account.signedIn
                         ? account.email
-                        : 'Modo local de desenvolvimento',
+                        : context.l10n.guestAccount,
                   ),
                   if (account.signedIn)
                     Text(
-                      'Acesso: ${account.providers.isEmpty ? 'conta autenticada' : account.providers.join(', ')}',
+                      context.l10n.signInMethodArg(
+                        account.providers.isEmpty
+                            ? context.l10n.authenticatedAccount
+                            : account.providers.join(', '),
+                      ),
                     ),
                   if (account.signedIn) const JourneySyncTile(),
                   if (account.signedIn && account.providers.contains('email'))
                     AsyncActionButton(
-                      label: 'Alterar senha',
+                      label: context.l10n.changePassword,
                       secondary: true,
                       action: () async {
                         try {
@@ -66,15 +73,15 @@ class SettingsPage extends ConsumerWidget {
                               .recover(account.email);
                           if (context.mounted) {
                             await info(
-                              'Confira seu e-mail',
-                              'Enviamos um link para definir uma nova senha.',
+                              context.l10n.authEmailTitle,
+                              context.l10n.weSentYouALink,
                             );
                           }
                           return true;
                         } catch (error) {
                           if (context.mounted) {
                             await info(
-                              'Não foi possível enviar',
+                              context.l10n.couldNotSend,
                               authFeedback(error, s),
                             );
                           }
@@ -109,17 +116,18 @@ class SettingsPage extends ConsumerWidget {
                     TextButton(
                       key: const Key('deleteAccount'),
                       onPressed: () => showDeleteAccount(context, ref),
-                      child: const Text('Excluir conta'),
+                      child: Text(context.l10n.deleteAccount),
                     ),
                 ],
               ),
             ),
-            const MetricCard(
-              title: 'Notificações',
+            MetricCard(
+              title: context.l10n.notifications,
               child: NotificationPreferences(),
             ),
+            const LanguageMenu(),
             MetricCard(
-              title: 'Aparência',
+              title: context.l10n.appearanceLabel,
               child: ListTile(
                 key: const Key('editAppearance'),
                 contentPadding: EdgeInsets.zero,
@@ -128,44 +136,44 @@ class SettingsPage extends ConsumerWidget {
                 onTap: () => editAppearance(context, data.settings.appearance),
               ),
             ),
-            const MetricCard(
-              title: 'Mascote e experiência',
+            MetricCard(
+              title: context.l10n.mascotAndExperience,
               child: MascotSoundToggle(),
             ),
             MetricCard(
-              title: 'Assinatura',
+              title: context.l10n.subscription,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
                     ref.watch(subscriptionProvider).entitlement.hasAccess
-                        ? 'DesVape • acesso ativo'
-                        : 'Assinatura ainda não verificada',
+                        ? context.l10n.desvapeAccessActive
+                        : context.l10n.subscriptionNotYetVerified,
                   ),
                   TextButton(
                     onPressed: () => context.push('/planos'),
-                    child: const Text('Ver planos'),
+                    child: Text(context.l10n.seePlans),
                   ),
                   AsyncActionButton(
-                    label: 'Restaurar compras',
+                    label: context.l10n.restorePurchases,
                     secondary: true,
                     action: () async {
                       try {
                         await ref.read(subscriptionProvider.notifier).restore();
                         if (context.mounted) {
                           await info(
-                            'Restaurar compras',
+                            context.l10n.restorePurchases,
                             ref.read(subscriptionProvider).entitlement.hasAccess
-                                ? 'Sua assinatura está ativa.'
-                                : 'Nenhuma assinatura ativa foi encontrada para esta conta.',
+                                ? context.l10n.yourSubscriptionIsActive
+                                : context.l10n.noActiveSubscriptionWasFound,
                           );
                         }
                         return true;
                       } catch (_) {
                         if (context.mounted) {
                           await info(
-                            'Restaurar compras',
-                            'Não foi possível verificar suas compras. Confira sua conexão e tente novamente. Nenhuma compra foi alterada.',
+                            context.l10n.restorePurchases,
+                            context.l10n.couldNotVerifyYourPurchases,
                           );
                         }
                         return false;
@@ -179,41 +187,41 @@ class SettingsPage extends ConsumerWidget {
                           ? 'https://apps.apple.com/account/subscriptions'
                           : 'https://play.google.com/store/account/subscriptions',
                     ),
-                    child: const Text('Gerenciar assinatura na loja'),
+                    child: Text(context.l10n.manageSubscriptionInTheStore),
                   ),
                 ],
               ),
             ),
             MetricCard(
-              title: 'Privacidade e dados',
+              title: context.l10n.privacyAndData,
               child: Column(
                 children: [
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Onde meus dados ficam?'),
+                    title: Text(context.l10n.whereIsMyDataStored),
                     onTap: () => info(
-                      'Seus dados',
-                      'Sua jornada fica separada por conta. Se ativar a sincronização, metas, gastos estimados, consumo e horários, abstinência, atividades, resultados, aparência, avatar e som são guardados no Supabase. Motivos, gatilhos e intensidades ficam neste aparelho. O Supabase gerencia e-mail, sessão, nome e foto privada.',
+                      context.l10n.yourData,
+                      context.l10n.yourJourneyIsKeptSeparate,
                     ),
                   ),
                   ListTile(
-                    title: const Text('Política de privacidade'),
+                    title: Text(context.l10n.privacyPolicy),
                     onTap: () => openPublicLink(context, AppConfig.privacyUrl),
                   ),
                   ListTile(
-                    title: const Text('Termos de uso'),
+                    title: Text(context.l10n.termsOfUse),
                     onTap: () => openPublicLink(context, AppConfig.termsUrl),
                   ),
-                  const ListTile(
+                  ListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text('Exportar dados'),
-                    subtitle: Text('Disponível em uma próxima etapa'),
+                    title: Text(context.l10n.exportData),
+                    subtitle: Text(context.l10n.comingInAFutureUpdate),
                   ),
                 ],
               ),
             ),
             MetricCard(
-              title: 'Sobre',
+              title: context.l10n.about,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -222,7 +230,7 @@ class SettingsPage extends ConsumerWidget {
                   TextButton(
                     onPressed: () =>
                         openPublicLink(context, AppConfig.supportUrl),
-                    child: const Text('Suporte'),
+                    child: Text(context.l10n.support),
                   ),
                 ],
               ),

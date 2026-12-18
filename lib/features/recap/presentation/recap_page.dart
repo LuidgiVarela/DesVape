@@ -1,3 +1,6 @@
+import '../../../core/l10n/generated/app_localizations.dart';
+import '../../../core/l10n/localized_context.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -9,35 +12,37 @@ import '../../../shared/widgets/mascot_view.dart';
 import '../domain/monthly_recap.dart';
 import '../../gamification/presentation/gamification_providers.dart';
 
-String monthName(DateTime month) =>
-    DateFormat('MMMM yyyy', 'pt_BR').format(month);
-String recapDuration(Duration duration) => duration.inDays > 0
-    ? '${duration.inDays} ${duration.inDays == 1 ? 'dia' : 'dias'}'
+String monthName(DateTime month, [String locale = 'pt_BR']) =>
+    (locale.startsWith("pt")
+            ? DateFormat("MMMM yyyy", locale)
+            : DateFormat.yMMMM(locale))
+        .format(month);
+String recapDuration(Duration duration, AppLocalizations s) =>
+    duration.inDays > 0
+    ? s.shortDays(duration.inDays)
     : '${duration.inHours}h ${duration.inMinutes % 60}min';
 
 class RecapPage extends StatelessWidget {
   const RecapPage({super.key});
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Retrospectivas')),
+    appBar: AppBar(title: Text(context.l10n.monthlyRecaps)),
     body: JourneyView(
       builder: (context, data, now) {
         final recaps = MonthlyRecap.history(data, now);
         return AppPage(
           children: [
             if (recaps.isEmpty)
-              const MetricCard(
-                title: 'Seu mês está acontecendo',
-                child: Text(
-                  'Sua primeira retrospectiva aparece quando um mês com registros terminar.',
-                ),
+              MetricCard(
+                title: context.l10n.yourMonthIsUnderway,
+                child: Text(context.l10n.yourFirstRecapAppearsAt),
               ),
             for (final recap in recaps)
               MetricCard(
-                title: monthName(recap.month),
+                title: monthName(recap.month, context.l10n.localeName),
                 child: ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Rever meu mês'),
+                  title: Text(context.l10n.reviewMyMonth),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -74,67 +79,68 @@ class _RecapStoryState extends State<RecapStory> {
     final r = widget.recap;
     final next = DateFormat(
       'MMMM',
-      'pt_BR',
+      context.l10n.localeName,
     ).format(DateTime(r.month.year, r.month.month + 1));
     final slides = <({String title, String value, String detail})>[
       (
-        title: 'Seu ${monthName(r.month)} no DesVape',
-        value: 'Um passo\nde cada vez',
-        detail: 'Uma história feita com seus registros.',
+        title: context.l10n.yourArgOnDesvape(
+          monthName(r.month, context.l10n.localeName),
+        ),
+        value: context.l10n.oneStepAtATime375,
+        detail: context.l10n.aStoryToldThroughYour,
       ),
       if (r.recordedDays > 0)
         (
-          title: 'Puffs registrados',
+          title: context.l10n.puffsLogged,
           value: '${r.puffs}',
-          detail:
-              '${r.recordedDays} ${r.recordedDays == 1 ? 'dia com registro' : 'dias com registro'}. Dias sem dados não contam como zero.',
+          detail: context.l10n.recapRecordedSummary(r.recordedDays),
         ),
       if (r.changePercent != null)
         (
-          title: 'Média diária registrada',
+          title: context.l10n.loggedDailyAverage,
           value:
-              '${r.changePercent!.abs().toStringAsFixed(0)}% ${r.changePercent! <= 0 ? 'menor' : 'maior'}',
-          detail: 'Em relação ao mês anterior, com todos os dias registrados nos dois meses.',
+              '${r.changePercent!.abs().toStringAsFixed(0)}% ${r.changePercent! <= 0 ? context.l10n.recapLower : context.l10n.recapHigher}',
+          detail: context.l10n.comparedWithThePreviousMonth,
         ),
       if (r.cravings > 0)
         (
-          title: 'Vontades superadas',
+          title: context.l10n.totalCravingsLabel,
           value: '${r.cravings}',
-          detail: 'Pausas que você confirmou.',
+          detail: context.l10n.breaksYouConfirmed,
         ),
       if (r.bestQuit > Duration.zero)
         (
-          title: 'Melhor sequência no mês',
-          value: recapDuration(r.bestQuit),
-          detail:
-              'Tempo dentro deste mês. Acumulado: ${recapDuration(r.totalQuit)}.',
+          title: context.l10n.bestStreakThisMonth,
+          value: recapDuration(r.bestQuit, context.l10n),
+          detail: context.l10n.timeWithinThisMonthAll(
+            recapDuration(r.totalQuit, context.l10n),
+          ),
         ),
       if (r.bestReductionDays > 0)
         (
-          title: 'Consistência no mês',
-          value:
-              '${r.bestReductionDays} ${r.bestReductionDays == 1 ? 'dia' : 'dias'}',
-          detail: 'Sua maior sequência de dias registrados dentro da meta.',
+          title: context.l10n.consistencyThisMonth,
+          value: context.l10n.shortDays(r.bestReductionDays),
+          detail: context.l10n.yourLongestStreakOfLogged,
         ),
       if (r.dominant != null)
         (
-          title: 'Período com mais registros',
-          value: const [
-            'Madrugada',
-            'Manhã',
-            'Tarde',
-            'Noite',
+          title: context.l10n.timeWithTheMostEntries,
+          value: [
+            context.l10n.puffTimingOvernight,
+            context.l10n.puffTimingMorning,
+            context.l10n.puffTimingAfternoon,
+            context.l10n.puffTimingEvening,
           ][r.dominant!.index],
-          detail: 'Um horário para observar com cuidado, sem cobrança.',
+          detail: context.l10n.aTimeToNoticeWithout,
         ),
       (
-        title: '$next começa daqui.',
-        value: 'Um passo\nde cada vez.',
-        detail: 'O que você viveu faz parte da sua jornada.',
+        title: context.l10n.argStartsHere(next),
+        value: context.l10n.oneStepAtATime394,
+        detail: context.l10n.whatYouWentThroughIs,
       ),
     ];
     return Scaffold(
-      appBar: AppBar(title: Text(monthName(r.month))),
+      appBar: AppBar(title: Text(monthName(r.month, context.l10n.localeName))),
       body: SafeArea(
         child: Column(
           children: [
@@ -213,8 +219,8 @@ class _RecapStoryState extends State<RecapStory> {
                         ),
                   child: Text(
                     _index == slides.length - 1
-                        ? 'Compartilhar meu mês'
-                        : 'Continuar',
+                        ? context.l10n.shareMyMonth
+                        : context.l10n.continueButton,
                   ),
                 ),
               ),
@@ -237,7 +243,7 @@ class MonthlyShareCard extends StatelessWidget {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Text('Prévia • envio para redes sociais ainda não disponível'),
+        Text(context.l10n.previewSocialSharingIsNot),
         const SizedBox(height: 16),
         AspectRatio(
           aspectRatio: 9 / 16,
@@ -256,7 +262,9 @@ class MonthlyShareCard extends StatelessWidget {
                 children: [
                   const Text('DesVape'),
                   Text(
-                    'Meu ${monthName(recap.month)}',
+                    context.l10n.myArg(
+                      monthName(recap.month, context.l10n.localeName),
+                    ),
                     textAlign: TextAlign.center,
                   ),
                   if (recap.cravings > 0)
@@ -266,16 +274,18 @@ class MonthlyShareCard extends StatelessWidget {
                     ),
                   if (recap.bestQuit > Duration.zero)
                     Text(
-                      '${recapDuration(recap.bestQuit)}\nMinha melhor sequência',
+                      context.l10n.argMyBestStreak(
+                        recapDuration(recap.bestQuit, context.l10n),
+                      ),
                       textAlign: TextAlign.center,
                     ),
                   if (recap.bestReductionDays > 0)
                     Text(
-                      '${recap.bestReductionDays} ${recap.bestReductionDays == 1 ? 'dia' : 'dias'} de consistência',
+                      context.l10n.recapConsistency(recap.bestReductionDays),
                       textAlign: TextAlign.center,
                     ),
-                  const Text(
-                    'Um passo de cada vez.',
+                  Text(
+                    context.l10n.oneStepAtATime401,
                     textAlign: TextAlign.center,
                   ),
                 ],

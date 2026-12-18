@@ -12,6 +12,8 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:desvape/core/l10n/app_language.dart';
 
 import 'support/fixtures.dart';
 
@@ -33,8 +35,11 @@ Future<Harness> startApp(
   bool guest = true,
   bool previewAccess = true,
   AccountRepository? accountRepository,
+  SharedPreferences? appPreferences,
+  List<Locale> deviceLocales = const [Locale('pt', 'BR')],
   RecoveryRewards? rewards,
 }) async {
+  tester.platformDispatcher.localesTestValue = deviceLocales;
   final db = AppDatabase(NativeDatabase.memory());
   final repository = LocalJourneyRepository(db);
   final now = ValueNotifier(start);
@@ -44,6 +49,8 @@ Future<Harness> startApp(
       localDatabaseProvider.overrideWithValue(db),
       allowGuestProvider.overrideWithValue(true),
       accountRepositoryProvider.overrideWithValue(accountRepository),
+      if (appPreferences != null)
+        appPreferencesProvider.overrideWithValue(appPreferences),
       if (rewards != null) recoveryRewardsProvider.overrideWithValue(rewards),
       clockProvider.overrideWithValue(() => now.value),
       localNotificationsProvider.overrideWith(

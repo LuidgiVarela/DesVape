@@ -1,3 +1,5 @@
+import '../../../core/l10n/localized_context.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -106,8 +108,8 @@ class _MascotHomeRewardsState extends ConsumerState<MascotHomeRewards> {
                 child: Semantics(
                   liveRegion: _earned > 0,
                   label: _earned > 0
-                      ? 'Saldo de $balance moedas. Mais $_earned moedas.'
-                      : 'Saldo de $balance moedas',
+                      ? context.l10n.balanceArgCoinsPlusArg(balance, _earned)
+                      : context.l10n.balanceArgCoins(balance),
                   excludeSemantics: true,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
@@ -141,7 +143,7 @@ class _MascotHomeRewardsState extends ConsumerState<MascotHomeRewards> {
                           builder: (_, scale, child) =>
                               Transform.scale(scale: scale, child: child),
                           child: Text(
-                            '+$_earned moedas',
+                            context.l10n.addedCoins(_earned),
                             style: const TextStyle(color: AppColors.onHero),
                           ),
                         ),
@@ -156,7 +158,7 @@ class _MascotHomeRewardsState extends ConsumerState<MascotHomeRewards> {
           bottom: 0,
           child: IconButton(
             key: const Key('customizeMascot'),
-            tooltip: 'Personalizar pinguim',
+            tooltip: context.l10n.customizeYourPenguin,
             icon: const Icon(Icons.checkroom_outlined, color: AppColors.onHero),
             style: IconButton.styleFrom(
               backgroundColor: AppColors.onHero.withValues(alpha: .1),
@@ -184,14 +186,14 @@ class DailyMissionsCard extends ConsumerWidget {
     final day = now.toUtc().toIso8601String().substring(0, 10);
     if (snapshot == null || day != snapshot.utcDay) {
       return MetricCard(
-        title: 'Missões diárias',
+        title: context.l10n.dailyMissions,
         child: state.issue == null && snapshot == null
-            ? const LinearProgressIndicator(
-                semanticsLabel: 'Carregando missões',
+            ? LinearProgressIndicator(
+                semanticsLabel: context.l10n.loadingMissions,
               )
             : TextButton(
                 onPressed: () => ref.read(gamificationProvider.notifier).sync(),
-                child: const Text('Atualizar missões'),
+                child: Text(context.l10n.refreshMissions),
               ),
       );
     }
@@ -208,32 +210,32 @@ class DailyMissionsCard extends ConsumerWidget {
         (pause != null && pause.steps > 0 ? 1 : 0);
     final combo = snapshot.dailyComboCoins;
     return MetricCard(
-      title: 'Missões diárias',
+      title: context.l10n.dailyMissions,
       child: Column(
         children: [
           if (puzzle != null)
             _MissionRow(
-              'Resolver um puzzle',
+              context.l10n.solveAPuzzle,
               puzzle.steps,
               puzzle.dailySteps,
               puzzle.coins,
             ),
           if (pause != null)
             _MissionRow(
-              'Completar uma pausa',
+              context.l10n.completeABreak,
               pause.steps,
               pause.dailySteps,
               pause.coins,
             ),
           if (combo != null && puzzle != null && pause != null)
             _MissionRow(
-              'Fazer as duas atividades',
+              context.l10n.doBothActivities,
               completed,
               2,
               completed == 2 ? snapshot.dailyComboEarned : combo,
             ),
           if (state.issue == GamificationIssue.unavailable)
-            const Text('Exibindo o último progresso confirmado.'),
+            Text(context.l10n.showingTheLastConfirmedProgress),
         ],
       ),
     );
@@ -248,14 +250,16 @@ class _MissionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final done = steps >= target;
-    final status = done ? 'Concluída' : '$steps de $target';
+    final status = done
+        ? context.l10n.complete
+        : context.l10n.missionProgress(steps, target);
     final reward = coins > 0 ? '+$coins' : '0';
     final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Semantics(
         excludeSemantics: true,
-        label: '$label, $status, $coins moedas',
+        label: '$label, $status, ${context.l10n.coinCount(coins)}',
         child: Row(
           children: [
             Icon(

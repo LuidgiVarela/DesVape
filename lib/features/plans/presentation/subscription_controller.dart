@@ -1,3 +1,5 @@
+import '../../../core/l10n/app_language.dart';
+
 import 'package:flutter/foundation.dart';
 
 import 'dart:async';
@@ -21,7 +23,10 @@ final subscriptionPreviewProvider = Provider(
       ),
 );
 final revenueCatBillingProvider = Provider((ref) {
-  final billing = RevenueCatBilling(RevenueCatConfig.environment);
+  final billing = RevenueCatBilling(
+    RevenueCatConfig.environment,
+    locale: () => ref.read(appLocaleProvider),
+  );
   ref.onDispose(billing.dispose);
   return billing;
 });
@@ -37,6 +42,7 @@ final subscriptionProvider =
 final storeOffersProvider = FutureProvider<List<StoreOffer>>((ref) async {
   final source = ref.watch(entitlementSourceProvider);
   if (source is! StoreOfferingSource) return const [];
+  if (source is RevenueCatSource) ref.watch(appLocaleProvider);
   return (source as StoreOfferingSource).offerings();
 });
 final hasAppAccessProvider = Provider(

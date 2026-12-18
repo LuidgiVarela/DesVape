@@ -1,3 +1,5 @@
+import '../../core/l10n/localized_context.dart';
+
 import 'dart:async';
 import 'dart:convert';
 
@@ -359,7 +361,7 @@ class _Mascot3dViewState extends State<Mascot3dView>
         ? .01
         : 0.0;
     return Semantics(
-      label: widget.interactive ? 'Pinguim companheiro' : null,
+      label: widget.interactive ? context.l10n.penguinCompanion : null,
       button: widget.interactive,
       onTap: widget.interactive ? _greet : null,
       child: GestureDetector(

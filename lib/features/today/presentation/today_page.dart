@@ -143,7 +143,9 @@ class _TodayPageState extends ConsumerState<TodayPage> {
               ),
               value: started
                   ? compactDurationText(s, elapsed)
-                  : s.scheduledStart(dateText(data.activeSession!.startedAt)),
+                  : s.scheduledStart(
+                      dateText(data.activeSession!.startedAt, s.localeName),
+                    ),
               detail: started ? durationDetail(elapsed) : null,
               icon: Icons.timelapse_rounded,
               child: Column(
@@ -187,7 +189,9 @@ class _TodayPageState extends ConsumerState<TodayPage> {
                     ),
                   const SizedBox(height: 8),
                   Text(
-                    s.startDateLabel(dateText(data.activeSession!.startedAt)),
+                    s.startDateLabel(
+                      dateText(data.activeSession!.startedAt, s.localeName),
+                    ),
                     style: const TextStyle(
                       fontSize: 12,
                       color: AppColors.onHeroMuted,
@@ -249,7 +253,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
           if (data.undoableDay != null)
             AsyncActionButton(
               key: const Key('undoPuff'),
-              label: s.undoPuff(dayText(data.undoableDay!.date)),
+              label: s.undoPuff(dayText(data.undoableDay!.date, s.localeName)),
               tertiary: true,
               secondary: true,
               action: controller.undoPuff,

@@ -29,10 +29,10 @@ class _SessionTimelineState extends State<SessionTimeline> {
           for (final session in widget.sessions.reversed.take(_visible))
             Tooltip(
               message: session.endedAt == null
-                  ? s.startDateLabel(dateText(session.startedAt))
+                  ? s.startDateLabel(dateText(session.startedAt, s.localeName))
                   : s.sessionPeriod(
-                      dateText(session.startedAt),
-                      dateText(session.endedAt!),
+                      dateText(session.startedAt, s.localeName),
+                      dateText(session.endedAt!, s.localeName),
                     ),
               triggerMode: TooltipTriggerMode.tap,
               child: Padding(
@@ -79,7 +79,7 @@ class _SessionTimelineState extends State<SessionTimeline> {
                             ),
                           const SizedBox(height: 4),
                           Text(
-                            '${dateText(session.startedAt).split(' ').first} — ${session.endedAt == null ? s.todayTab : dateText(session.endedAt!).split(' ').first}',
+                            '${dateText(session.startedAt, s.localeName).split(' ').first} — ${session.endedAt == null ? s.todayTab : dateText(session.endedAt!, s.localeName).split(' ').first}',
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                         ],

@@ -1,21 +1,28 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:timezone/data/latest.dart' as zones;
 import 'package:timezone/timezone.dart' as tz;
 
 import 'notification_plan.dart';
 import 'notification_schedule.dart';
+import '../l10n/app_language.dart';
+import '../l10n/generated/app_localizations.dart';
 
 /// Lazy adapter: the shell never requests permission or schedules notifications.
 final localNotificationsProvider = Provider<LocalNotifications>((ref) {
-  return LocalNotifications(FlutterLocalNotificationsPlugin());
+  return LocalNotifications(
+    FlutterLocalNotificationsPlugin(),
+    locale: () => ref.read(appLocaleProvider),
+  );
 });
 
 class LocalNotifications {
-  LocalNotifications(this._plugin);
+  LocalNotifications(this._plugin, {this.locale});
 
   final FlutterLocalNotificationsPlugin _plugin;
+  final Locale Function()? locale;
   Future<bool?>? _initialization;
   Future<void> _queue = Future.value();
 
@@ -35,8 +42,15 @@ class LocalNotifications {
       if (name == null) throw StateError('Timezone unavailable');
       final location = tz.getLocation(name);
       final now = tz.TZDateTime.now(location);
+      final strings = lookupAppLocalizations(
+        locale?.call() ?? const Locale('pt', 'BR'),
+      );
       try {
-        for (final reminder in notificationSchedule(now, frequency)) {
+        for (final reminder in notificationSchedule(
+          now,
+          frequency,
+          strings: strings,
+        )) {
           final d = reminder.at;
           await _plugin.zonedSchedule(
             id: reminder.id,
@@ -49,11 +63,11 @@ class LocalNotifications {
               d.day,
               d.hour,
             ),
-            notificationDetails: const NotificationDetails(
-              iOS: DarwinNotificationDetails(),
+            notificationDetails: NotificationDetails(
+              iOS: const DarwinNotificationDetails(),
               android: AndroidNotificationDetails(
                 'gentle_reminders',
-                'Lembretes de pausa',
+                strings.reminderChannel,
                 importance: Importance.defaultImportance,
                 priority: Priority.defaultPriority,
               ),

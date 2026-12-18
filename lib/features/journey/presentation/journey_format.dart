@@ -18,12 +18,21 @@ String durationText(AppLocalizations s, Duration duration) => s.durationLabel(
   duration.inHours % 24,
   duration.inMinutes % 60,
 );
-String moneyText(num value) =>
-    NumberFormat.currency(locale: 'pt_BR', symbol: 'R\$').format(value);
-String dateText(DateTime time) =>
-    DateFormat('dd/MM/yyyy HH:mm', 'pt_BR').format(time.toLocal());
-String dayText(String key) =>
-    DateFormat('dd/MM', 'pt_BR').format(DateTime.parse(key));
+String moneyText(num value, [String locale = 'pt_BR']) => NumberFormat.currency(
+  locale: locale,
+  name: 'BRL',
+  symbol: 'R\$',
+).format(value);
+String dateText(DateTime time, [String locale = 'pt_BR']) =>
+    (locale.startsWith('pt')
+            ? DateFormat('dd/MM/yyyy HH:mm', locale)
+            : DateFormat.yMd(locale).add_jm())
+        .format(time.toLocal());
+String dayText(String key, [String locale = 'pt_BR']) =>
+    (locale.startsWith('pt')
+            ? DateFormat('dd/MM', locale)
+            : DateFormat.Md(locale))
+        .format(DateTime.parse(key));
 String achievementText(AppLocalizations s, String id) => switch (id) {
   'first_record' => s.firstRecordAward,
   'first_day' => s.firstDayAward,

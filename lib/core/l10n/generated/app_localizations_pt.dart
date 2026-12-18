@@ -532,10 +532,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String journeyNarrative(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Você atravessou $count vontades. Cada pausa faz parte da sua história.',
+      other: 'Você atravessou $countString vontades. Cada pausa faz parte da sua história.',
       one: 'Você atravessou uma vontade. Esse passo faz parte da sua história.',
     );
     return '$_temp0';
@@ -600,25 +603,39 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String memoryHidden(int position) {
-    return 'Peça $position, virada';
+    final intl.NumberFormat positionNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String positionString = positionNumberFormat.format(position);
+
+    return 'Peça $positionString, virada';
   }
 
   @override
   String memoryVisible(int position, int symbol) {
-    return 'Peça $position, símbolo $symbol';
+    final intl.NumberFormat positionNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String positionString = positionNumberFormat.format(position);
+    final intl.NumberFormat symbolNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String symbolString = symbolNumberFormat.format(symbol);
+
+    return 'Peça $positionString, símbolo $symbolString';
   }
 
   @override
   String memoryMatched(int symbol) {
-    return 'Par encontrado, símbolo $symbol';
+    final intl.NumberFormat symbolNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String symbolString = symbolNumberFormat.format(symbol);
+
+    return 'Par encontrado, símbolo $symbolString';
   }
 
   @override
   String shortDays(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count dias',
+      other: '$countString dias',
       one: '1 dia',
       zero: '0 dias',
     );
@@ -862,10 +879,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String summaryPuffs(int value) {
+    final intl.NumberFormat valueNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String valueString = valueNumberFormat.format(value);
+
     String _temp0 = intl.Intl.pluralLogic(
       value,
       locale: localeName,
-      other: '$value puffs/dia',
+      other: '$valueString puffs/dia',
       one: '1 puff/dia',
     );
     return 'Consumo inicial: $_temp0';
@@ -873,10 +893,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String summaryTarget(int value) {
+    final intl.NumberFormat valueNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String valueString = valueNumberFormat.format(value);
+
     String _temp0 = intl.Intl.pluralLogic(
       value,
       locale: localeName,
-      other: '$value puffs/dia',
+      other: '$valueString puffs/dia',
       one: '1 puff/dia',
       zero: '0 puffs/dia',
     );
@@ -895,7 +918,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String onboardingStep(int step) {
-    return 'Etapa $step de 4';
+    final intl.NumberFormat stepNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String stepString = stepNumberFormat.format(step);
+
+    return 'Etapa $stepString de 4';
   }
 
   @override
@@ -903,21 +929,29 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String puffCounter(int count, int target) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat targetNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String targetString = targetNumberFormat.format(target);
+
     String _temp0 = intl.Intl.pluralLogic(
       target,
       locale: localeName,
-      other: '$target puffs',
+      other: '$targetString puffs',
       one: '1 puff',
     );
-    return '$count / $_temp0';
+    return '$countString / $_temp0';
   }
 
   @override
   String remainingPuffs(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count puffs restantes para sua meta de hoje.',
+      other: '$countString puffs restantes para sua meta de hoje.',
       one: '1 puff restante para sua meta de hoje.',
       zero: '0 puffs restantes para sua meta de hoje.',
     );
@@ -954,10 +988,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String cravingsToday(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count vontades atravessadas hoje',
+      other: '$countString vontades atravessadas hoje',
       one: '1 vontade atravessada hoje',
       zero: '0 vontades atravessadas hoje',
     );
@@ -969,10 +1006,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String withinDays(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count dias dentro da meta',
+      other: '$countString dias dentro da meta',
       one: '1 dia dentro da meta',
       zero: '0 dias dentro da meta',
     );
@@ -981,10 +1021,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String bestStreak(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count dias',
+      other: '$countString dias',
       one: '1 dia',
       zero: '0 dias',
     );
@@ -993,24 +1036,31 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String durationLabel(int days, int hours, int minutes) {
+    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String daysString = daysNumberFormat.format(days);
+    final intl.NumberFormat hoursNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String hoursString = hoursNumberFormat.format(hours);
+    final intl.NumberFormat minutesNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String minutesString = minutesNumberFormat.format(minutes);
+
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: '$days dias',
+      other: '$daysString dias',
       one: '1 dia',
       zero: '0 dias',
     );
     String _temp1 = intl.Intl.pluralLogic(
       hours,
       locale: localeName,
-      other: '$hours horas',
+      other: '$hoursString horas',
       one: '1 hora',
       zero: '0 horas',
     );
     String _temp2 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: '$minutes minutos',
+      other: '$minutesString minutos',
       one: '1 minuto',
       zero: '0 minutos',
     );
@@ -1038,10 +1088,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String nextQuitMilestone(int days) {
+    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String daysString = daysNumberFormat.format(days);
+
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: '$days dias',
+      other: '$daysString dias',
       one: '1 dia',
     );
     return 'Próxima conquista: $_temp0';
@@ -1073,14 +1126,19 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String dayRecord(int count, int target) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat targetNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String targetString = targetNumberFormat.format(target);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count puffs',
+      other: '$countString puffs',
       one: '1 puff',
       zero: '0 puffs',
     );
-    return '$_temp0 · meta $target';
+    return '$_temp0 · meta $targetString';
   }
 
   @override
@@ -1156,10 +1214,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String quitDaysAward(int days) {
+    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String daysString = daysNumberFormat.format(days);
+
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: '$days dias sem vape',
+      other: '$daysString dias sem vape',
       one: '1 dia sem vape',
     );
     return '$_temp0';
@@ -1182,10 +1243,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String secondsRemaining(int seconds) {
+    final intl.NumberFormat secondsNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String secondsString = secondsNumberFormat.format(seconds);
+
     String _temp0 = intl.Intl.pluralLogic(
       seconds,
       locale: localeName,
-      other: '$seconds segundos',
+      other: '$secondsString segundos',
       one: '1 segundo',
       zero: '0 segundos',
     );
@@ -1243,10 +1307,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String trialPreview(int days) {
+    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String daysString = daysNumberFormat.format(days);
+
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: '$days dias grátis',
+      other: '$daysString dias grátis',
       one: '1 dia grátis',
     );
     return '$_temp0';
@@ -1338,10 +1405,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String trialFullAccess(int days) {
+    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String daysString = daysNumberFormat.format(days);
+
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: '$days dias grátis para usar o DesVape completo.',
+      other: '$daysString dias grátis para usar o DesVape completo.',
       one: '1 dia grátis para usar o DesVape completo.',
     );
     return '$_temp0';
@@ -1349,10 +1419,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String startTrialDays(int days) {
+    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String daysString = daysNumberFormat.format(days);
+
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: 'Começar $days dias grátis',
+      other: 'Começar $daysString dias grátis',
       one: 'Começar 1 dia grátis',
     );
     return '$_temp0';
@@ -1432,17 +1505,30 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String activityPhase(int current) {
-    return 'Fase $current';
+    final intl.NumberFormat currentNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String currentString = currentNumberFormat.format(current);
+
+    return 'Fase $currentString';
   }
 
   @override
   String pathCell(int row, int column) {
-    return 'Peça na linha $row, coluna $column. Toque para girar.';
+    final intl.NumberFormat rowNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String rowString = rowNumberFormat.format(row);
+    final intl.NumberFormat columnNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String columnString = columnNumberFormat.format(column);
+
+    return 'Peça na linha $rowString, coluna $columnString. Toque para girar.';
   }
 
   @override
   String gardenPairs(int found, int total) {
-    return '$found de $total pares encontrados';
+    final intl.NumberFormat foundNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String foundString = foundNumberFormat.format(found);
+    final intl.NumberFormat totalNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$foundString de $totalString pares encontrados';
   }
 
   @override
@@ -1525,6 +1611,1421 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get objectShell => 'Concha';
+
+  @override
+  String get couldNotOpenThePage => 'Não foi possível abrir a página. Verifique sua conexão e tente novamente.';
+
+  @override
+  String get finishSigningInInYour => 'Conclua o acesso no navegador. Se fechou ou cancelou, volte às opções abaixo.';
+
+  @override
+  String get youCanceledSignInYou => 'Você cancelou o acesso. Pode tentar novamente quando quiser.';
+
+  @override
+  String get couldNotOpenTheBrowser => 'Não foi possível abrir o navegador. Tente novamente ou use e-mail.';
+
+  @override
+  String get thisSignInMethodIs => 'Este método ainda não está configurado nesta versão. Continue com e-mail.';
+
+  @override
+  String get couldNotStartSignIn => 'Não foi possível iniciar o acesso. Tente novamente ou use e-mail.';
+
+  @override
+  String get couldNotVerifyTheSign => 'Não foi possível validar o retorno do login. Tente entrar novamente.';
+
+  @override
+  String get backToSignInOptions => 'Voltar às opções de acesso';
+
+  @override
+  String get continueWithEmail => 'Continuar com e-mail';
+
+  @override
+  String get alreadyHaveAnAccountSign => 'Já tem uma conta? Entrar';
+
+  @override
+  String get continueWithoutAnAccountDevelopment => 'Continuar sem conta • desenvolvimento';
+
+  @override
+  String get cancelPasswordRecovery => 'Cancelar recuperação';
+
+  @override
+  String get deleteAccount => 'Excluir conta';
+
+  @override
+  String get yourAccountProfilePhotoAnd => 'Sua conta, perfil, foto e jornada sincronizada serão excluídos. A jornada, motivos e registros desta conta neste aparelho serão apagados. Isso não pode ser desfeito. Dados locais em outros aparelhos precisam ser apagados lá.';
+
+  @override
+  String get deletingYourAccountDoesNot => 'Excluir a conta não cancela uma assinatura da loja. Cancele-a nos ajustes de assinaturas antes de continuar.';
+
+  @override
+  String get iUnderstandAndWantTo => 'Entendo e quero excluir permanentemente';
+
+  @override
+  String get deleting => 'Excluindo…';
+
+  @override
+  String get finishCleanupOnThisDevice => 'Concluir limpeza neste aparelho';
+
+  @override
+  String get deletePermanently => 'Excluir permanentemente';
+
+  @override
+  String get yourAccountWasDeletedFrom => 'Sua conta foi excluída no servidor, mas falta concluir a limpeza deste aparelho ou encerrar a sessão. Toque em concluir para tentar novamente.';
+
+  @override
+  String get deletingAnAppleLinkedAccount => 'A exclusão de contas Apple ainda depende da revogação da autorização no servidor. Nada foi excluído por esta solicitação.';
+
+  @override
+  String get deletionDidNotFinishYour => 'A exclusão não foi concluída. Sua foto pode já ter sido removida, mas a conta e os registros locais foram preservados. Tente novamente.';
+
+  @override
+  String get couldNotConfirmDeletionWith => 'Não foi possível confirmar a exclusão com esta sessão. Seus dados locais não foram apagados. Entre novamente ou procure o suporte.';
+
+  @override
+  String get couldNotConfirmDeletionYour => 'Não foi possível confirmar a exclusão. Seus dados locais foram preservados. Verifique sua conexão e tente novamente.';
+
+  @override
+  String get continueWithApple => 'Continuar com Apple';
+
+  @override
+  String get continueWithGoogle => 'Continuar com Google';
+
+  @override
+  String get togetherAtOurOwnPace => 'Juntos, cada um no seu ritmo.';
+
+  @override
+  String get beTheFirstToJoin => 'Seja a primeira pessoa a participar.';
+
+  @override
+  String get confirmYourParticipation => 'Confirme sua participação';
+
+  @override
+  String get joinIfYouWant => 'Participe se quiser';
+
+  @override
+  String get yourProfileWillReappearAfter => 'Seu perfil volta a aparecer após o aceite. Sua identificação e foto compartilhada serão mantidas.';
+
+  @override
+  String get otherParticipantsWillSeeYour => 'Outros participantes verão seu pinguim, posição, XP semanal e geral e a identificação que você escolher.';
+
+  @override
+  String get eachCoinEarnedFromActivities => 'Cada moeda ganha em atividades vale 1 XP. Compras não reduzem o XP. Consumo, abstinência e outros registros da jornada ficam privados.';
+
+  @override
+  String get useMyDisplayName => 'Usar meu nome de exibição';
+
+  @override
+  String get whenThisIsOffYou => 'Se desativado, você aparece como Pinguim e um código. Alterações no seu nome passam pelo filtro antes de aparecer.';
+
+  @override
+  String get showMyPhoto => 'Mostrar minha foto';
+
+  @override
+  String get sendsACopyOfThis => 'Envia uma cópia desta foto para revisão. Se aprovada, fica visível até você sair.';
+
+  @override
+  String get yourAvatarWillBeThe => 'Seu avatar será o pinguim.';
+
+  @override
+  String get iAmOrOlder => 'Tenho 18 anos ou mais.';
+
+  @override
+  String get iAgreeToShareThis => 'Concordo em compartilhar esses dados com a comunidade.';
+
+  @override
+  String communityRulesVersionArg(Object arg1) {
+    return 'Regras da comunidade · versão $arg1';
+  }
+
+  @override
+  String get onlyUseANameAnd => 'Use apenas nome e foto que você tenha direito de compartilhar. Respeite as outras pessoas. Não publique conteúdo ofensivo, discriminatório, sexual, violento ou ilegal, não divulgue dados de terceiros, não se passe por outra pessoa e não manipule o ranking. Fotos passam por revisão. Você pode denunciar ou bloquear perfis. A moderação pode remover fotos ou suspender a participação.';
+
+  @override
+  String get iHaveReadAndAccept => 'Li e aceito as regras da comunidade.';
+
+  @override
+  String get confirming => 'Confirmando…';
+
+  @override
+  String get confirmParticipation => 'Confirmar participação';
+
+  @override
+  String get joinTheCommunity => 'Participar da comunidade';
+
+  @override
+  String get leaveTheCommunity => 'Sair da comunidade';
+
+  @override
+  String get youCanLeaveAtAny => 'Você pode sair a qualquer momento. Seu perfil deixará de aparecer e suas moedas serão preservadas.';
+
+  @override
+  String get signInToJoinThe => 'Entre na sua conta para participar da comunidade.';
+
+  @override
+  String get yourSessionHasExpiredSign => 'Sua sessão expirou. Entre novamente.';
+
+  @override
+  String get tooManyAttemptsWaitA => 'Muitas tentativas. Aguarde um pouco e tente novamente.';
+
+  @override
+  String get thisProfileIsNoLonger => 'Este perfil não está mais disponível.';
+
+  @override
+  String get participationSuspended => 'Participação suspensa.';
+
+  @override
+  String get acceptTheRulesToJoin => 'Aceite as regras para participar da comunidade.';
+
+  @override
+  String get updateTheAppToRead => 'Atualize o aplicativo para ler e aceitar as regras atuais.';
+
+  @override
+  String get yourDisplayNameCannotBe => 'O nome do seu perfil não está disponível para uso na comunidade. Escolha a identificação gerada ou ajuste o nome no Perfil.';
+
+  @override
+  String get theCommunityIsCurrentlyUnavailable => 'A comunidade está indisponível no momento.';
+
+  @override
+  String get leaveTheCommunity75 => 'Sair da comunidade?';
+
+  @override
+  String get yourProfileWillBeRemoved => 'Seu perfil sai do ranking e a foto compartilhada é apagada. Suas moedas e seu XP continuam com você.';
+
+  @override
+  String get leave => 'Sair';
+
+  @override
+  String couldNotConfirmThatYou(Object arg1) {
+    return 'Saída não confirmada. $arg1';
+  }
+
+  @override
+  String get yourParticipationWasSuspendedBy => 'Participação suspensa pela moderação.';
+
+  @override
+  String get youAreNotAMember => 'Você não participa da comunidade.';
+
+  @override
+  String get weekly82 => 'Semanal';
+
+  @override
+  String get allTime => 'Geral';
+
+  @override
+  String get rankings => 'Ranking';
+
+  @override
+  String get youGotHereFirstNew => 'Você chegou primeiro. Novos participantes aparecerão aqui.';
+
+  @override
+  String get showMore => 'Ver mais';
+
+  @override
+  String get yourRank => 'Sua posição';
+
+  @override
+  String get resetsOnMondayAtUtc => 'Reinicia na segunda-feira, às 00h UTC.';
+
+  @override
+  String get allXpEarnedSoFar => 'Todo o XP acumulado. Compras não descontam XP.';
+
+  @override
+  String get blockParticipant => 'Bloquear participante?';
+
+  @override
+  String get neitherOfYouWillSee => 'Vocês deixarão de ver os perfis um do outro e de aparecer nos respectivos rankings.';
+
+  @override
+  String get block => 'Bloquear';
+
+  @override
+  String get participantBlocked => 'Participante bloqueado.';
+
+  @override
+  String get reportSentForReview => 'Denúncia enviada para análise.';
+
+  @override
+  String get backToTheCommunity => 'Voltar à comunidade';
+
+  @override
+  String get publicProfile => 'Perfil público';
+
+  @override
+  String get reportParticipant => 'Denunciar participante';
+
+  @override
+  String get impersonation => 'Identidade falsa';
+
+  @override
+  String get inappropriateName => 'Nome inadequado';
+
+  @override
+  String get inappropriatePhoto => 'Foto inadequada';
+
+  @override
+  String get possiblyUnderage => 'Possível menor de idade';
+
+  @override
+  String get spamOrAbuse => 'Spam ou abuso';
+
+  @override
+  String get report => 'Denunciar';
+
+  @override
+  String get participantSPhoto => 'Foto do participante';
+
+  @override
+  String get communityMember => 'Membro da comunidade';
+
+  @override
+  String get penguinCompanion => 'Pinguim companheiro';
+
+  @override
+  String get loadingProfile => 'Carregando perfil';
+
+  @override
+  String get weeklyXp => 'XP semanal';
+
+  @override
+  String get totalXp => 'XP total';
+
+  @override
+  String get thisWeek => 'Na semana';
+
+  @override
+  String get allTime112 => 'No geral';
+
+  @override
+  String get equippedItem => 'Peça equipada';
+
+  @override
+  String get equippedItems => 'Peças equipadas';
+
+  @override
+  String get yourBreaksAndTriggers => 'Suas pausas e gatilhos';
+
+  @override
+  String get yourTriggersLastDays => 'Seus gatilhos • últimos 7 dias';
+
+  @override
+  String outOfArgEntriesWith(Object arg1) {
+    return 'Dos $arg1 registros com gatilho informado.';
+  }
+
+  @override
+  String argWasYourMostFrequent(Object arg1) {
+    return '$arg1 foi seu gatilho mais frequente nos últimos 7 dias.';
+  }
+
+  @override
+  String yourCravingEasedInArg(Object arg1, Object arg2) {
+    return 'Em $arg1 das últimas $arg2 pausas, a vontade diminuiu.';
+  }
+
+  @override
+  String get breaksWithBeforeAndAfter => 'Pausas com respostas antes e depois, nos últimos 30 dias.';
+
+  @override
+  String get mild => 'Leve';
+
+  @override
+  String get moderate => 'Média';
+
+  @override
+  String get strong => 'Forte';
+
+  @override
+  String get boredom => 'Tédio';
+
+  @override
+  String get anxiety => 'Ansiedade';
+
+  @override
+  String get stress => 'Estresse';
+
+  @override
+  String get afterEating => 'Depois de comer';
+
+  @override
+  String get withFriends => 'Com amigos';
+
+  @override
+  String get workOrStudy => 'Trabalho/estudo';
+
+  @override
+  String get habit => 'Hábito automático';
+
+  @override
+  String get other => 'Outro';
+
+  @override
+  String get skip => 'Pular';
+
+  @override
+  String get yourPuffWasLoggedCould => 'O puff foi salvo. Não foi possível guardar o gatilho.';
+
+  @override
+  String get yourPuffIsSavedTry => 'O puff está salvo. Tente o gatilho novamente ou pule.';
+
+  @override
+  String get whatTriggeredItThisTime => 'O que mais pesou agora?';
+
+  @override
+  String get yourCravingEased => 'Sua vontade diminuiu.';
+
+  @override
+  String get couldNotSaveTryAgain => 'Não foi possível salvar. Tente novamente.';
+
+  @override
+  String get howDoYouFeelNow => 'E agora?';
+
+  @override
+  String get breakComplete => 'Pausa concluída';
+
+  @override
+  String get trySavingTheBreakAgain => 'Tentar salvar pausa novamente';
+
+  @override
+  String balanceArgCoinsPlusArg(Object arg1, Object arg2) {
+    return 'Saldo de $arg1 moedas. Mais $arg2 moedas.';
+  }
+
+  @override
+  String balanceArgCoins(Object arg1) {
+    return 'Saldo de $arg1 moedas';
+  }
+
+  @override
+  String get customizeYourPenguin => 'Personalizar pinguim';
+
+  @override
+  String get dailyMissions => 'Missões diárias';
+
+  @override
+  String get loadingMissions => 'Carregando missões';
+
+  @override
+  String get refreshMissions => 'Atualizar missões';
+
+  @override
+  String get solveAPuzzle => 'Resolver um puzzle';
+
+  @override
+  String get completeABreak => 'Completar uma pausa';
+
+  @override
+  String get doBothActivities => 'Fazer as duas atividades';
+
+  @override
+  String get showingTheLastConfirmedProgress => 'Exibindo o último progresso confirmado.';
+
+  @override
+  String get complete => 'Concluída';
+
+  @override
+  String get myPenguin => 'Meu pinguim';
+
+  @override
+  String get signInToOpenThe => 'Entre na sua conta para acessar a loja e o guarda-roupa.';
+
+  @override
+  String get head => 'Cabeça';
+
+  @override
+  String get face => 'Rosto';
+
+  @override
+  String get neck => 'Pescoço';
+
+  @override
+  String get beard => 'Barba';
+
+  @override
+  String buyArg(Object arg1) {
+    return 'Comprar $arg1?';
+  }
+
+  @override
+  String thisCostsArgCoinsThe(Object arg1) {
+    return 'Serão usadas $arg1 moedas. A peça ficará no seu guarda-roupa.';
+  }
+
+  @override
+  String get confirmPurchase => 'Confirmar compra';
+
+  @override
+  String get itemAddedToYourWardrobe => 'Peça adicionada ao guarda-roupa.';
+
+  @override
+  String get couldNotFinishRefreshBefore => 'Não foi possível concluir. Atualize antes de tentar de novo.';
+
+  @override
+  String get itemRemoved => 'Peça removida.';
+
+  @override
+  String get itemEquipped => 'Peça equipada.';
+
+  @override
+  String get shop => 'Loja';
+
+  @override
+  String get wardrobe => 'Guarda-roupa';
+
+  @override
+  String get refreshingAccessories => 'Atualizando acessórios';
+
+  @override
+  String get sessionUnavailableCheckThatYou => 'Sessão indisponível. Confira se sua conta está conectada.';
+
+  @override
+  String get connectionUnavailableRefreshToBuy => 'Conexão indisponível. Atualize para comprar ou equipar.';
+
+  @override
+  String get couldNotRefreshYourItems => 'Não foi possível atualizar suas peças.';
+
+  @override
+  String get theShopHasNoAccessories => 'A loja ainda está sem acessórios.';
+
+  @override
+  String get yourWardrobeIsEmptyTry => 'Seu guarda-roupa está vazio. Experimente uma peça na loja.';
+
+  @override
+  String get youDoNotHaveEnough => 'Saldo insuficiente para esta peça.';
+
+  @override
+  String get thePriceChangedCheckThe => 'O preço mudou. Confira o valor atualizado.';
+
+  @override
+  String get thisItemIsNoLonger => 'Esta peça saiu da loja.';
+
+  @override
+  String get thisItemIsAlreadyIn => 'Esta peça já está no seu guarda-roupa.';
+
+  @override
+  String get yourPenguinIsAlreadyWearing => 'Seu pinguim já está com essa combinação.';
+
+  @override
+  String get yourSessionChangedCheckYour => 'Sua sessão mudou. Confira sua conta.';
+
+  @override
+  String get noConnectionToConfirmRefresh => 'Sem conexão para confirmar. Atualize para verificar.';
+
+  @override
+  String get couldNotFinishRefreshAnd => 'Não foi possível concluir. Atualize e tente novamente.';
+
+  @override
+  String get balanceUnavailable => 'Saldo indisponível';
+
+  @override
+  String get tapAnItemToTry => 'Toque em uma peça para experimentar';
+
+  @override
+  String get equipped => 'Equipado';
+
+  @override
+  String get updateTheApp => 'Atualize o aplicativo';
+
+  @override
+  String get inWardrobe => 'No guarda-roupa';
+
+  @override
+  String get coinShort => 'Falta 1 moeda';
+
+  @override
+  String argCoinsShort(Object arg1) {
+    return 'Faltam $arg1 moedas';
+  }
+
+  @override
+  String get remove => 'Remover';
+
+  @override
+  String get equip => 'Equipar';
+
+  @override
+  String get buy => 'Comprar';
+
+  @override
+  String get closeSelection => 'Fechar seleção';
+
+  @override
+  String get owned => 'Adquirido';
+
+  @override
+  String get refresh => 'Atualizar';
+
+  @override
+  String get syncingYourJourney => 'Sincronizando jornada…';
+
+  @override
+  String get syncNow => 'Sincronizar agora';
+
+  @override
+  String get restoreAndSyncYourJourney => 'Restaurar e sincronizar jornada';
+
+  @override
+  String get turnOnJourneySync => 'Ativar sincronização da jornada';
+
+  @override
+  String get syncYourJourney => 'Sincronizar sua jornada?';
+
+  @override
+  String get yourSupabaseAccountWillStore => 'Sua conta no Supabase guardará metas, estimativas de gasto, consumo e horários, abstinência, atividades e resultados, aparência, avatar e som. Motivos, gatilhos e intensidades ficam neste aparelho.\n\nRegistros de aparelhos diferentes serão somados. Vale a primeira meta salva na conta. Ao pausar, os dados já enviados continuam na conta e as mudanças locais aguardam a retomada.';
+
+  @override
+  String get turnOn => 'Ativar';
+
+  @override
+  String get syncPendingYourLocalData => 'Sincronização pendente. Seus dados locais estão disponíveis. Vamos tentar de novo.';
+
+  @override
+  String get couldNotTurnOnSync => 'Não foi possível ativar a sincronização. Tente novamente.';
+
+  @override
+  String get noJourneyWasFoundYou => 'Nenhuma jornada encontrada. Você pode começar abaixo.';
+
+  @override
+  String get journeySynced => 'Jornada sincronizada.';
+
+  @override
+  String get pauseOnThisDevice => 'Pausar neste aparelho';
+
+  @override
+  String get puzzle => 'Puzzle';
+
+  @override
+  String get breathing => 'Respiração';
+
+  @override
+  String get duringTheGuidedBreakThe => 'Na pausa guiada, o círculo ajuda a acompanhar a respiração. Experimente no seu ritmo.';
+
+  @override
+  String get atYourOwnPace => 'No seu ritmo';
+
+  @override
+  String get wellDone => 'Muito bem';
+
+  @override
+  String get breatheIn240 => 'Inspire';
+
+  @override
+  String get breatheOut241 => 'Solte o ar';
+
+  @override
+  String get replayPreview => 'Repetir prévia';
+
+  @override
+  String get pathCompleteInYourJourney => 'Caminho completo! Na jornada, você pode seguir para outro desafio quando quiser.';
+
+  @override
+  String get turnTheMiddlePieceTo => 'Gire a peça do meio para ligar as setas. Na jornada, há sempre uma nova fase, sem limite de tempo.';
+
+  @override
+  String get optionalPreviewItDoesNot => 'Prévia opcional. Não registra atividade nem dá moedas.';
+
+  @override
+  String solvingAPuzzleEarnsArg(Object arg1) {
+    return 'Resolver um puzzle vale $arg1 moedas na missão do dia.';
+  }
+
+  @override
+  String get solvePuzzlesAndTakeBreaks => 'Resolva puzzles e faça pausas para ganhar moedas e trocar por acessórios.';
+
+  @override
+  String get feelFreeToTryThings => 'Você pode experimentar à vontade nesta prévia.';
+
+  @override
+  String get yourDailyTarget => 'Sua meta diária';
+
+  @override
+  String get yourVapeFreeTime => 'Seu tempo sem vape';
+
+  @override
+  String aimForArgFewerPuffs(Object arg1) {
+    return 'Meta de $arg1 a menos por dia.';
+  }
+
+  @override
+  String get adjustThePuffLimitBelow => 'Ajuste o limite de puffs abaixo.';
+
+  @override
+  String get whenYouFinish => 'Ao concluir';
+
+  @override
+  String get yourTimerStartsWhenYou => 'Seu contador começa ao concluir a configuração. Seu histórico fica salvo, mesmo se você recomeçar.';
+
+  @override
+  String get noticingWhenYouVapeIs => 'Perceber quando você usa o vape é um passo para retomar suas escolhas.';
+
+  @override
+  String get ifYouWantToTrack => 'Se quiser acompanhar seus gastos, volte à etapa de consumo e informe o valor de uma compra.';
+
+  @override
+  String get seeHowMuchVapingCosts => 'Veja quanto o vape representa no seu orçamento a cada mês.';
+
+  @override
+  String get whenACravingHitsThink => 'Quando bater a vontade, lembre de quem você quer ter por perto.';
+
+  @override
+  String get setAsideAMomentIn => 'Reserve um momento do seu dia para cuidar de você.';
+
+  @override
+  String get useTodaySEstimateAs => 'Use a estimativa de hoje como referência para acompanhar seu progresso.';
+
+  @override
+  String get logWhenYouVapeTo => 'Registre quando usar o vape para perceber em quais momentos ele entra na rotina.';
+
+  @override
+  String get trackYourEstimatedSpendingIn => 'Acompanhe a estimativa de gastos na aba Progresso.';
+
+  @override
+  String get useYourEntriesToSee => 'Use seus registros para perceber como o consumo muda ao longo do tempo.';
+
+  @override
+  String get spendYourBreakDoingSomething => 'Passe a pausa fazendo algo com alguém que você quer ter por perto.';
+
+  @override
+  String get takeABreakDuringThe => 'Separe uma pausa do dia para observar como você se sente.';
+
+  @override
+  String get useYourEntriesToFollow => 'Use seus registros para acompanhar pequenas mudanças ao longo dos dias.';
+
+  @override
+  String get takeItOneStepAt => 'Um passo de cada vez para reduzir ou deixar o vape, com apoio nos momentos de vontade.';
+
+  @override
+  String get letSAdjustYourTracking => 'Vamos ajustar o acompanhamento ao que você quer fazer agora.';
+
+  @override
+  String get aPenguinOfYourOwn => 'Um pinguim pra chamar de seu';
+
+  @override
+  String get tryAccessoriesOnYourJourney => 'Experimente os acessórios do seu companheiro de jornada.';
+
+  @override
+  String argThisHelpsSetYour(Object arg1) {
+    return '$arg1 Isso ajuda a definir seu ponto de partida.';
+  }
+
+  @override
+  String get whatMotivatesYouMost => 'O que mais te motiva?';
+
+  @override
+  String get chooseTheReasonYouWant => 'Escolha o motivo que você quer levar para o seu plano.';
+
+  @override
+  String get havingMoreFreedom => 'Ter mais liberdade';
+
+  @override
+  String get takingCareOfMyWell => 'Cuidar do meu bem-estar';
+
+  @override
+  String get spendingLess => 'Gastar menos';
+
+  @override
+  String get beingThereForThePeople => 'Estar presente para quem amo';
+
+  @override
+  String get optionalYourAnswerStaysOn => 'Resposta opcional, guardada neste aparelho até você concluir.';
+
+  @override
+  String get whatHelpsWhenACraving => 'O que ajuda na hora da vontade?';
+
+  @override
+  String get tryBothOptionsAndLeave => 'Experimente as duas opções e deixe aberta a que quer tentar primeiro.';
+
+  @override
+  String yourCurrentEstimatedSpendingOver(Object arg1) {
+    return 'Seu gasto atual estimado em 30 dias é de $arg1.';
+  }
+
+  @override
+  String get yourPlanToCutDown => 'Seu plano para reduzir';
+
+  @override
+  String get yourPlanToQuitVaping => 'Seu plano para deixar o vape';
+
+  @override
+  String argPuffsPerDay(Object arg1) {
+    return '$arg1 puffs por dia';
+  }
+
+  @override
+  String get timerStartsToday => 'Contador a partir de hoje';
+
+  @override
+  String get logPuffsInTodayAnd => 'Registre em Hoje e acompanhe o consumo em relação à sua meta.';
+
+  @override
+  String get trackYourVapeFreeTime => 'Acompanhe seu tempo sem vape e seus registros na aba Progresso.';
+
+  @override
+  String get optionalCommunity => 'Comunidade opcional';
+
+  @override
+  String get xpRankingsForPeopleAged => 'Ranking de XP para maiores de 18 anos. Você escolhe participar e pode usar um nome neutro. Seus registros ficam privados.';
+
+  @override
+  String stepArgOfArg(Object arg1, Object arg2) {
+    return 'Etapa $arg1 de $arg2';
+  }
+
+  @override
+  String get couldNotSaveThisStep => 'Não foi possível guardar esta etapa no aparelho.';
+
+  @override
+  String get checkPricesAndTermsBefore => 'Confira os valores e as condições antes de decidir. Salvar o plano não gera cobrança.';
+
+  @override
+  String get saveMyPlanAndSee => 'Salvar meu plano e ver assinatura';
+
+  @override
+  String get skipQuestion => 'Pular pergunta';
+
+  @override
+  String get breathingForYourFirstBreak => 'Respiração para a primeira pausa';
+
+  @override
+  String get pathsForYourFirstBreak => 'Caminhos para a primeira pausa';
+
+  @override
+  String get openTheGuidedBreakIn => 'Abra a pausa guiada em Hoje. Se preferir mudar de foco, os puzzles ficam no mesmo lugar.';
+
+  @override
+  String get openPathsInTodayYou => 'Abra Caminhos em Hoje. Você pode jogar novos desafios quando quiser.';
+
+  @override
+  String get missionsThatEarnAccessories => 'Missões que viram acessórios';
+
+  @override
+  String get earnCoinsFromPuzzlesAnd => 'Ganhe moedas com puzzles e pausas. Escolha novas peças para o seu pinguim.';
+
+  @override
+  String get fullAccess => 'Acesso completo';
+
+  @override
+  String get planCurrentlyUnavailable => 'Plano indisponível no momento';
+
+  @override
+  String get theStoreHasNotConfirmed => 'A loja ainda não confirmou acesso ativo. Aguarde a confirmação ou tente restaurar suas compras.';
+
+  @override
+  String get purchaseCanceledNothingChanged => 'Compra cancelada. Nenhuma alteração foi feita.';
+
+  @override
+  String get couldNotCompleteThePurchase => 'Não foi possível concluir a compra. Tente novamente.';
+
+  @override
+  String startArg(Object arg1) {
+    return 'Começar $arg1';
+  }
+
+  @override
+  String get subscribe => 'Assinar';
+
+  @override
+  String get subscriptionsUnavailable => 'Assinaturas indisponíveis';
+
+  @override
+  String get yourSubscriptionRenewsAutomaticallyCancel => 'A assinatura será renovada automaticamente. Cancele quando quiser nos ajustes da loja.';
+
+  @override
+  String get privacy => 'Privacidade';
+
+  @override
+  String get termsOfUse => 'Termos de uso';
+
+  @override
+  String get couldNotLoadPlansTry => 'Não foi possível carregar os planos. Tentar novamente';
+
+  @override
+  String get settings => 'Configurações';
+
+  @override
+  String get shopAndWardrobe => 'Loja e guarda-roupa';
+
+  @override
+  String get myJourney => 'Minha jornada';
+
+  @override
+  String get monthlyRecaps => 'Retrospectivas';
+
+  @override
+  String get yourMonthOneStepAt => 'Seu mês, um passo de cada vez';
+
+  @override
+  String get yourHabitsDays => 'SEU RITMO · 7 DIAS';
+
+  @override
+  String get howWeCalculateYourHabits => 'Como seu ritmo é calculado';
+
+  @override
+  String get aLookAtYourJourney => 'Uma leitura da sua jornada';
+
+  @override
+  String get weUseTheLastFull => 'Usamos os últimos 7 dias completos, sem incluir hoje. No modo reduzir, 70% considera o avanço da estimativa inicial até a meta do dia; 30%, os dias dentro da meta. No modo parar, 70% considera o tempo registrado sem vape; 30%, os dias completos da sequência.\n\nSão necessários 3 dias com dados. Dias desconhecidos não viram zero. As fases refletem o ritmo recente e podem mudar; não apagam conquistas. Não é uma avaliação de saúde.';
+
+  @override
+  String get gotIt => 'Entendi';
+
+  @override
+  String get eachDayHelpsRevealYour => 'Cada dia ajuda a revelar seu ritmo.';
+
+  @override
+  String get oneStepAtATime => 'Um passo de cada vez. Continue no seu ritmo.';
+
+  @override
+  String get yourJourneyContinuesOneDay => 'Seu caminho continua. Um dia de cada vez.';
+
+  @override
+  String recentHabitsArg(Object arg1) {
+    return 'Ritmo recente: $arg1';
+  }
+
+  @override
+  String get waitingForThreeFullDays => 'Aguardando três dias completos com dados';
+
+  @override
+  String argOfDaysWithData(Object arg1, Object arg2) {
+    return '$arg1 de 7 dias com dados$arg2';
+  }
+
+  @override
+  String argOfDaysToReveal(Object arg1) {
+    return '$arg1 de 3 dias para revelar seu ritmo';
+  }
+
+  @override
+  String get waitAMomentAndTry => 'Aguarde um instante e tente novamente.';
+
+  @override
+  String get logged => 'Registrado';
+
+  @override
+  String get couldNotLogThisEntry => 'Não foi possível registrar. Tente novamente.';
+
+  @override
+  String get logPuff => 'Registrar puff';
+
+  @override
+  String get logAPuffNow => 'Registrar um puff agora?';
+
+  @override
+  String get thisEntryWillBeAdded => 'O registro entra na sua jornada de hoje.';
+
+  @override
+  String get yourMonthIsUnderway => 'Seu mês está acontecendo';
+
+  @override
+  String get yourFirstRecapAppearsAt => 'Sua primeira retrospectiva aparece quando um mês com registros terminar.';
+
+  @override
+  String get reviewMyMonth => 'Rever meu mês';
+
+  @override
+  String yourArgOnDesvape(Object arg1) {
+    return 'Seu $arg1 no DesVape';
+  }
+
+  @override
+  String get oneStepAtATime375 => 'Um passo\nde cada vez';
+
+  @override
+  String get aStoryToldThroughYour => 'Uma história feita com seus registros.';
+
+  @override
+  String get puffsLogged => 'Puffs registrados';
+
+  @override
+  String argArgDaysWithoutData(Object arg1, Object arg2) {
+    return '$arg1 $arg2. Dias sem dados não contam como zero.';
+  }
+
+  @override
+  String get loggedDailyAverage => 'Média diária registrada';
+
+  @override
+  String get comparedWithThePreviousMonth => 'Em relação ao mês anterior, com todos os dias registrados nos dois meses.';
+
+  @override
+  String get breaksYouConfirmed => 'Pausas que você confirmou.';
+
+  @override
+  String get bestStreakThisMonth => 'Melhor sequência no mês';
+
+  @override
+  String timeWithinThisMonthAll(Object arg1) {
+    return 'Tempo dentro deste mês. Acumulado: $arg1.';
+  }
+
+  @override
+  String get consistencyThisMonth => 'Consistência no mês';
+
+  @override
+  String get yourLongestStreakOfLogged => 'Sua maior sequência de dias registrados dentro da meta.';
+
+  @override
+  String get timeWithTheMostEntries => 'Período com mais registros';
+
+  @override
+  String get aTimeToNoticeWithout => 'Um horário para observar com cuidado, sem cobrança.';
+
+  @override
+  String argStartsHere(Object arg1) {
+    return '$arg1 começa daqui.';
+  }
+
+  @override
+  String get oneStepAtATime394 => 'Um passo\nde cada vez.';
+
+  @override
+  String get whatYouWentThroughIs => 'O que você viveu faz parte da sua jornada.';
+
+  @override
+  String get shareMyMonth => 'Compartilhar meu mês';
+
+  @override
+  String get previewSocialSharingIsNot => 'Prévia • envio para redes sociais ainda não disponível';
+
+  @override
+  String myArg(Object arg1) {
+    return 'Meu $arg1';
+  }
+
+  @override
+  String argMyBestStreak(Object arg1) {
+    return '$arg1\nMinha melhor sequência';
+  }
+
+  @override
+  String argArgOfConsistency(Object arg1, Object arg2) {
+    return '$arg1 $arg2 de consistência';
+  }
+
+  @override
+  String get oneStepAtATime401 => 'Um passo de cada vez.';
+
+  @override
+  String get off => 'Desligadas';
+
+  @override
+  String argPerDay(Object arg1) {
+    return '$arg1 por dia';
+  }
+
+  @override
+  String get remindersAtAmPmAnd => 'Lembretes às 9h, 15h e/ou 20h, conforme a frequência. Sem cobrança.';
+
+  @override
+  String get notificationsWereNotAuthorizedYou => 'As notificações não foram autorizadas. Você pode permitir nos Ajustes do sistema.';
+
+  @override
+  String get openSettingsDesvapeNotifications => 'Abra Ajustes → DesVape → Notificações.';
+
+  @override
+  String get openSettings => 'Abrir Ajustes';
+
+  @override
+  String get account => 'Conta';
+
+  @override
+  String signInMethodArg(Object arg1) {
+    return 'Acesso: $arg1';
+  }
+
+  @override
+  String get changePassword => 'Alterar senha';
+
+  @override
+  String get weSentYouALink => 'Enviamos um link para definir uma nova senha.';
+
+  @override
+  String get couldNotSend => 'Não foi possível enviar';
+
+  @override
+  String get notifications => 'Notificações';
+
+  @override
+  String get mascotAndExperience => 'Mascote e experiência';
+
+  @override
+  String get subscription => 'Assinatura';
+
+  @override
+  String get desvapeAccessActive => 'DesVape • acesso ativo';
+
+  @override
+  String get subscriptionNotYetVerified => 'Assinatura ainda não verificada';
+
+  @override
+  String get seePlans => 'Ver planos';
+
+  @override
+  String get yourSubscriptionIsActive => 'Sua assinatura está ativa.';
+
+  @override
+  String get noActiveSubscriptionWasFound => 'Nenhuma assinatura ativa foi encontrada para esta conta.';
+
+  @override
+  String get couldNotVerifyYourPurchases => 'Não foi possível verificar suas compras. Confira sua conexão e tente novamente. Nenhuma compra foi alterada.';
+
+  @override
+  String get manageSubscriptionInTheStore => 'Gerenciar assinatura na loja';
+
+  @override
+  String get privacyAndData => 'Privacidade e dados';
+
+  @override
+  String get whereIsMyDataStored => 'Onde meus dados ficam?';
+
+  @override
+  String get yourData => 'Seus dados';
+
+  @override
+  String get yourJourneyIsKeptSeparate => 'Sua jornada fica separada por conta. Se ativar a sincronização, metas, gastos estimados, consumo e horários, abstinência, atividades, resultados, aparência, avatar e som são guardados no Supabase. Motivos, gatilhos e intensidades ficam neste aparelho. O Supabase gerencia e-mail, sessão, nome e foto privada.';
+
+  @override
+  String get privacyPolicy => 'Política de privacidade';
+
+  @override
+  String get exportData => 'Exportar dados';
+
+  @override
+  String get comingInAFutureUpdate => 'Disponível em uma próxima etapa';
+
+  @override
+  String get about => 'Sobre';
+
+  @override
+  String get support => 'Suporte';
+
+  @override
+  String get language => 'Idioma';
+
+  @override
+  String get alcohol => 'Álcool';
+
+  @override
+  String coinCount(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString moedas',
+      one: '1 moeda',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String participantCount(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString participantes',
+      one: '1 participante',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String penguinAlias(String code) {
+    return 'Pinguim $code';
+  }
+
+  @override
+  String get progressFirstSteps => 'Primeiros passos';
+
+  @override
+  String get progressFindingPace => 'Encontrando ritmo';
+
+  @override
+  String get progressConsistency => 'Ganhando constância';
+
+  @override
+  String get progressSteady => 'Ritmo firme';
+
+  @override
+  String get progressGettingStarted => 'Sua jornada está começando';
+
+  @override
+  String progressNextStage(String stage) {
+    return ' · Próximo: $stage';
+  }
+
+  @override
+  String get billingMonth => 'mês';
+
+  @override
+  String get billingThreeMonths => '3 meses';
+
+  @override
+  String freeWeeks(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString semanas grátis',
+      one: '1 semana grátis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String freeMonths(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString meses grátis',
+      one: '1 mês grátis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String freeYears(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString anos grátis',
+      one: '1 ano grátis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recapDayCount(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString dias com registro',
+      one: '1 dia com registro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recapConsistency(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString dias de consistência',
+      one: '1 dia de consistência',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderChannel => 'Lembretes de pausa';
+
+  @override
+  String get reminderMorning1 => 'Um novo dia, no seu ritmo. Qual será sua primeira pausa?';
+
+  @override
+  String get reminderMorning2 => 'Seu motivo continua com você. Reserve um instante para lembrá-lo.';
+
+  @override
+  String get reminderMorning3 => 'Que tal começar com uma pausa antes do próximo puff?';
+
+  @override
+  String get reminderMorning4 => 'Não precisa resolver o dia inteiro. Cuide do próximo passo.';
+
+  @override
+  String get reminderMorning5 => 'Deixe uma atividade à mão para quando a vontade aparecer.';
+
+  @override
+  String get reminderAfternoon1 => 'Uma pausa cabe no meio do dia. Quer respirar por um minuto?';
+
+  @override
+  String get reminderAfternoon2 => 'Se a vontade chegou, uma atividade curta pode ocupar sua atenção.';
+
+  @override
+  String get reminderAfternoon3 => 'Como está sua tarde? Registre seu ritmo, sem cobrança.';
+
+  @override
+  String get reminderAfternoon4 => 'Seu próximo passo pode ser pequeno. Escolha o que ajuda agora.';
+
+  @override
+  String get reminderAfternoon5 => 'Quer mudar o foco? Há uma partida curta esperando por você.';
+
+  @override
+  String get reminderEvening1 => 'Antes de encerrar o dia, reconheça uma pausa que fez diferença.';
+
+  @override
+  String get reminderEvening2 => 'Se hoje foi difícil, seu caminho continua. Um passo de cada vez.';
+
+  @override
+  String get reminderEvening3 => 'A vontade apareceu? Você pode abrir seus motivos e fazer uma pausa.';
+
+  @override
+  String get reminderEvening4 => 'Reserve um momento tranquilo para olhar seu progresso de hoje.';
+
+  @override
+  String get reminderEvening5 => 'Não precisa fazer tudo agora. Escolha uma pequena pausa para esta noite.';
+
+  @override
+  String get accessoryPinkBeanie => 'Gorro rosa';
+
+  @override
+  String get accessorySunglasses => 'Óculos escuros';
+
+  @override
+  String get accessoryScarf => 'Cachecol';
+
+  @override
+  String get accessoryLilacBeanie => 'Gorro lilás';
+
+  @override
+  String get accessoryBlueCap => 'Boné azul';
+
+  @override
+  String get accessoryDuckHat => 'Chapéu de patinho';
+
+  @override
+  String get accessoryPinkBow => 'Laço rosa';
+
+  @override
+  String get accessoryGoldCrown => 'Coroa dourada';
+
+  @override
+  String get accessoryHeartGlasses => 'Óculos de coração';
+
+  @override
+  String get accessoryRoundGlasses => 'Óculos redondos';
+
+  @override
+  String get accessoryPinkScarf => 'Cachecol rosa';
+
+  @override
+  String get accessoryLilacScarf => 'Cachecol lilás';
+
+  @override
+  String get accessoryBowTie => 'Gravata borboleta';
+
+  @override
+  String get accessoryHeartNecklace => 'Colar de coração';
+
+  @override
+  String get accessoryRainbowScarf => 'Cachecol arco-íris';
+
+  @override
+  String get accessoryMirroredGlasses => 'Óculos esportivos espelhados estilo Juliet';
+
+  @override
+  String get accessorySportGlasses => 'Óculos esportivos';
+
+  @override
+  String get accessoryGoldChain => 'Corrente dourada';
+
+  @override
+  String get accessorySilverChain => 'Corrente prateada';
+
+  @override
+  String get accessoryBlackFlatCap => 'Boné preto de aba reta';
+
+  @override
+  String get accessoryRedBackwardCap => 'Boné vermelho para trás';
+
+  @override
+  String get accessoryBrazilBucketHat => 'Chapéu bucket verde e amarelo';
+
+  @override
+  String get accessoryBlackBeanie => 'Gorro preto';
+
+  @override
+  String get accessoryDarkPlaidScarf => 'Cachecol xadrez escuro';
+
+  @override
+  String get accessorySantaHat => 'Gorro de Papai Noel';
+
+  @override
+  String get accessoryReindeerAntlers => 'Chifres de rena';
+
+  @override
+  String get accessorySantaBeard => 'Barba de Papai Noel';
+
+  @override
+  String recapRecordedSummary(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString dias com registro',
+      one: '1 dia com registro',
+    );
+    return '$_temp0. Dias sem dados não contam como zero.';
+  }
+
+  @override
+  String missionProgress(int steps, int target) {
+    final intl.NumberFormat stepsNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String stepsString = stepsNumberFormat.format(steps);
+    final intl.NumberFormat targetNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String targetString = targetNumberFormat.format(target);
+
+    return '$stepsString de $targetString';
+  }
+
+  @override
+  String get recapLower => 'menor';
+
+  @override
+  String get recapHigher => 'maior';
+
+  @override
+  String get authenticatedAccount => 'conta autenticada';
+
+  @override
+  String addedCoins(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString moedas',
+      one: '1 moeda',
+    );
+    return '+$_temp0';
+  }
+
+  @override
+  String previewPuffCount(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString puffs',
+      one: '1 puff',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get signInSeparator => 'ou';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -2055,10 +3556,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String journeyNarrative(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Você atravessou $count vontades. Cada pausa faz parte da sua história.',
+      other: 'Você atravessou $countString vontades. Cada pausa faz parte da sua história.',
       one: 'Você atravessou uma vontade. Esse passo faz parte da sua história.',
     );
     return '$_temp0';
@@ -2123,25 +3627,39 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String memoryHidden(int position) {
-    return 'Peça $position, virada';
+    final intl.NumberFormat positionNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String positionString = positionNumberFormat.format(position);
+
+    return 'Peça $positionString, virada';
   }
 
   @override
   String memoryVisible(int position, int symbol) {
-    return 'Peça $position, símbolo $symbol';
+    final intl.NumberFormat positionNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String positionString = positionNumberFormat.format(position);
+    final intl.NumberFormat symbolNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String symbolString = symbolNumberFormat.format(symbol);
+
+    return 'Peça $positionString, símbolo $symbolString';
   }
 
   @override
   String memoryMatched(int symbol) {
-    return 'Par encontrado, símbolo $symbol';
+    final intl.NumberFormat symbolNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String symbolString = symbolNumberFormat.format(symbol);
+
+    return 'Par encontrado, símbolo $symbolString';
   }
 
   @override
   String shortDays(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count dias',
+      other: '$countString dias',
       one: '1 dia',
       zero: '0 dias',
     );
@@ -2385,10 +3903,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String summaryPuffs(int value) {
+    final intl.NumberFormat valueNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String valueString = valueNumberFormat.format(value);
+
     String _temp0 = intl.Intl.pluralLogic(
       value,
       locale: localeName,
-      other: '$value puffs/dia',
+      other: '$valueString puffs/dia',
       one: '1 puff/dia',
     );
     return 'Consumo inicial: $_temp0';
@@ -2396,10 +3917,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String summaryTarget(int value) {
+    final intl.NumberFormat valueNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String valueString = valueNumberFormat.format(value);
+
     String _temp0 = intl.Intl.pluralLogic(
       value,
       locale: localeName,
-      other: '$value puffs/dia',
+      other: '$valueString puffs/dia',
       one: '1 puff/dia',
       zero: '0 puffs/dia',
     );
@@ -2418,7 +3942,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String onboardingStep(int step) {
-    return 'Etapa $step de 4';
+    final intl.NumberFormat stepNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String stepString = stepNumberFormat.format(step);
+
+    return 'Etapa $stepString de 4';
   }
 
   @override
@@ -2426,21 +3953,29 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String puffCounter(int count, int target) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat targetNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String targetString = targetNumberFormat.format(target);
+
     String _temp0 = intl.Intl.pluralLogic(
       target,
       locale: localeName,
-      other: '$target puffs',
+      other: '$targetString puffs',
       one: '1 puff',
     );
-    return '$count / $_temp0';
+    return '$countString / $_temp0';
   }
 
   @override
   String remainingPuffs(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count puffs restantes para sua meta de hoje.',
+      other: '$countString puffs restantes para sua meta de hoje.',
       one: '1 puff restante para sua meta de hoje.',
       zero: '0 puffs restantes para sua meta de hoje.',
     );
@@ -2477,10 +4012,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String cravingsToday(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count vontades atravessadas hoje',
+      other: '$countString vontades atravessadas hoje',
       one: '1 vontade atravessada hoje',
       zero: '0 vontades atravessadas hoje',
     );
@@ -2492,10 +4030,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String withinDays(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count dias dentro da meta',
+      other: '$countString dias dentro da meta',
       one: '1 dia dentro da meta',
       zero: '0 dias dentro da meta',
     );
@@ -2504,10 +4045,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String bestStreak(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count dias',
+      other: '$countString dias',
       one: '1 dia',
       zero: '0 dias',
     );
@@ -2516,24 +4060,31 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String durationLabel(int days, int hours, int minutes) {
+    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String daysString = daysNumberFormat.format(days);
+    final intl.NumberFormat hoursNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String hoursString = hoursNumberFormat.format(hours);
+    final intl.NumberFormat minutesNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String minutesString = minutesNumberFormat.format(minutes);
+
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: '$days dias',
+      other: '$daysString dias',
       one: '1 dia',
       zero: '0 dias',
     );
     String _temp1 = intl.Intl.pluralLogic(
       hours,
       locale: localeName,
-      other: '$hours horas',
+      other: '$hoursString horas',
       one: '1 hora',
       zero: '0 horas',
     );
     String _temp2 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: '$minutes minutos',
+      other: '$minutesString minutos',
       one: '1 minuto',
       zero: '0 minutos',
     );
@@ -2561,10 +4112,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String nextQuitMilestone(int days) {
+    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String daysString = daysNumberFormat.format(days);
+
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: '$days dias',
+      other: '$daysString dias',
       one: '1 dia',
     );
     return 'Próxima conquista: $_temp0';
@@ -2596,14 +4150,19 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String dayRecord(int count, int target) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat targetNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String targetString = targetNumberFormat.format(target);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count puffs',
+      other: '$countString puffs',
       one: '1 puff',
       zero: '0 puffs',
     );
-    return '$_temp0 · meta $target';
+    return '$_temp0 · meta $targetString';
   }
 
   @override
@@ -2679,10 +4238,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String quitDaysAward(int days) {
+    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String daysString = daysNumberFormat.format(days);
+
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: '$days dias sem vape',
+      other: '$daysString dias sem vape',
       one: '1 dia sem vape',
     );
     return '$_temp0';
@@ -2705,10 +4267,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String secondsRemaining(int seconds) {
+    final intl.NumberFormat secondsNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String secondsString = secondsNumberFormat.format(seconds);
+
     String _temp0 = intl.Intl.pluralLogic(
       seconds,
       locale: localeName,
-      other: '$seconds segundos',
+      other: '$secondsString segundos',
       one: '1 segundo',
       zero: '0 segundos',
     );
@@ -2766,10 +4331,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String trialPreview(int days) {
+    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String daysString = daysNumberFormat.format(days);
+
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: '$days dias grátis',
+      other: '$daysString dias grátis',
       one: '1 dia grátis',
     );
     return '$_temp0';
@@ -2861,10 +4429,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String trialFullAccess(int days) {
+    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String daysString = daysNumberFormat.format(days);
+
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: '$days dias grátis para usar o DesVape completo.',
+      other: '$daysString dias grátis para usar o DesVape completo.',
       one: '1 dia grátis para usar o DesVape completo.',
     );
     return '$_temp0';
@@ -2872,10 +4443,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String startTrialDays(int days) {
+    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String daysString = daysNumberFormat.format(days);
+
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: 'Começar $days dias grátis',
+      other: 'Começar $daysString dias grátis',
       one: 'Começar 1 dia grátis',
     );
     return '$_temp0';
@@ -2955,17 +4529,30 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String activityPhase(int current) {
-    return 'Fase $current';
+    final intl.NumberFormat currentNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String currentString = currentNumberFormat.format(current);
+
+    return 'Fase $currentString';
   }
 
   @override
   String pathCell(int row, int column) {
-    return 'Peça na linha $row, coluna $column. Toque para girar.';
+    final intl.NumberFormat rowNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String rowString = rowNumberFormat.format(row);
+    final intl.NumberFormat columnNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String columnString = columnNumberFormat.format(column);
+
+    return 'Peça na linha $rowString, coluna $columnString. Toque para girar.';
   }
 
   @override
   String gardenPairs(int found, int total) {
-    return '$found de $total pares encontrados';
+    final intl.NumberFormat foundNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String foundString = foundNumberFormat.format(found);
+    final intl.NumberFormat totalNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$foundString de $totalString pares encontrados';
   }
 
   @override
@@ -3048,4 +4635,1419 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get objectShell => 'Concha';
+
+  @override
+  String get couldNotOpenThePage => 'Não foi possível abrir a página. Verifique sua conexão e tente novamente.';
+
+  @override
+  String get finishSigningInInYour => 'Conclua o acesso no navegador. Se fechou ou cancelou, volte às opções abaixo.';
+
+  @override
+  String get youCanceledSignInYou => 'Você cancelou o acesso. Pode tentar novamente quando quiser.';
+
+  @override
+  String get couldNotOpenTheBrowser => 'Não foi possível abrir o navegador. Tente novamente ou use e-mail.';
+
+  @override
+  String get thisSignInMethodIs => 'Este método ainda não está configurado nesta versão. Continue com e-mail.';
+
+  @override
+  String get couldNotStartSignIn => 'Não foi possível iniciar o acesso. Tente novamente ou use e-mail.';
+
+  @override
+  String get couldNotVerifyTheSign => 'Não foi possível validar o retorno do login. Tente entrar novamente.';
+
+  @override
+  String get backToSignInOptions => 'Voltar às opções de acesso';
+
+  @override
+  String get continueWithEmail => 'Continuar com e-mail';
+
+  @override
+  String get alreadyHaveAnAccountSign => 'Já tem uma conta? Entrar';
+
+  @override
+  String get continueWithoutAnAccountDevelopment => 'Continuar sem conta • desenvolvimento';
+
+  @override
+  String get cancelPasswordRecovery => 'Cancelar recuperação';
+
+  @override
+  String get deleteAccount => 'Excluir conta';
+
+  @override
+  String get yourAccountProfilePhotoAnd => 'Sua conta, perfil, foto e jornada sincronizada serão excluídos. A jornada, motivos e registros desta conta neste aparelho serão apagados. Isso não pode ser desfeito. Dados locais em outros aparelhos precisam ser apagados lá.';
+
+  @override
+  String get deletingYourAccountDoesNot => 'Excluir a conta não cancela uma assinatura da loja. Cancele-a nos ajustes de assinaturas antes de continuar.';
+
+  @override
+  String get iUnderstandAndWantTo => 'Entendo e quero excluir permanentemente';
+
+  @override
+  String get deleting => 'Excluindo…';
+
+  @override
+  String get finishCleanupOnThisDevice => 'Concluir limpeza neste aparelho';
+
+  @override
+  String get deletePermanently => 'Excluir permanentemente';
+
+  @override
+  String get yourAccountWasDeletedFrom => 'Sua conta foi excluída no servidor, mas falta concluir a limpeza deste aparelho ou encerrar a sessão. Toque em concluir para tentar novamente.';
+
+  @override
+  String get deletingAnAppleLinkedAccount => 'A exclusão de contas Apple ainda depende da revogação da autorização no servidor. Nada foi excluído por esta solicitação.';
+
+  @override
+  String get deletionDidNotFinishYour => 'A exclusão não foi concluída. Sua foto pode já ter sido removida, mas a conta e os registros locais foram preservados. Tente novamente.';
+
+  @override
+  String get couldNotConfirmDeletionWith => 'Não foi possível confirmar a exclusão com esta sessão. Seus dados locais não foram apagados. Entre novamente ou procure o suporte.';
+
+  @override
+  String get couldNotConfirmDeletionYour => 'Não foi possível confirmar a exclusão. Seus dados locais foram preservados. Verifique sua conexão e tente novamente.';
+
+  @override
+  String get continueWithApple => 'Continuar com Apple';
+
+  @override
+  String get continueWithGoogle => 'Continuar com Google';
+
+  @override
+  String get togetherAtOurOwnPace => 'Juntos, cada um no seu ritmo.';
+
+  @override
+  String get beTheFirstToJoin => 'Seja a primeira pessoa a participar.';
+
+  @override
+  String get confirmYourParticipation => 'Confirme sua participação';
+
+  @override
+  String get joinIfYouWant => 'Participe se quiser';
+
+  @override
+  String get yourProfileWillReappearAfter => 'Seu perfil volta a aparecer após o aceite. Sua identificação e foto compartilhada serão mantidas.';
+
+  @override
+  String get otherParticipantsWillSeeYour => 'Outros participantes verão seu pinguim, posição, XP semanal e geral e a identificação que você escolher.';
+
+  @override
+  String get eachCoinEarnedFromActivities => 'Cada moeda ganha em atividades vale 1 XP. Compras não reduzem o XP. Consumo, abstinência e outros registros da jornada ficam privados.';
+
+  @override
+  String get useMyDisplayName => 'Usar meu nome de exibição';
+
+  @override
+  String get whenThisIsOffYou => 'Se desativado, você aparece como Pinguim e um código. Alterações no seu nome passam pelo filtro antes de aparecer.';
+
+  @override
+  String get showMyPhoto => 'Mostrar minha foto';
+
+  @override
+  String get sendsACopyOfThis => 'Envia uma cópia desta foto para revisão. Se aprovada, fica visível até você sair.';
+
+  @override
+  String get yourAvatarWillBeThe => 'Seu avatar será o pinguim.';
+
+  @override
+  String get iAmOrOlder => 'Tenho 18 anos ou mais.';
+
+  @override
+  String get iAgreeToShareThis => 'Concordo em compartilhar esses dados com a comunidade.';
+
+  @override
+  String communityRulesVersionArg(Object arg1) {
+    return 'Regras da comunidade · versão $arg1';
+  }
+
+  @override
+  String get onlyUseANameAnd => 'Use apenas nome e foto que você tenha direito de compartilhar. Respeite as outras pessoas. Não publique conteúdo ofensivo, discriminatório, sexual, violento ou ilegal, não divulgue dados de terceiros, não se passe por outra pessoa e não manipule o ranking. Fotos passam por revisão. Você pode denunciar ou bloquear perfis. A moderação pode remover fotos ou suspender a participação.';
+
+  @override
+  String get iHaveReadAndAccept => 'Li e aceito as regras da comunidade.';
+
+  @override
+  String get confirming => 'Confirmando…';
+
+  @override
+  String get confirmParticipation => 'Confirmar participação';
+
+  @override
+  String get joinTheCommunity => 'Participar da comunidade';
+
+  @override
+  String get leaveTheCommunity => 'Sair da comunidade';
+
+  @override
+  String get youCanLeaveAtAny => 'Você pode sair a qualquer momento. Seu perfil deixará de aparecer e suas moedas serão preservadas.';
+
+  @override
+  String get signInToJoinThe => 'Entre na sua conta para participar da comunidade.';
+
+  @override
+  String get yourSessionHasExpiredSign => 'Sua sessão expirou. Entre novamente.';
+
+  @override
+  String get tooManyAttemptsWaitA => 'Muitas tentativas. Aguarde um pouco e tente novamente.';
+
+  @override
+  String get thisProfileIsNoLonger => 'Este perfil não está mais disponível.';
+
+  @override
+  String get participationSuspended => 'Participação suspensa.';
+
+  @override
+  String get acceptTheRulesToJoin => 'Aceite as regras para participar da comunidade.';
+
+  @override
+  String get updateTheAppToRead => 'Atualize o aplicativo para ler e aceitar as regras atuais.';
+
+  @override
+  String get yourDisplayNameCannotBe => 'O nome do seu perfil não está disponível para uso na comunidade. Escolha a identificação gerada ou ajuste o nome no Perfil.';
+
+  @override
+  String get theCommunityIsCurrentlyUnavailable => 'A comunidade está indisponível no momento.';
+
+  @override
+  String get leaveTheCommunity75 => 'Sair da comunidade?';
+
+  @override
+  String get yourProfileWillBeRemoved => 'Seu perfil sai do ranking e a foto compartilhada é apagada. Suas moedas e seu XP continuam com você.';
+
+  @override
+  String get leave => 'Sair';
+
+  @override
+  String couldNotConfirmThatYou(Object arg1) {
+    return 'Saída não confirmada. $arg1';
+  }
+
+  @override
+  String get yourParticipationWasSuspendedBy => 'Participação suspensa pela moderação.';
+
+  @override
+  String get youAreNotAMember => 'Você não participa da comunidade.';
+
+  @override
+  String get weekly82 => 'Semanal';
+
+  @override
+  String get allTime => 'Geral';
+
+  @override
+  String get rankings => 'Ranking';
+
+  @override
+  String get youGotHereFirstNew => 'Você chegou primeiro. Novos participantes aparecerão aqui.';
+
+  @override
+  String get showMore => 'Ver mais';
+
+  @override
+  String get yourRank => 'Sua posição';
+
+  @override
+  String get resetsOnMondayAtUtc => 'Reinicia na segunda-feira, às 00h UTC.';
+
+  @override
+  String get allXpEarnedSoFar => 'Todo o XP acumulado. Compras não descontam XP.';
+
+  @override
+  String get blockParticipant => 'Bloquear participante?';
+
+  @override
+  String get neitherOfYouWillSee => 'Vocês deixarão de ver os perfis um do outro e de aparecer nos respectivos rankings.';
+
+  @override
+  String get block => 'Bloquear';
+
+  @override
+  String get participantBlocked => 'Participante bloqueado.';
+
+  @override
+  String get reportSentForReview => 'Denúncia enviada para análise.';
+
+  @override
+  String get backToTheCommunity => 'Voltar à comunidade';
+
+  @override
+  String get publicProfile => 'Perfil público';
+
+  @override
+  String get reportParticipant => 'Denunciar participante';
+
+  @override
+  String get impersonation => 'Identidade falsa';
+
+  @override
+  String get inappropriateName => 'Nome inadequado';
+
+  @override
+  String get inappropriatePhoto => 'Foto inadequada';
+
+  @override
+  String get possiblyUnderage => 'Possível menor de idade';
+
+  @override
+  String get spamOrAbuse => 'Spam ou abuso';
+
+  @override
+  String get report => 'Denunciar';
+
+  @override
+  String get participantSPhoto => 'Foto do participante';
+
+  @override
+  String get communityMember => 'Membro da comunidade';
+
+  @override
+  String get penguinCompanion => 'Pinguim companheiro';
+
+  @override
+  String get loadingProfile => 'Carregando perfil';
+
+  @override
+  String get weeklyXp => 'XP semanal';
+
+  @override
+  String get totalXp => 'XP total';
+
+  @override
+  String get thisWeek => 'Na semana';
+
+  @override
+  String get allTime112 => 'No geral';
+
+  @override
+  String get equippedItem => 'Peça equipada';
+
+  @override
+  String get equippedItems => 'Peças equipadas';
+
+  @override
+  String get yourBreaksAndTriggers => 'Suas pausas e gatilhos';
+
+  @override
+  String get yourTriggersLastDays => 'Seus gatilhos • últimos 7 dias';
+
+  @override
+  String outOfArgEntriesWith(Object arg1) {
+    return 'Dos $arg1 registros com gatilho informado.';
+  }
+
+  @override
+  String argWasYourMostFrequent(Object arg1) {
+    return '$arg1 foi seu gatilho mais frequente nos últimos 7 dias.';
+  }
+
+  @override
+  String yourCravingEasedInArg(Object arg1, Object arg2) {
+    return 'Em $arg1 das últimas $arg2 pausas, a vontade diminuiu.';
+  }
+
+  @override
+  String get breaksWithBeforeAndAfter => 'Pausas com respostas antes e depois, nos últimos 30 dias.';
+
+  @override
+  String get mild => 'Leve';
+
+  @override
+  String get moderate => 'Média';
+
+  @override
+  String get strong => 'Forte';
+
+  @override
+  String get boredom => 'Tédio';
+
+  @override
+  String get anxiety => 'Ansiedade';
+
+  @override
+  String get stress => 'Estresse';
+
+  @override
+  String get afterEating => 'Depois de comer';
+
+  @override
+  String get withFriends => 'Com amigos';
+
+  @override
+  String get workOrStudy => 'Trabalho/estudo';
+
+  @override
+  String get habit => 'Hábito automático';
+
+  @override
+  String get other => 'Outro';
+
+  @override
+  String get skip => 'Pular';
+
+  @override
+  String get yourPuffWasLoggedCould => 'O puff foi salvo. Não foi possível guardar o gatilho.';
+
+  @override
+  String get yourPuffIsSavedTry => 'O puff está salvo. Tente o gatilho novamente ou pule.';
+
+  @override
+  String get whatTriggeredItThisTime => 'O que mais pesou agora?';
+
+  @override
+  String get yourCravingEased => 'Sua vontade diminuiu.';
+
+  @override
+  String get couldNotSaveTryAgain => 'Não foi possível salvar. Tente novamente.';
+
+  @override
+  String get howDoYouFeelNow => 'E agora?';
+
+  @override
+  String get breakComplete => 'Pausa concluída';
+
+  @override
+  String get trySavingTheBreakAgain => 'Tentar salvar pausa novamente';
+
+  @override
+  String balanceArgCoinsPlusArg(Object arg1, Object arg2) {
+    return 'Saldo de $arg1 moedas. Mais $arg2 moedas.';
+  }
+
+  @override
+  String balanceArgCoins(Object arg1) {
+    return 'Saldo de $arg1 moedas';
+  }
+
+  @override
+  String get customizeYourPenguin => 'Personalizar pinguim';
+
+  @override
+  String get dailyMissions => 'Missões diárias';
+
+  @override
+  String get loadingMissions => 'Carregando missões';
+
+  @override
+  String get refreshMissions => 'Atualizar missões';
+
+  @override
+  String get solveAPuzzle => 'Resolver um puzzle';
+
+  @override
+  String get completeABreak => 'Completar uma pausa';
+
+  @override
+  String get doBothActivities => 'Fazer as duas atividades';
+
+  @override
+  String get showingTheLastConfirmedProgress => 'Exibindo o último progresso confirmado.';
+
+  @override
+  String get complete => 'Concluída';
+
+  @override
+  String get myPenguin => 'Meu pinguim';
+
+  @override
+  String get signInToOpenThe => 'Entre na sua conta para acessar a loja e o guarda-roupa.';
+
+  @override
+  String get head => 'Cabeça';
+
+  @override
+  String get face => 'Rosto';
+
+  @override
+  String get neck => 'Pescoço';
+
+  @override
+  String get beard => 'Barba';
+
+  @override
+  String buyArg(Object arg1) {
+    return 'Comprar $arg1?';
+  }
+
+  @override
+  String thisCostsArgCoinsThe(Object arg1) {
+    return 'Serão usadas $arg1 moedas. A peça ficará no seu guarda-roupa.';
+  }
+
+  @override
+  String get confirmPurchase => 'Confirmar compra';
+
+  @override
+  String get itemAddedToYourWardrobe => 'Peça adicionada ao guarda-roupa.';
+
+  @override
+  String get couldNotFinishRefreshBefore => 'Não foi possível concluir. Atualize antes de tentar de novo.';
+
+  @override
+  String get itemRemoved => 'Peça removida.';
+
+  @override
+  String get itemEquipped => 'Peça equipada.';
+
+  @override
+  String get shop => 'Loja';
+
+  @override
+  String get wardrobe => 'Guarda-roupa';
+
+  @override
+  String get refreshingAccessories => 'Atualizando acessórios';
+
+  @override
+  String get sessionUnavailableCheckThatYou => 'Sessão indisponível. Confira se sua conta está conectada.';
+
+  @override
+  String get connectionUnavailableRefreshToBuy => 'Conexão indisponível. Atualize para comprar ou equipar.';
+
+  @override
+  String get couldNotRefreshYourItems => 'Não foi possível atualizar suas peças.';
+
+  @override
+  String get theShopHasNoAccessories => 'A loja ainda está sem acessórios.';
+
+  @override
+  String get yourWardrobeIsEmptyTry => 'Seu guarda-roupa está vazio. Experimente uma peça na loja.';
+
+  @override
+  String get youDoNotHaveEnough => 'Saldo insuficiente para esta peça.';
+
+  @override
+  String get thePriceChangedCheckThe => 'O preço mudou. Confira o valor atualizado.';
+
+  @override
+  String get thisItemIsNoLonger => 'Esta peça saiu da loja.';
+
+  @override
+  String get thisItemIsAlreadyIn => 'Esta peça já está no seu guarda-roupa.';
+
+  @override
+  String get yourPenguinIsAlreadyWearing => 'Seu pinguim já está com essa combinação.';
+
+  @override
+  String get yourSessionChangedCheckYour => 'Sua sessão mudou. Confira sua conta.';
+
+  @override
+  String get noConnectionToConfirmRefresh => 'Sem conexão para confirmar. Atualize para verificar.';
+
+  @override
+  String get couldNotFinishRefreshAnd => 'Não foi possível concluir. Atualize e tente novamente.';
+
+  @override
+  String get balanceUnavailable => 'Saldo indisponível';
+
+  @override
+  String get tapAnItemToTry => 'Toque em uma peça para experimentar';
+
+  @override
+  String get equipped => 'Equipado';
+
+  @override
+  String get updateTheApp => 'Atualize o aplicativo';
+
+  @override
+  String get inWardrobe => 'No guarda-roupa';
+
+  @override
+  String get coinShort => 'Falta 1 moeda';
+
+  @override
+  String argCoinsShort(Object arg1) {
+    return 'Faltam $arg1 moedas';
+  }
+
+  @override
+  String get remove => 'Remover';
+
+  @override
+  String get equip => 'Equipar';
+
+  @override
+  String get buy => 'Comprar';
+
+  @override
+  String get closeSelection => 'Fechar seleção';
+
+  @override
+  String get owned => 'Adquirido';
+
+  @override
+  String get refresh => 'Atualizar';
+
+  @override
+  String get syncingYourJourney => 'Sincronizando jornada…';
+
+  @override
+  String get syncNow => 'Sincronizar agora';
+
+  @override
+  String get restoreAndSyncYourJourney => 'Restaurar e sincronizar jornada';
+
+  @override
+  String get turnOnJourneySync => 'Ativar sincronização da jornada';
+
+  @override
+  String get syncYourJourney => 'Sincronizar sua jornada?';
+
+  @override
+  String get yourSupabaseAccountWillStore => 'Sua conta no Supabase guardará metas, estimativas de gasto, consumo e horários, abstinência, atividades e resultados, aparência, avatar e som. Motivos, gatilhos e intensidades ficam neste aparelho.\n\nRegistros de aparelhos diferentes serão somados. Vale a primeira meta salva na conta. Ao pausar, os dados já enviados continuam na conta e as mudanças locais aguardam a retomada.';
+
+  @override
+  String get turnOn => 'Ativar';
+
+  @override
+  String get syncPendingYourLocalData => 'Sincronização pendente. Seus dados locais estão disponíveis. Vamos tentar de novo.';
+
+  @override
+  String get couldNotTurnOnSync => 'Não foi possível ativar a sincronização. Tente novamente.';
+
+  @override
+  String get noJourneyWasFoundYou => 'Nenhuma jornada encontrada. Você pode começar abaixo.';
+
+  @override
+  String get journeySynced => 'Jornada sincronizada.';
+
+  @override
+  String get pauseOnThisDevice => 'Pausar neste aparelho';
+
+  @override
+  String get puzzle => 'Puzzle';
+
+  @override
+  String get breathing => 'Respiração';
+
+  @override
+  String get duringTheGuidedBreakThe => 'Na pausa guiada, o círculo ajuda a acompanhar a respiração. Experimente no seu ritmo.';
+
+  @override
+  String get atYourOwnPace => 'No seu ritmo';
+
+  @override
+  String get wellDone => 'Muito bem';
+
+  @override
+  String get breatheIn240 => 'Inspire';
+
+  @override
+  String get breatheOut241 => 'Solte o ar';
+
+  @override
+  String get replayPreview => 'Repetir prévia';
+
+  @override
+  String get pathCompleteInYourJourney => 'Caminho completo! Na jornada, você pode seguir para outro desafio quando quiser.';
+
+  @override
+  String get turnTheMiddlePieceTo => 'Gire a peça do meio para ligar as setas. Na jornada, há sempre uma nova fase, sem limite de tempo.';
+
+  @override
+  String get optionalPreviewItDoesNot => 'Prévia opcional. Não registra atividade nem dá moedas.';
+
+  @override
+  String solvingAPuzzleEarnsArg(Object arg1) {
+    return 'Resolver um puzzle vale $arg1 moedas na missão do dia.';
+  }
+
+  @override
+  String get solvePuzzlesAndTakeBreaks => 'Resolva puzzles e faça pausas para ganhar moedas e trocar por acessórios.';
+
+  @override
+  String get feelFreeToTryThings => 'Você pode experimentar à vontade nesta prévia.';
+
+  @override
+  String get yourDailyTarget => 'Sua meta diária';
+
+  @override
+  String get yourVapeFreeTime => 'Seu tempo sem vape';
+
+  @override
+  String aimForArgFewerPuffs(Object arg1) {
+    return 'Meta de $arg1 a menos por dia.';
+  }
+
+  @override
+  String get adjustThePuffLimitBelow => 'Ajuste o limite de puffs abaixo.';
+
+  @override
+  String get whenYouFinish => 'Ao concluir';
+
+  @override
+  String get yourTimerStartsWhenYou => 'Seu contador começa ao concluir a configuração. Seu histórico fica salvo, mesmo se você recomeçar.';
+
+  @override
+  String get noticingWhenYouVapeIs => 'Perceber quando você usa o vape é um passo para retomar suas escolhas.';
+
+  @override
+  String get ifYouWantToTrack => 'Se quiser acompanhar seus gastos, volte à etapa de consumo e informe o valor de uma compra.';
+
+  @override
+  String get seeHowMuchVapingCosts => 'Veja quanto o vape representa no seu orçamento a cada mês.';
+
+  @override
+  String get whenACravingHitsThink => 'Quando bater a vontade, lembre de quem você quer ter por perto.';
+
+  @override
+  String get setAsideAMomentIn => 'Reserve um momento do seu dia para cuidar de você.';
+
+  @override
+  String get useTodaySEstimateAs => 'Use a estimativa de hoje como referência para acompanhar seu progresso.';
+
+  @override
+  String get logWhenYouVapeTo => 'Registre quando usar o vape para perceber em quais momentos ele entra na rotina.';
+
+  @override
+  String get trackYourEstimatedSpendingIn => 'Acompanhe a estimativa de gastos na aba Progresso.';
+
+  @override
+  String get useYourEntriesToSee => 'Use seus registros para perceber como o consumo muda ao longo do tempo.';
+
+  @override
+  String get spendYourBreakDoingSomething => 'Passe a pausa fazendo algo com alguém que você quer ter por perto.';
+
+  @override
+  String get takeABreakDuringThe => 'Separe uma pausa do dia para observar como você se sente.';
+
+  @override
+  String get useYourEntriesToFollow => 'Use seus registros para acompanhar pequenas mudanças ao longo dos dias.';
+
+  @override
+  String get takeItOneStepAt => 'Um passo de cada vez para reduzir ou deixar o vape, com apoio nos momentos de vontade.';
+
+  @override
+  String get letSAdjustYourTracking => 'Vamos ajustar o acompanhamento ao que você quer fazer agora.';
+
+  @override
+  String get aPenguinOfYourOwn => 'Um pinguim pra chamar de seu';
+
+  @override
+  String get tryAccessoriesOnYourJourney => 'Experimente os acessórios do seu companheiro de jornada.';
+
+  @override
+  String argThisHelpsSetYour(Object arg1) {
+    return '$arg1 Isso ajuda a definir seu ponto de partida.';
+  }
+
+  @override
+  String get whatMotivatesYouMost => 'O que mais te motiva?';
+
+  @override
+  String get chooseTheReasonYouWant => 'Escolha o motivo que você quer levar para o seu plano.';
+
+  @override
+  String get havingMoreFreedom => 'Ter mais liberdade';
+
+  @override
+  String get takingCareOfMyWell => 'Cuidar do meu bem-estar';
+
+  @override
+  String get spendingLess => 'Gastar menos';
+
+  @override
+  String get beingThereForThePeople => 'Estar presente para quem amo';
+
+  @override
+  String get optionalYourAnswerStaysOn => 'Resposta opcional, guardada neste aparelho até você concluir.';
+
+  @override
+  String get whatHelpsWhenACraving => 'O que ajuda na hora da vontade?';
+
+  @override
+  String get tryBothOptionsAndLeave => 'Experimente as duas opções e deixe aberta a que quer tentar primeiro.';
+
+  @override
+  String yourCurrentEstimatedSpendingOver(Object arg1) {
+    return 'Seu gasto atual estimado em 30 dias é de $arg1.';
+  }
+
+  @override
+  String get yourPlanToCutDown => 'Seu plano para reduzir';
+
+  @override
+  String get yourPlanToQuitVaping => 'Seu plano para deixar o vape';
+
+  @override
+  String argPuffsPerDay(Object arg1) {
+    return '$arg1 puffs por dia';
+  }
+
+  @override
+  String get timerStartsToday => 'Contador a partir de hoje';
+
+  @override
+  String get logPuffsInTodayAnd => 'Registre em Hoje e acompanhe o consumo em relação à sua meta.';
+
+  @override
+  String get trackYourVapeFreeTime => 'Acompanhe seu tempo sem vape e seus registros na aba Progresso.';
+
+  @override
+  String get optionalCommunity => 'Comunidade opcional';
+
+  @override
+  String get xpRankingsForPeopleAged => 'Ranking de XP para maiores de 18 anos. Você escolhe participar e pode usar um nome neutro. Seus registros ficam privados.';
+
+  @override
+  String stepArgOfArg(Object arg1, Object arg2) {
+    return 'Etapa $arg1 de $arg2';
+  }
+
+  @override
+  String get couldNotSaveThisStep => 'Não foi possível guardar esta etapa no aparelho.';
+
+  @override
+  String get checkPricesAndTermsBefore => 'Confira os valores e as condições antes de decidir. Salvar o plano não gera cobrança.';
+
+  @override
+  String get saveMyPlanAndSee => 'Salvar meu plano e ver assinatura';
+
+  @override
+  String get skipQuestion => 'Pular pergunta';
+
+  @override
+  String get breathingForYourFirstBreak => 'Respiração para a primeira pausa';
+
+  @override
+  String get pathsForYourFirstBreak => 'Caminhos para a primeira pausa';
+
+  @override
+  String get openTheGuidedBreakIn => 'Abra a pausa guiada em Hoje. Se preferir mudar de foco, os puzzles ficam no mesmo lugar.';
+
+  @override
+  String get openPathsInTodayYou => 'Abra Caminhos em Hoje. Você pode jogar novos desafios quando quiser.';
+
+  @override
+  String get missionsThatEarnAccessories => 'Missões que viram acessórios';
+
+  @override
+  String get earnCoinsFromPuzzlesAnd => 'Ganhe moedas com puzzles e pausas. Escolha novas peças para o seu pinguim.';
+
+  @override
+  String get fullAccess => 'Acesso completo';
+
+  @override
+  String get planCurrentlyUnavailable => 'Plano indisponível no momento';
+
+  @override
+  String get theStoreHasNotConfirmed => 'A loja ainda não confirmou acesso ativo. Aguarde a confirmação ou tente restaurar suas compras.';
+
+  @override
+  String get purchaseCanceledNothingChanged => 'Compra cancelada. Nenhuma alteração foi feita.';
+
+  @override
+  String get couldNotCompleteThePurchase => 'Não foi possível concluir a compra. Tente novamente.';
+
+  @override
+  String startArg(Object arg1) {
+    return 'Começar $arg1';
+  }
+
+  @override
+  String get subscribe => 'Assinar';
+
+  @override
+  String get subscriptionsUnavailable => 'Assinaturas indisponíveis';
+
+  @override
+  String get yourSubscriptionRenewsAutomaticallyCancel => 'A assinatura será renovada automaticamente. Cancele quando quiser nos ajustes da loja.';
+
+  @override
+  String get privacy => 'Privacidade';
+
+  @override
+  String get termsOfUse => 'Termos de uso';
+
+  @override
+  String get couldNotLoadPlansTry => 'Não foi possível carregar os planos. Tentar novamente';
+
+  @override
+  String get settings => 'Configurações';
+
+  @override
+  String get shopAndWardrobe => 'Loja e guarda-roupa';
+
+  @override
+  String get myJourney => 'Minha jornada';
+
+  @override
+  String get monthlyRecaps => 'Retrospectivas';
+
+  @override
+  String get yourMonthOneStepAt => 'Seu mês, um passo de cada vez';
+
+  @override
+  String get yourHabitsDays => 'SEU RITMO · 7 DIAS';
+
+  @override
+  String get howWeCalculateYourHabits => 'Como seu ritmo é calculado';
+
+  @override
+  String get aLookAtYourJourney => 'Uma leitura da sua jornada';
+
+  @override
+  String get weUseTheLastFull => 'Usamos os últimos 7 dias completos, sem incluir hoje. No modo reduzir, 70% considera o avanço da estimativa inicial até a meta do dia; 30%, os dias dentro da meta. No modo parar, 70% considera o tempo registrado sem vape; 30%, os dias completos da sequência.\n\nSão necessários 3 dias com dados. Dias desconhecidos não viram zero. As fases refletem o ritmo recente e podem mudar; não apagam conquistas. Não é uma avaliação de saúde.';
+
+  @override
+  String get gotIt => 'Entendi';
+
+  @override
+  String get eachDayHelpsRevealYour => 'Cada dia ajuda a revelar seu ritmo.';
+
+  @override
+  String get oneStepAtATime => 'Um passo de cada vez. Continue no seu ritmo.';
+
+  @override
+  String get yourJourneyContinuesOneDay => 'Seu caminho continua. Um dia de cada vez.';
+
+  @override
+  String recentHabitsArg(Object arg1) {
+    return 'Ritmo recente: $arg1';
+  }
+
+  @override
+  String get waitingForThreeFullDays => 'Aguardando três dias completos com dados';
+
+  @override
+  String argOfDaysWithData(Object arg1, Object arg2) {
+    return '$arg1 de 7 dias com dados$arg2';
+  }
+
+  @override
+  String argOfDaysToReveal(Object arg1) {
+    return '$arg1 de 3 dias para revelar seu ritmo';
+  }
+
+  @override
+  String get waitAMomentAndTry => 'Aguarde um instante e tente novamente.';
+
+  @override
+  String get logged => 'Registrado';
+
+  @override
+  String get couldNotLogThisEntry => 'Não foi possível registrar. Tente novamente.';
+
+  @override
+  String get logPuff => 'Registrar puff';
+
+  @override
+  String get logAPuffNow => 'Registrar um puff agora?';
+
+  @override
+  String get thisEntryWillBeAdded => 'O registro entra na sua jornada de hoje.';
+
+  @override
+  String get yourMonthIsUnderway => 'Seu mês está acontecendo';
+
+  @override
+  String get yourFirstRecapAppearsAt => 'Sua primeira retrospectiva aparece quando um mês com registros terminar.';
+
+  @override
+  String get reviewMyMonth => 'Rever meu mês';
+
+  @override
+  String yourArgOnDesvape(Object arg1) {
+    return 'Seu $arg1 no DesVape';
+  }
+
+  @override
+  String get oneStepAtATime375 => 'Um passo\nde cada vez';
+
+  @override
+  String get aStoryToldThroughYour => 'Uma história feita com seus registros.';
+
+  @override
+  String get puffsLogged => 'Puffs registrados';
+
+  @override
+  String argArgDaysWithoutData(Object arg1, Object arg2) {
+    return '$arg1 $arg2. Dias sem dados não contam como zero.';
+  }
+
+  @override
+  String get loggedDailyAverage => 'Média diária registrada';
+
+  @override
+  String get comparedWithThePreviousMonth => 'Em relação ao mês anterior, com todos os dias registrados nos dois meses.';
+
+  @override
+  String get breaksYouConfirmed => 'Pausas que você confirmou.';
+
+  @override
+  String get bestStreakThisMonth => 'Melhor sequência no mês';
+
+  @override
+  String timeWithinThisMonthAll(Object arg1) {
+    return 'Tempo dentro deste mês. Acumulado: $arg1.';
+  }
+
+  @override
+  String get consistencyThisMonth => 'Consistência no mês';
+
+  @override
+  String get yourLongestStreakOfLogged => 'Sua maior sequência de dias registrados dentro da meta.';
+
+  @override
+  String get timeWithTheMostEntries => 'Período com mais registros';
+
+  @override
+  String get aTimeToNoticeWithout => 'Um horário para observar com cuidado, sem cobrança.';
+
+  @override
+  String argStartsHere(Object arg1) {
+    return '$arg1 começa daqui.';
+  }
+
+  @override
+  String get oneStepAtATime394 => 'Um passo\nde cada vez.';
+
+  @override
+  String get whatYouWentThroughIs => 'O que você viveu faz parte da sua jornada.';
+
+  @override
+  String get shareMyMonth => 'Compartilhar meu mês';
+
+  @override
+  String get previewSocialSharingIsNot => 'Prévia • envio para redes sociais ainda não disponível';
+
+  @override
+  String myArg(Object arg1) {
+    return 'Meu $arg1';
+  }
+
+  @override
+  String argMyBestStreak(Object arg1) {
+    return '$arg1\nMinha melhor sequência';
+  }
+
+  @override
+  String argArgOfConsistency(Object arg1, Object arg2) {
+    return '$arg1 $arg2 de consistência';
+  }
+
+  @override
+  String get oneStepAtATime401 => 'Um passo de cada vez.';
+
+  @override
+  String get off => 'Desligadas';
+
+  @override
+  String argPerDay(Object arg1) {
+    return '$arg1 por dia';
+  }
+
+  @override
+  String get remindersAtAmPmAnd => 'Lembretes às 9h, 15h e/ou 20h, conforme a frequência. Sem cobrança.';
+
+  @override
+  String get notificationsWereNotAuthorizedYou => 'As notificações não foram autorizadas. Você pode permitir nos Ajustes do sistema.';
+
+  @override
+  String get openSettingsDesvapeNotifications => 'Abra Ajustes → DesVape → Notificações.';
+
+  @override
+  String get openSettings => 'Abrir Ajustes';
+
+  @override
+  String get account => 'Conta';
+
+  @override
+  String signInMethodArg(Object arg1) {
+    return 'Acesso: $arg1';
+  }
+
+  @override
+  String get changePassword => 'Alterar senha';
+
+  @override
+  String get weSentYouALink => 'Enviamos um link para definir uma nova senha.';
+
+  @override
+  String get couldNotSend => 'Não foi possível enviar';
+
+  @override
+  String get notifications => 'Notificações';
+
+  @override
+  String get mascotAndExperience => 'Mascote e experiência';
+
+  @override
+  String get subscription => 'Assinatura';
+
+  @override
+  String get desvapeAccessActive => 'DesVape • acesso ativo';
+
+  @override
+  String get subscriptionNotYetVerified => 'Assinatura ainda não verificada';
+
+  @override
+  String get seePlans => 'Ver planos';
+
+  @override
+  String get yourSubscriptionIsActive => 'Sua assinatura está ativa.';
+
+  @override
+  String get noActiveSubscriptionWasFound => 'Nenhuma assinatura ativa foi encontrada para esta conta.';
+
+  @override
+  String get couldNotVerifyYourPurchases => 'Não foi possível verificar suas compras. Confira sua conexão e tente novamente. Nenhuma compra foi alterada.';
+
+  @override
+  String get manageSubscriptionInTheStore => 'Gerenciar assinatura na loja';
+
+  @override
+  String get privacyAndData => 'Privacidade e dados';
+
+  @override
+  String get whereIsMyDataStored => 'Onde meus dados ficam?';
+
+  @override
+  String get yourData => 'Seus dados';
+
+  @override
+  String get yourJourneyIsKeptSeparate => 'Sua jornada fica separada por conta. Se ativar a sincronização, metas, gastos estimados, consumo e horários, abstinência, atividades, resultados, aparência, avatar e som são guardados no Supabase. Motivos, gatilhos e intensidades ficam neste aparelho. O Supabase gerencia e-mail, sessão, nome e foto privada.';
+
+  @override
+  String get privacyPolicy => 'Política de privacidade';
+
+  @override
+  String get exportData => 'Exportar dados';
+
+  @override
+  String get comingInAFutureUpdate => 'Disponível em uma próxima etapa';
+
+  @override
+  String get about => 'Sobre';
+
+  @override
+  String get support => 'Suporte';
+
+  @override
+  String get language => 'Idioma';
+
+  @override
+  String get alcohol => 'Álcool';
+
+  @override
+  String coinCount(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString moedas',
+      one: '1 moeda',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String participantCount(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString participantes',
+      one: '1 participante',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String penguinAlias(String code) {
+    return 'Pinguim $code';
+  }
+
+  @override
+  String get progressFirstSteps => 'Primeiros passos';
+
+  @override
+  String get progressFindingPace => 'Encontrando ritmo';
+
+  @override
+  String get progressConsistency => 'Ganhando constância';
+
+  @override
+  String get progressSteady => 'Ritmo firme';
+
+  @override
+  String get progressGettingStarted => 'Sua jornada está começando';
+
+  @override
+  String progressNextStage(String stage) {
+    return ' · Próximo: $stage';
+  }
+
+  @override
+  String get billingMonth => 'mês';
+
+  @override
+  String get billingThreeMonths => '3 meses';
+
+  @override
+  String freeWeeks(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString semanas grátis',
+      one: '1 semana grátis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String freeMonths(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString meses grátis',
+      one: '1 mês grátis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String freeYears(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString anos grátis',
+      one: '1 ano grátis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recapDayCount(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString dias com registro',
+      one: '1 dia com registro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recapConsistency(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString dias de consistência',
+      one: '1 dia de consistência',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderChannel => 'Lembretes de pausa';
+
+  @override
+  String get reminderMorning1 => 'Um novo dia, no seu ritmo. Qual será sua primeira pausa?';
+
+  @override
+  String get reminderMorning2 => 'Seu motivo continua com você. Reserve um instante para lembrá-lo.';
+
+  @override
+  String get reminderMorning3 => 'Que tal começar com uma pausa antes do próximo puff?';
+
+  @override
+  String get reminderMorning4 => 'Não precisa resolver o dia inteiro. Cuide do próximo passo.';
+
+  @override
+  String get reminderMorning5 => 'Deixe uma atividade à mão para quando a vontade aparecer.';
+
+  @override
+  String get reminderAfternoon1 => 'Uma pausa cabe no meio do dia. Quer respirar por um minuto?';
+
+  @override
+  String get reminderAfternoon2 => 'Se a vontade chegou, uma atividade curta pode ocupar sua atenção.';
+
+  @override
+  String get reminderAfternoon3 => 'Como está sua tarde? Registre seu ritmo, sem cobrança.';
+
+  @override
+  String get reminderAfternoon4 => 'Seu próximo passo pode ser pequeno. Escolha o que ajuda agora.';
+
+  @override
+  String get reminderAfternoon5 => 'Quer mudar o foco? Há uma partida curta esperando por você.';
+
+  @override
+  String get reminderEvening1 => 'Antes de encerrar o dia, reconheça uma pausa que fez diferença.';
+
+  @override
+  String get reminderEvening2 => 'Se hoje foi difícil, seu caminho continua. Um passo de cada vez.';
+
+  @override
+  String get reminderEvening3 => 'A vontade apareceu? Você pode abrir seus motivos e fazer uma pausa.';
+
+  @override
+  String get reminderEvening4 => 'Reserve um momento tranquilo para olhar seu progresso de hoje.';
+
+  @override
+  String get reminderEvening5 => 'Não precisa fazer tudo agora. Escolha uma pequena pausa para esta noite.';
+
+  @override
+  String get accessoryPinkBeanie => 'Gorro rosa';
+
+  @override
+  String get accessorySunglasses => 'Óculos escuros';
+
+  @override
+  String get accessoryScarf => 'Cachecol';
+
+  @override
+  String get accessoryLilacBeanie => 'Gorro lilás';
+
+  @override
+  String get accessoryBlueCap => 'Boné azul';
+
+  @override
+  String get accessoryDuckHat => 'Chapéu de patinho';
+
+  @override
+  String get accessoryPinkBow => 'Laço rosa';
+
+  @override
+  String get accessoryGoldCrown => 'Coroa dourada';
+
+  @override
+  String get accessoryHeartGlasses => 'Óculos de coração';
+
+  @override
+  String get accessoryRoundGlasses => 'Óculos redondos';
+
+  @override
+  String get accessoryPinkScarf => 'Cachecol rosa';
+
+  @override
+  String get accessoryLilacScarf => 'Cachecol lilás';
+
+  @override
+  String get accessoryBowTie => 'Gravata borboleta';
+
+  @override
+  String get accessoryHeartNecklace => 'Colar de coração';
+
+  @override
+  String get accessoryRainbowScarf => 'Cachecol arco-íris';
+
+  @override
+  String get accessoryMirroredGlasses => 'Óculos esportivos espelhados estilo Juliet';
+
+  @override
+  String get accessorySportGlasses => 'Óculos esportivos';
+
+  @override
+  String get accessoryGoldChain => 'Corrente dourada';
+
+  @override
+  String get accessorySilverChain => 'Corrente prateada';
+
+  @override
+  String get accessoryBlackFlatCap => 'Boné preto de aba reta';
+
+  @override
+  String get accessoryRedBackwardCap => 'Boné vermelho para trás';
+
+  @override
+  String get accessoryBrazilBucketHat => 'Chapéu bucket verde e amarelo';
+
+  @override
+  String get accessoryBlackBeanie => 'Gorro preto';
+
+  @override
+  String get accessoryDarkPlaidScarf => 'Cachecol xadrez escuro';
+
+  @override
+  String get accessorySantaHat => 'Gorro de Papai Noel';
+
+  @override
+  String get accessoryReindeerAntlers => 'Chifres de rena';
+
+  @override
+  String get accessorySantaBeard => 'Barba de Papai Noel';
+
+  @override
+  String recapRecordedSummary(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString dias com registro',
+      one: '1 dia com registro',
+    );
+    return '$_temp0. Dias sem dados não contam como zero.';
+  }
+
+  @override
+  String missionProgress(int steps, int target) {
+    final intl.NumberFormat stepsNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String stepsString = stepsNumberFormat.format(steps);
+    final intl.NumberFormat targetNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String targetString = targetNumberFormat.format(target);
+
+    return '$stepsString de $targetString';
+  }
+
+  @override
+  String get recapLower => 'menor';
+
+  @override
+  String get recapHigher => 'maior';
+
+  @override
+  String get authenticatedAccount => 'conta autenticada';
+
+  @override
+  String addedCoins(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString moedas',
+      one: '1 moeda',
+    );
+    return '+$_temp0';
+  }
+
+  @override
+  String previewPuffCount(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString puffs',
+      one: '1 puff',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get signInSeparator => 'ou';
 }

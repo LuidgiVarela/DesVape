@@ -73,7 +73,7 @@ class _ParticipantProfileState extends State<_ParticipantProfile>
       }
       setState(() => _profile = data);
     } catch (error) {
-      if (mounted) setState(() => _error = _message(error));
+      if (mounted) setState(() => _error = _message(error, context.l10n));
     } finally {
       _checking = false;
     }
@@ -84,9 +84,9 @@ class _ParticipantProfileState extends State<_ParticipantProfile>
     if (reason == null) {
       final yes = await _confirm(
         context,
-        'Bloquear participante?',
-        'Vocês deixarão de ver os perfis um do outro e de aparecer nos respectivos rankings.',
-        'Bloquear',
+        context.l10n.blockParticipant,
+        context.l10n.neitherOfYouWillSee,
+        context.l10n.block,
       );
       if (!mounted || !yes) return;
     }
@@ -102,14 +102,14 @@ class _ParticipantProfileState extends State<_ParticipantProfile>
         SnackBar(
           content: Text(
             reason == null
-                ? 'Participante bloqueado.'
-                : 'Denúncia enviada para análise.',
+                ? context.l10n.participantBlocked
+                : context.l10n.reportSentForReview,
           ),
         ),
       );
       if (reason == null) widget.onClose();
     } catch (error) {
-      if (mounted) setState(() => _error = _message(error));
+      if (mounted) setState(() => _error = _message(error, context.l10n));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -128,7 +128,7 @@ class _ParticipantProfileState extends State<_ParticipantProfile>
               _error!,
               action: OutlinedButton(
                 onPressed: widget.onClose,
-                child: const Text('Voltar à comunidade'),
+                child: Text(context.l10n.backToTheCommunity),
               ),
             )
           : AppPage(
@@ -139,7 +139,7 @@ class _ParticipantProfileState extends State<_ParticipantProfile>
                     const SizedBox(width: 4),
                     Expanded(
                       child: Text(
-                        'Perfil público',
+                        context.l10n.publicProfile,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                     ),
@@ -149,7 +149,14 @@ class _ParticipantProfileState extends State<_ParticipantProfile>
                 if (data == null)
                   const _ProfileLoading()
                 else ...[
-                  _Identity(name: data.nickname, photo: _photo),
+                  _Identity(
+                    name: communityName(
+                      context.l10n,
+                      widget.person.handle,
+                      data.nickname,
+                    ),
+                    photo: _photo,
+                  ),
                   const SizedBox(height: 20),
                   _MascotStage(equipment: data.equipment),
                   const SizedBox(height: 16),
@@ -166,32 +173,32 @@ class _ParticipantProfileState extends State<_ParticipantProfile>
                       children: [
                         PopupMenuButton<String>(
                           enabled: !_busy,
-                          tooltip: 'Denunciar participante',
+                          tooltip: context.l10n.reportParticipant,
                           onSelected: (reason) => _moderate(reason: reason),
                           itemBuilder: (_) => [
                             PopupMenuItem(
                               value: 'identity',
-                              child: Text('Identidade falsa'),
+                              child: Text(context.l10n.impersonation),
                             ),
                             PopupMenuItem(
                               value: 'name',
-                              child: Text('Nome inadequado'),
+                              child: Text(context.l10n.inappropriateName),
                             ),
                             if (_photo != null)
-                              const PopupMenuItem(
+                              PopupMenuItem(
                                 value: 'photo',
-                                child: Text('Foto inadequada'),
+                                child: Text(context.l10n.inappropriatePhoto),
                               ),
                             PopupMenuItem(
                               value: 'minor',
-                              child: Text('Possível menor de idade'),
+                              child: Text(context.l10n.possiblyUnderage),
                             ),
                             PopupMenuItem(
                               value: 'spam',
-                              child: Text('Spam ou abuso'),
+                              child: Text(context.l10n.spamOrAbuse),
                             ),
                           ],
-                          child: const Padding(
+                          child: Padding(
                             padding: EdgeInsets.symmetric(
                               horizontal: 12,
                               vertical: 14,
@@ -201,7 +208,7 @@ class _ParticipantProfileState extends State<_ParticipantProfile>
                               children: [
                                 Icon(Icons.flag_outlined, size: 18),
                                 SizedBox(width: 8),
-                                Text('Denunciar'),
+                                Text(context.l10n.report),
                               ],
                             ),
                           ),
@@ -209,7 +216,7 @@ class _ParticipantProfileState extends State<_ParticipantProfile>
                         TextButton.icon(
                           onPressed: _busy ? null : () => _moderate(),
                           icon: const Icon(Icons.block_rounded, size: 18),
-                          label: const Text('Bloquear'),
+                          label: Text(context.l10n.block),
                         ),
                       ],
                     ),
@@ -248,7 +255,7 @@ class _Identity extends StatelessWidget {
                   )
                 : Semantics(
                     image: true,
-                    label: 'Foto do participante',
+                    label: context.l10n.participantSPhoto,
                     child: RawImage(image: photo, fit: BoxFit.cover),
                   ),
           ),
@@ -261,7 +268,7 @@ class _Identity extends StatelessWidget {
               Text(name, style: theme.textTheme.headlineSmall),
               const SizedBox(height: 4),
               Text(
-                'Membro da comunidade',
+                context.l10n.communityMember,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colors.onSurfaceVariant,
                 ),
@@ -292,10 +299,10 @@ class _MascotStage extends StatelessWidget {
     ),
     child: Column(
       children: [
-        const Padding(
+        Padding(
           padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
           child: Text(
-            'Pinguim companheiro',
+            context.l10n.penguinCompanion,
             style: TextStyle(
               color: AppColors.onHero,
               fontWeight: FontWeight.w600,
@@ -321,11 +328,11 @@ class _ProfileLoading extends StatelessWidget {
   const _ProfileLoading();
 
   @override
-  Widget build(BuildContext context) => const Column(
+  Widget build(BuildContext context) => Column(
     children: [
       _MascotStage(),
       SizedBox(height: 18),
-      LinearProgressIndicator(semanticsLabel: 'Carregando perfil'),
+      LinearProgressIndicator(semanticsLabel: context.l10n.loadingProfile),
     ],
   );
 }
@@ -345,16 +352,20 @@ class _ProfileStats extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final stats = [
-      (Icons.bolt_rounded, '${person.xp}', weekly ? 'XP semanal' : 'XP total'),
+      (
+        Icons.bolt_rounded,
+        '${person.xp}',
+        weekly ? context.l10n.weeklyXp : context.l10n.totalXp,
+      ),
       (
         Icons.emoji_events_outlined,
         '${person.position}º',
-        weekly ? 'Na semana' : 'No geral',
+        weekly ? context.l10n.thisWeek : context.l10n.allTime112,
       ),
       (
         Icons.checkroom_outlined,
         '$equipped',
-        equipped == 1 ? 'Peça equipada' : 'Peças equipadas',
+        equipped == 1 ? context.l10n.equippedItem : context.l10n.equippedItems,
       ),
     ];
     return LayoutBuilder(

@@ -1,3 +1,5 @@
+import '../../../core/l10n/localized_context.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -32,7 +34,7 @@ class ProfilePage extends StatelessWidget {
               ),
               IconButton(
                 key: const Key('openSettings'),
-                tooltip: 'Configurações',
+                tooltip: context.l10n.settings,
                 onPressed: () => context.push('/configuracoes'),
                 icon: const Icon(Icons.settings_outlined),
               ),
@@ -49,8 +51,8 @@ class ProfilePage extends StatelessWidget {
               child: ListTile(
                 key: const Key('openMascotShop'),
                 leading: const Icon(Icons.checkroom_outlined),
-                title: const Text('Meu pinguim'),
-                subtitle: const Text('Loja e guarda-roupa'),
+                title: Text(context.l10n.myPenguin),
+                subtitle: Text(context.l10n.shopAndWardrobe),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => context.push('/perfil/pinguim'),
               ),
@@ -84,7 +86,7 @@ class ProfilePage extends StatelessWidget {
             ),
           ),
           MetricCard(
-            title: 'Minha jornada',
+            title: context.l10n.myJourney,
             child: Column(
               children: [
                 ListTile(
@@ -98,8 +100,8 @@ class ProfilePage extends StatelessWidget {
                   key: const Key('openRecaps'),
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.auto_stories_outlined),
-                  title: const Text('Retrospectivas'),
-                  subtitle: const Text('Seu mês, um passo de cada vez'),
+                  title: Text(context.l10n.monthlyRecaps),
+                  subtitle: Text(context.l10n.yourMonthOneStepAt),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => context.push('/retrospectivas'),
                 ),

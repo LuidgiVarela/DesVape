@@ -1,3 +1,4 @@
+import 'package:desvape/core/l10n/generated/app_localizations.dart';
 import 'package:desvape/core/design/app_theme.dart';
 import 'package:desvape/features/progress/domain/journey_evolution.dart';
 import 'package:desvape/features/progress/presentation/journey_evolution_card.dart';
@@ -16,6 +17,9 @@ void main() {
           addTearDown(tester.view.resetDevicePixelRatio);
           await tester.pumpWidget(
             MaterialApp(
+              locale: const Locale('pt', 'BR'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
               theme: dark ? AppTheme.dark() : AppTheme.light(),
               home: MediaQuery(
                 data: const MediaQueryData(

@@ -1,3 +1,7 @@
+import '../../../core/l10n/catalog_labels.dart';
+import '../../../core/l10n/generated/app_localizations.dart';
+import '../../../core/l10n/localized_context.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -49,13 +53,13 @@ class MascotShopPage extends ConsumerWidget {
     // Reset the draft and any in-flight UI feedback when the account changes.
     final repository = ref.watch(gamificationRepositoryProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Meu pinguim')),
+      appBar: AppBar(title: Text(context.l10n.myPenguin)),
       body: repository == null
-          ? const Center(
+          ? Center(
               child: Padding(
                 padding: EdgeInsets.all(AppSpacing.lg),
                 child: Text(
-                  'Entre na sua conta para acessar a loja e o guarda-roupa.',
+                  context.l10n.signInToOpenThe,
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -65,11 +69,11 @@ class MascotShopPage extends ConsumerWidget {
   }
 }
 
-const _categories = {
-  'head': 'Cabeça',
-  'face': 'Rosto',
-  'neck': 'Pescoço',
-  'beard': 'Barba',
+Map<String, String> _categoryLabels(AppLocalizations s) => {
+  'head': s.head,
+  'face': s.face,
+  'neck': s.neck,
+  'beard': s.beard,
 };
 
 enum _Section { shop, wardrobe }
@@ -135,11 +139,12 @@ class _ShopState extends ConsumerState<_Shop> {
     final repository = ref.read(gamificationRepositoryProvider);
     final confirmed = await showAppSheet(
       context,
-      title: 'Comprar ${item.name}?',
-      body:
-          'Serão usadas ${item.price} moedas. A peça ficará no seu guarda-roupa.',
-      confirmLabel: 'Confirmar compra',
-      closeLabel: 'Cancelar',
+      title: context.l10n.buyArg(
+        accessoryLabel(context.l10n, item.id, item.name),
+      ),
+      body: context.l10n.thisCostsArgCoinsThe(item.price),
+      confirmLabel: context.l10n.confirmPurchase,
+      closeLabel: context.l10n.cancelButton,
     );
     if (!mounted ||
         repository != ref.read(gamificationRepositoryProvider) ||
@@ -149,7 +154,7 @@ class _ShopState extends ConsumerState<_Shop> {
     }
     await _submit(
       PurchaseRequest(item.id, item.price),
-      'Peça adicionada ao guarda-roupa.',
+      context.l10n.itemAddedToYourWardrobe,
     );
   }
 
@@ -174,10 +179,10 @@ class _ShopState extends ConsumerState<_Shop> {
       });
       _snack(message);
     } on GamificationException catch (error) {
-      if (mounted) _snack(_mutationError(error));
+      if (mounted) _snack(_mutationError(error, context.l10n));
     } catch (_) {
       if (mounted) {
-        _snack('Não foi possível concluir. Atualize antes de tentar de novo.');
+        _snack(context.l10n.couldNotFinishRefreshBefore);
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -202,9 +207,10 @@ class _ShopState extends ConsumerState<_Shop> {
             .toList()
           ..sort((a, b) => a.price.compareTo(b.price));
     final categories = {for (final item in items) item.category};
+    final labels = _categoryLabels(context.l10n);
     final active = categories.contains(_category)
         ? _category
-        : _categories.keys.where(categories.contains).firstOrNull ??
+        : labels.keys.where(categories.contains).firstOrNull ??
               categories.firstOrNull;
     final visible = items.where((item) => item.category == active);
     final selected = visible.where((item) => item.id == _trialId).firstOrNull;
@@ -251,23 +257,25 @@ class _ShopState extends ConsumerState<_Shop> {
                                 selected.category,
                                 removing ? null : selected.id,
                               ),
-                              removing ? 'Peça removida.' : 'Peça equipada.',
+                              removing
+                                  ? context.l10n.itemRemoved
+                                  : context.l10n.itemEquipped,
                             );
                           },
                         ),
                 ),
                 const SizedBox(height: 12),
                 SegmentedButton<_Section>(
-                  segments: const [
+                  segments: [
                     ButtonSegment(
                       value: _Section.shop,
                       icon: Icon(Icons.storefront_outlined),
-                      label: Text('Loja'),
+                      label: Text(context.l10n.shop),
                     ),
                     ButtonSegment(
                       value: _Section.wardrobe,
                       icon: Icon(Icons.checkroom_outlined),
-                      label: Text('Guarda-roupa'),
+                      label: Text(context.l10n.wardrobe),
                     ),
                   ],
                   selected: {_section},
@@ -285,13 +293,13 @@ class _ShopState extends ConsumerState<_Shop> {
                       spacing: 6,
                       children: [
                         for (final slot in [
-                          ..._categories.keys,
-                          ...categories.difference(_categories.keys.toSet()),
+                          ...labels.keys,
+                          ...categories.difference(labels.keys.toSet()),
                         ])
                           if (categories.contains(slot))
                             ChoiceChip(
                               showCheckmark: false,
-                              label: Text(_categories[slot] ?? slot),
+                              label: Text(labels[slot] ?? slot),
                               selected: active == slot,
                               onSelected: (_) => setState(() {
                                 _category = slot;
@@ -302,23 +310,25 @@ class _ShopState extends ConsumerState<_Shop> {
                     ),
                   ),
                 if (_busy || (snapshot == null && issue == null))
-                  const LinearProgressIndicator(
-                    semanticsLabel: 'Atualizando acessórios',
+                  LinearProgressIndicator(
+                    semanticsLabel: context.l10n.refreshingAccessories,
                   ),
                 if (issue != null)
                   _Status(
                     message: switch (issue) {
-                      GamificationIssue.session => 'Sessão indisponível. Confira se sua conta está conectada.',
-                      GamificationIssue.unavailable => 'Conexão indisponível. Atualize para comprar ou equipar.',
-                      _ => 'Não foi possível atualizar suas peças.',
+                      GamificationIssue.session =>
+                        context.l10n.sessionUnavailableCheckThatYou,
+                      GamificationIssue.unavailable =>
+                        context.l10n.connectionUnavailableRefreshToBuy,
+                      _ => context.l10n.couldNotRefreshYourItems,
                     },
                     retry: _busy ? null : _refresh,
                   ),
                 if (snapshot != null && items.isEmpty && issue == null)
                   _Status(
                     message: _section == _Section.shop
-                        ? 'A loja ainda está sem acessórios.'
-                        : 'Seu guarda-roupa está vazio. Experimente uma peça na loja.',
+                        ? context.l10n.theShopHasNoAccessories
+                        : context.l10n.yourWardrobeIsEmptyTry,
                   ),
                 LayoutBuilder(
                   builder: (context, constraints) {
@@ -357,19 +367,19 @@ class _ShopState extends ConsumerState<_Shop> {
   }
 }
 
-String _mutationError(GamificationException error) => switch (error.code) {
-  'insufficient_balance' => 'Saldo insuficiente para esta peça.',
-  'price_changed' => 'O preço mudou. Confira o valor atualizado.',
-  'item_unavailable' => 'Esta peça saiu da loja.',
-  'already_owned' => 'Esta peça já está no seu guarda-roupa.',
-  'equipment_unchanged' => 'Seu pinguim já está com essa combinação.',
-  _ => switch (error.issue) {
-    GamificationIssue.session => 'Sua sessão mudou. Confira sua conta.',
-    GamificationIssue.unavailable =>
-      'Sem conexão para confirmar. Atualize para verificar.',
-    _ => 'Não foi possível concluir. Atualize e tente novamente.',
-  },
-};
+String _mutationError(GamificationException error, AppLocalizations s) =>
+    switch (error.code) {
+      'insufficient_balance' => s.youDoNotHaveEnough,
+      'price_changed' => s.thePriceChangedCheckThe,
+      'item_unavailable' => s.thisItemIsNoLonger,
+      'already_owned' => s.thisItemIsAlreadyIn,
+      'equipment_unchanged' => s.yourPenguinIsAlreadyWearing,
+      _ => switch (error.issue) {
+        GamificationIssue.session => s.yourSessionChangedCheckYour,
+        GamificationIssue.unavailable => s.noConnectionToConfirmRefresh,
+        _ => s.couldNotFinishRefreshAnd,
+      },
+    };
 
 class _Stage extends StatelessWidget {
   const _Stage({
@@ -443,8 +453,8 @@ class _Stage extends StatelessWidget {
                       Text(
                         balance?.toString() ?? '—',
                         semanticsLabel: balance == null
-                            ? 'Saldo indisponível'
-                            : '$balance moedas',
+                            ? context.l10n.balanceUnavailable
+                            : context.l10n.coinCount(balance!),
                         style: const TextStyle(
                           color: AppColors.lime,
                           fontWeight: FontWeight.bold,
@@ -458,10 +468,10 @@ class _Stage extends StatelessWidget {
           ],
         ),
         selection ??
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(12, 0, 12, 14),
               child: Text(
-                'Toque em uma peça para experimentar',
+                context.l10n.tapAnItemToTry,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppColors.onHero),
               ),
@@ -493,12 +503,14 @@ class _Selection extends StatelessWidget {
     final shortfall = item.price - balance;
     final supported = _canRender(item);
     final subtitle = switch ((equipped, owned, supported)) {
-      (true, _, _) => 'Equipado',
-      (_, _, false) => 'Atualize o aplicativo',
-      (_, true, _) => 'No guarda-roupa',
+      (true, _, _) => context.l10n.equipped,
+      (_, _, false) => context.l10n.updateTheApp,
+      (_, true, _) => context.l10n.inWardrobe,
       _ when shortfall > 0 =>
-        shortfall == 1 ? 'Falta 1 moeda' : 'Faltam $shortfall moedas',
-      _ => '${item.price} moedas',
+        shortfall == 1
+            ? context.l10n.coinShort
+            : context.l10n.argCoinsShort(shortfall),
+      _ => context.l10n.coinCount(item.price),
     };
     final action = FilledButton(
       onPressed: !canWrite
@@ -514,7 +526,11 @@ class _Selection extends StatelessWidget {
         minimumSize: const Size(88, 48),
         padding: const EdgeInsets.symmetric(horizontal: 14),
       ),
-      child: Text(owned ? (equipped ? 'Remover' : 'Equipar') : 'Comprar'),
+      child: Text(
+        owned
+            ? (equipped ? context.l10n.remove : context.l10n.equip)
+            : context.l10n.buy,
+      ),
     );
     final stacked =
         MediaQuery.textScalerOf(context).scale(14) > 18 ||
@@ -527,7 +543,7 @@ class _Selection extends StatelessWidget {
             children: [
               IconButton(
                 onPressed: clear,
-                tooltip: 'Fechar seleção',
+                tooltip: context.l10n.closeSelection,
                 icon: const Icon(Icons.close_rounded, color: AppColors.onHero),
               ),
               Expanded(
@@ -535,7 +551,7 @@ class _Selection extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      item.name,
+                      accessoryLabel(context.l10n, item.id, item.name),
                       style: const TextStyle(
                         color: AppColors.onHero,
                         fontSize: 15,
@@ -576,14 +592,14 @@ class _CosmeticCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final status = equipped
-        ? 'Equipado'
+        ? context.l10n.equipped
         : owned
-        ? 'Adquirido'
-        : '${item.price} moedas';
+        ? context.l10n.owned
+        : context.l10n.coinCount(item.price);
     return Semantics(
       button: true,
       selected: selected,
-      label: '${item.name}, $status',
+      label: '${accessoryLabel(context.l10n, item.id, item.name)}, $status',
       onTap: onTap,
       excludeSemantics: true,
       child: Material(
@@ -616,7 +632,7 @@ class _CosmeticCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  item.name,
+                  accessoryLabel(context.l10n, item.id, item.name),
                   textAlign: TextAlign.center,
                   style: theme.textTheme.labelMedium?.copyWith(
                     fontWeight: FontWeight.bold,
@@ -650,7 +666,7 @@ class _Status extends StatelessWidget {
       children: [
         Text(message, textAlign: TextAlign.center),
         if (retry != null)
-          TextButton(onPressed: retry, child: const Text('Atualizar')),
+          TextButton(onPressed: retry, child: Text(context.l10n.refresh)),
       ],
     ),
   );

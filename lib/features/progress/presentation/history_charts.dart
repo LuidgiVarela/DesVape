@@ -56,7 +56,7 @@ class HistoryCharts extends StatelessWidget {
                 ? s.withinTarget
                 : s.aboveTarget)
           : null;
-      return '${dayText(dayKey(point.date))}: $value${state == null ? '' : ' · $state'}';
+      return '${dayText(dayKey(point.date), s.localeName)}: $value${state == null ? '' : ' · $state'}';
     }
 
     return Column(
@@ -166,7 +166,7 @@ class HistoryCharts extends StatelessWidget {
                                       child: Text(
                                         dayKey(point.date) == dayKey(now)
                                             ? s.todayTab
-                                            : DateFormat('E', 'pt_BR')
+                                            : DateFormat.E(s.localeName)
                                                   .format(point.date)
                                                   .replaceAll('.', ''),
                                         style: Theme.of(context)
@@ -226,7 +226,7 @@ class HistoryCharts extends StatelessWidget {
                         SizedBox(
                           width: 32,
                           child: Text(
-                            DateFormat('E', 'pt_BR')
+                            DateFormat.E(s.localeName)
                                 .format(DateTime(2026, 10, 12 + row))
                                 .replaceAll('.', ''),
                             style: Theme.of(context).textTheme.labelSmall,
@@ -307,7 +307,7 @@ class HistoryCharts extends StatelessWidget {
                   ),
                 const SizedBox(height: 10),
                 Text(
-                  '${dayText(dayKey(points.first.date))} — ${dayText(dayKey(points.last.date))}',
+                  '${dayText(dayKey(points.first.date), s.localeName)} — ${dayText(dayKey(points.last.date), s.localeName)}',
                   style: Theme.of(context).textTheme.labelMedium,
                 ),
                 const SizedBox(height: 8),

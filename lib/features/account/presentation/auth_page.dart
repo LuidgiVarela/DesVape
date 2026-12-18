@@ -1,3 +1,5 @@
+import '../../../core/l10n/localized_context.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -145,7 +147,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
         leading: IconButton(
           key: const Key('authBack'),
           tooltip: mode == AuthFormMode.password
-              ? 'Cancelar recuperação'
+              ? context.l10n.cancelPasswordRecovery
               : MaterialLocalizations.of(context).backButtonTooltip,
           icon: const BackButtonIcon(),
           onPressed: _busy

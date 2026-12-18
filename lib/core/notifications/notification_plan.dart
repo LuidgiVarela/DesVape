@@ -1,3 +1,5 @@
+import '../l10n/generated/app_localizations.dart';
+
 /// Preparation only: no permission request, persistence or scheduling side effects.
 enum NotificationFrequency { off, once, twice, threeTimes }
 
@@ -55,8 +57,36 @@ abstract final class NotificationPlan {
   };
 
   /// Deterministic rotation; no random rewards or escalating frequency.
-  static String message(NotificationPeriod period, int localDayIndex) {
-    final options = messages[period]!;
+  static String message(
+    NotificationPeriod period,
+    int localDayIndex, {
+    AppLocalizations? strings,
+  }) {
+    final options = strings == null
+        ? messages[period]!
+        : switch (period) {
+            NotificationPeriod.morning => [
+              strings.reminderMorning1,
+              strings.reminderMorning2,
+              strings.reminderMorning3,
+              strings.reminderMorning4,
+              strings.reminderMorning5,
+            ],
+            NotificationPeriod.afternoon => [
+              strings.reminderAfternoon1,
+              strings.reminderAfternoon2,
+              strings.reminderAfternoon3,
+              strings.reminderAfternoon4,
+              strings.reminderAfternoon5,
+            ],
+            NotificationPeriod.evening => [
+              strings.reminderEvening1,
+              strings.reminderEvening2,
+              strings.reminderEvening3,
+              strings.reminderEvening4,
+              strings.reminderEvening5,
+            ],
+          };
     return options[localDayIndex % options.length];
   }
 }

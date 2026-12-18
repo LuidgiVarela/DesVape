@@ -1,3 +1,5 @@
+import '../../../core/l10n/localized_context.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -21,19 +23,21 @@ class ContextInsightsCard extends ConsumerWidget {
             return const SizedBox.shrink();
           }
           return MetricCard(
-            title: 'Suas pausas e gatilhos',
+            title: context.l10n.yourBreaksAndTriggers,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (insight.enoughTriggers) ...[
-                  const Text('Seus gatilhos • últimos 7 dias'),
+                  Text(context.l10n.yourTriggersLastDays),
                   const SizedBox(height: 12),
                   for (final trigger in insight.top)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Row(
                         children: [
-                          Expanded(child: Text(triggerLabel(trigger))),
+                          Expanded(
+                            child: Text(triggerLabel(trigger, context.l10n)),
+                          ),
                           Text(
                             '${(100 * insight.counts[trigger]! / insight.tagged).round()}%',
                           ),
@@ -41,24 +45,29 @@ class ContextInsightsCard extends ConsumerWidget {
                       ),
                     ),
                   Text(
-                    'Dos ${insight.tagged} registros com gatilho informado.',
+                    context.l10n.outOfArgEntriesWith(insight.tagged),
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                   if (insight.dominant != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: Text(
-                        '${triggerLabel(insight.dominant!)} foi seu gatilho mais frequente nos últimos 7 dias.',
+                        context.l10n.argWasYourMostFrequent(
+                          triggerLabel(insight.dominant!, context.l10n),
+                        ),
                       ),
                     ),
                 ],
                 if (insight.enoughPauses) ...[
                   if (insight.enoughTriggers) const SizedBox(height: 16),
                   Text(
-                    'Em ${insight.improved} das últimas ${insight.recent.length} pausas, a vontade diminuiu.',
+                    context.l10n.yourCravingEasedInArg(
+                      insight.improved,
+                      insight.recent.length,
+                    ),
                   ),
                   Text(
-                    'Pausas com respostas antes e depois, nos últimos 30 dias.',
+                    context.l10n.breaksWithBeforeAndAfter,
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],

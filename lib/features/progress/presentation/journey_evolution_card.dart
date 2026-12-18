@@ -1,3 +1,5 @@
+import '../../../core/l10n/localized_context.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../shared/widgets/app_sheet.dart';
@@ -14,6 +16,14 @@ class JourneyEvolutionCard extends StatelessWidget {
     final ink = dark ? const Color(0xffedf5e9) : const Color(0xff173b39);
     final accent = dark ? const Color(0xffe0b778) : const Color(0xff936021);
     final s = evolution;
+    final l = context.l10n;
+    final stages = [
+      l.progressFirstSteps,
+      l.progressFindingPace,
+      l.progressConsistency,
+      l.progressSteady,
+    ];
+    final title = s.ready ? stages[s.stage] : l.progressGettingStarted;
     return Container(
       margin: const EdgeInsets.only(bottom: 24),
       padding: const EdgeInsets.all(24),
@@ -34,7 +44,7 @@ class JourneyEvolutionCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'SEU RITMO · 7 DIAS',
+                  context.l10n.yourHabitsDays,
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: ink,
                     letterSpacing: 1.5,
@@ -42,20 +52,20 @@ class JourneyEvolutionCard extends StatelessWidget {
                 ),
               ),
               IconButton(
-                tooltip: 'Como seu ritmo é calculado',
+                tooltip: context.l10n.howWeCalculateYourHabits,
                 icon: Icon(Icons.info_outline_rounded, size: 19, color: ink),
                 onPressed: () => showAppSheet(
                   context,
-                  title: 'Uma leitura da sua jornada',
-                  body: 'Usamos os últimos 7 dias completos, sem incluir hoje. No modo reduzir, 70% considera o avanço da estimativa inicial até a meta do dia; 30%, os dias dentro da meta. No modo parar, 70% considera o tempo registrado sem vape; 30%, os dias completos da sequência.\n\nSão necessários 3 dias com dados. Dias desconhecidos não viram zero. As fases refletem o ritmo recente e podem mudar; não apagam conquistas. Não é uma avaliação de saúde.',
-                  closeLabel: 'Entendi',
+                  title: context.l10n.aLookAtYourJourney,
+                  body: context.l10n.weUseTheLastFull,
+                  closeLabel: context.l10n.gotIt,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 8),
           Text(
-            s.title,
+            title,
             style: theme.textTheme.headlineSmall?.copyWith(
               color: ink,
               fontWeight: FontWeight.w700,
@@ -64,17 +74,17 @@ class JourneyEvolutionCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             !s.ready
-                ? 'Cada dia ajuda a revelar seu ritmo.'
+                ? context.l10n.eachDayHelpsRevealYour
                 : s.stage == 3
-                ? 'Um passo de cada vez. Continue no seu ritmo.'
-                : 'Seu caminho continua. Um dia de cada vez.',
+                ? context.l10n.oneStepAtATime
+                : context.l10n.yourJourneyContinuesOneDay,
             style: theme.textTheme.bodyMedium?.copyWith(color: ink),
           ),
           const SizedBox(height: 28),
           Semantics(
             label: s.ready
-                ? 'Ritmo recente: ${s.title}'
-                : 'Aguardando três dias completos com dados',
+                ? context.l10n.recentHabitsArg(title)
+                : context.l10n.waitingForThreeFullDays,
             child: TweenAnimationBuilder<double>(
               tween: Tween(begin: 0, end: s.ready ? s.value : 0),
               duration: MediaQuery.disableAnimationsOf(context)
@@ -115,8 +125,11 @@ class JourneyEvolutionCard extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             s.ready
-                ? '${s.observedDays} de 7 dias com dados${s.stage < 3 ? ' · Próximo: ${JourneyEvolution.names[s.stage + 1]}' : ''}'
-                : '${s.observedDays} de 3 dias para revelar seu ritmo',
+                ? context.l10n.argOfDaysWithData(
+                    s.observedDays,
+                    s.stage < 3 ? l.progressNextStage(stages[s.stage + 1]) : '',
+                  )
+                : context.l10n.argOfDaysToReveal(s.observedDays),
             style: theme.textTheme.labelMedium?.copyWith(color: ink),
           ),
         ],

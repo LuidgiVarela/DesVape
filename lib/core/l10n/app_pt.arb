@@ -178,7 +178,8 @@
   "@journeyNarrative": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -205,7 +206,8 @@
   "@memoryHidden": {
     "placeholders": {
       "position": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -213,10 +215,12 @@
   "@memoryVisible": {
     "placeholders": {
       "position": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "symbol": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -224,7 +228,8 @@
   "@memoryMatched": {
     "placeholders": {
       "symbol": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -232,7 +237,8 @@
   "@shortDays": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -402,14 +408,16 @@
   "@summaryPuffs": {
     "placeholders": {
       "value": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
   "@summaryTarget": {
     "placeholders": {
       "value": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -433,24 +441,28 @@
   "@onboardingStep": {
     "placeholders": {
       "step": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
   "@puffCounter": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "target": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
   "@remainingPuffs": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -471,34 +483,40 @@
   "@cravingsToday": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
   "@withinDays": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
   "@bestStreak": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
   "@durationLabel": {
     "placeholders": {
       "days": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "hours": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "minutes": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -519,17 +537,20 @@
   "@nextQuitMilestone": {
     "placeholders": {
       "days": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
   "@dayRecord": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "target": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -567,14 +588,16 @@
   "@quitDaysAward": {
     "placeholders": {
       "days": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
   "@secondsRemaining": {
     "placeholders": {
       "seconds": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -624,7 +647,8 @@
   "@trialPreview": {
     "placeholders": {
       "days": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -639,7 +663,8 @@
   "@trialFullAccess": {
     "placeholders": {
       "days": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -647,7 +672,8 @@
   "@startTrialDays": {
     "placeholders": {
       "days": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -679,7 +705,8 @@
   "@activityPhase": {
     "placeholders": {
       "current": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -687,10 +714,12 @@
   "@pathCell": {
     "placeholders": {
       "row": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "column": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -698,10 +727,12 @@
   "@gardenPairs": {
     "placeholders": {
       "found": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "total": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -731,5 +762,744 @@
   "objectBook": "Livro",
   "objectOchreBook": "Livro amarelo fechado",
   "objectWhiteCup": "Xícara branca",
-  "objectShell": "Concha"
+  "objectShell": "Concha",
+  "couldNotOpenThePage": "Não foi possível abrir a página. Verifique sua conexão e tente novamente.",
+  "finishSigningInInYour": "Conclua o acesso no navegador. Se fechou ou cancelou, volte às opções abaixo.",
+  "youCanceledSignInYou": "Você cancelou o acesso. Pode tentar novamente quando quiser.",
+  "couldNotOpenTheBrowser": "Não foi possível abrir o navegador. Tente novamente ou use e-mail.",
+  "thisSignInMethodIs": "Este método ainda não está configurado nesta versão. Continue com e-mail.",
+  "couldNotStartSignIn": "Não foi possível iniciar o acesso. Tente novamente ou use e-mail.",
+  "couldNotVerifyTheSign": "Não foi possível validar o retorno do login. Tente entrar novamente.",
+  "backToSignInOptions": "Voltar às opções de acesso",
+  "continueWithEmail": "Continuar com e-mail",
+  "alreadyHaveAnAccountSign": "Já tem uma conta? Entrar",
+  "continueWithoutAnAccountDevelopment": "Continuar sem conta • desenvolvimento",
+  "cancelPasswordRecovery": "Cancelar recuperação",
+  "deleteAccount": "Excluir conta",
+  "yourAccountProfilePhotoAnd": "Sua conta, perfil, foto e jornada sincronizada serão excluídos. A jornada, motivos e registros desta conta neste aparelho serão apagados. Isso não pode ser desfeito. Dados locais em outros aparelhos precisam ser apagados lá.",
+  "deletingYourAccountDoesNot": "Excluir a conta não cancela uma assinatura da loja. Cancele-a nos ajustes de assinaturas antes de continuar.",
+  "iUnderstandAndWantTo": "Entendo e quero excluir permanentemente",
+  "deleting": "Excluindo…",
+  "finishCleanupOnThisDevice": "Concluir limpeza neste aparelho",
+  "deletePermanently": "Excluir permanentemente",
+  "yourAccountWasDeletedFrom": "Sua conta foi excluída no servidor, mas falta concluir a limpeza deste aparelho ou encerrar a sessão. Toque em concluir para tentar novamente.",
+  "deletingAnAppleLinkedAccount": "A exclusão de contas Apple ainda depende da revogação da autorização no servidor. Nada foi excluído por esta solicitação.",
+  "deletionDidNotFinishYour": "A exclusão não foi concluída. Sua foto pode já ter sido removida, mas a conta e os registros locais foram preservados. Tente novamente.",
+  "couldNotConfirmDeletionWith": "Não foi possível confirmar a exclusão com esta sessão. Seus dados locais não foram apagados. Entre novamente ou procure o suporte.",
+  "couldNotConfirmDeletionYour": "Não foi possível confirmar a exclusão. Seus dados locais foram preservados. Verifique sua conexão e tente novamente.",
+  "continueWithApple": "Continuar com Apple",
+  "continueWithGoogle": "Continuar com Google",
+  "togetherAtOurOwnPace": "Juntos, cada um no seu ritmo.",
+  "beTheFirstToJoin": "Seja a primeira pessoa a participar.",
+  "confirmYourParticipation": "Confirme sua participação",
+  "joinIfYouWant": "Participe se quiser",
+  "yourProfileWillReappearAfter": "Seu perfil volta a aparecer após o aceite. Sua identificação e foto compartilhada serão mantidas.",
+  "otherParticipantsWillSeeYour": "Outros participantes verão seu pinguim, posição, XP semanal e geral e a identificação que você escolher.",
+  "eachCoinEarnedFromActivities": "Cada moeda ganha em atividades vale 1 XP. Compras não reduzem o XP. Consumo, abstinência e outros registros da jornada ficam privados.",
+  "useMyDisplayName": "Usar meu nome de exibição",
+  "whenThisIsOffYou": "Se desativado, você aparece como Pinguim e um código. Alterações no seu nome passam pelo filtro antes de aparecer.",
+  "showMyPhoto": "Mostrar minha foto",
+  "sendsACopyOfThis": "Envia uma cópia desta foto para revisão. Se aprovada, fica visível até você sair.",
+  "yourAvatarWillBeThe": "Seu avatar será o pinguim.",
+  "iAmOrOlder": "Tenho 18 anos ou mais.",
+  "iAgreeToShareThis": "Concordo em compartilhar esses dados com a comunidade.",
+  "communityRulesVersionArg": "Regras da comunidade · versão {arg1}",
+  "@communityRulesVersionArg": {
+    "placeholders": {
+      "arg1": {
+        "type": "Object"
+      }
+    }
+  },
+  "onlyUseANameAnd": "Use apenas nome e foto que você tenha direito de compartilhar. Respeite as outras pessoas. Não publique conteúdo ofensivo, discriminatório, sexual, violento ou ilegal, não divulgue dados de terceiros, não se passe por outra pessoa e não manipule o ranking. Fotos passam por revisão. Você pode denunciar ou bloquear perfis. A moderação pode remover fotos ou suspender a participação.",
+  "iHaveReadAndAccept": "Li e aceito as regras da comunidade.",
+  "confirming": "Confirmando…",
+  "confirmParticipation": "Confirmar participação",
+  "joinTheCommunity": "Participar da comunidade",
+  "leaveTheCommunity": "Sair da comunidade",
+  "youCanLeaveAtAny": "Você pode sair a qualquer momento. Seu perfil deixará de aparecer e suas moedas serão preservadas.",
+  "signInToJoinThe": "Entre na sua conta para participar da comunidade.",
+  "yourSessionHasExpiredSign": "Sua sessão expirou. Entre novamente.",
+  "tooManyAttemptsWaitA": "Muitas tentativas. Aguarde um pouco e tente novamente.",
+  "thisProfileIsNoLonger": "Este perfil não está mais disponível.",
+  "participationSuspended": "Participação suspensa.",
+  "acceptTheRulesToJoin": "Aceite as regras para participar da comunidade.",
+  "updateTheAppToRead": "Atualize o aplicativo para ler e aceitar as regras atuais.",
+  "yourDisplayNameCannotBe": "O nome do seu perfil não está disponível para uso na comunidade. Escolha a identificação gerada ou ajuste o nome no Perfil.",
+  "theCommunityIsCurrentlyUnavailable": "A comunidade está indisponível no momento.",
+  "leaveTheCommunity75": "Sair da comunidade?",
+  "yourProfileWillBeRemoved": "Seu perfil sai do ranking e a foto compartilhada é apagada. Suas moedas e seu XP continuam com você.",
+  "leave": "Sair",
+  "couldNotConfirmThatYou": "Saída não confirmada. {arg1}",
+  "@couldNotConfirmThatYou": {
+    "placeholders": {
+      "arg1": {
+        "type": "Object"
+      }
+    }
+  },
+  "yourParticipationWasSuspendedBy": "Participação suspensa pela moderação.",
+  "youAreNotAMember": "Você não participa da comunidade.",
+  "weekly82": "Semanal",
+  "allTime": "Geral",
+  "rankings": "Ranking",
+  "youGotHereFirstNew": "Você chegou primeiro. Novos participantes aparecerão aqui.",
+  "showMore": "Ver mais",
+  "yourRank": "Sua posição",
+  "resetsOnMondayAtUtc": "Reinicia na segunda-feira, às 00h UTC.",
+  "allXpEarnedSoFar": "Todo o XP acumulado. Compras não descontam XP.",
+  "blockParticipant": "Bloquear participante?",
+  "neitherOfYouWillSee": "Vocês deixarão de ver os perfis um do outro e de aparecer nos respectivos rankings.",
+  "block": "Bloquear",
+  "participantBlocked": "Participante bloqueado.",
+  "reportSentForReview": "Denúncia enviada para análise.",
+  "backToTheCommunity": "Voltar à comunidade",
+  "publicProfile": "Perfil público",
+  "reportParticipant": "Denunciar participante",
+  "impersonation": "Identidade falsa",
+  "inappropriateName": "Nome inadequado",
+  "inappropriatePhoto": "Foto inadequada",
+  "possiblyUnderage": "Possível menor de idade",
+  "spamOrAbuse": "Spam ou abuso",
+  "report": "Denunciar",
+  "participantSPhoto": "Foto do participante",
+  "communityMember": "Membro da comunidade",
+  "penguinCompanion": "Pinguim companheiro",
+  "loadingProfile": "Carregando perfil",
+  "weeklyXp": "XP semanal",
+  "totalXp": "XP total",
+  "thisWeek": "Na semana",
+  "allTime112": "No geral",
+  "equippedItem": "Peça equipada",
+  "equippedItems": "Peças equipadas",
+  "yourBreaksAndTriggers": "Suas pausas e gatilhos",
+  "yourTriggersLastDays": "Seus gatilhos • últimos 7 dias",
+  "outOfArgEntriesWith": "Dos {arg1} registros com gatilho informado.",
+  "@outOfArgEntriesWith": {
+    "placeholders": {
+      "arg1": {
+        "type": "Object"
+      }
+    }
+  },
+  "argWasYourMostFrequent": "{arg1} foi seu gatilho mais frequente nos últimos 7 dias.",
+  "@argWasYourMostFrequent": {
+    "placeholders": {
+      "arg1": {
+        "type": "Object"
+      }
+    }
+  },
+  "yourCravingEasedInArg": "Em {arg1} das últimas {arg2} pausas, a vontade diminuiu.",
+  "@yourCravingEasedInArg": {
+    "placeholders": {
+      "arg1": {
+        "type": "Object"
+      },
+      "arg2": {
+        "type": "Object"
+      }
+    }
+  },
+  "breaksWithBeforeAndAfter": "Pausas com respostas antes e depois, nos últimos 30 dias.",
+  "mild": "Leve",
+  "moderate": "Média",
+  "strong": "Forte",
+  "boredom": "Tédio",
+  "anxiety": "Ansiedade",
+  "stress": "Estresse",
+  "afterEating": "Depois de comer",
+  "withFriends": "Com amigos",
+  "workOrStudy": "Trabalho/estudo",
+  "habit": "Hábito automático",
+  "other": "Outro",
+  "skip": "Pular",
+  "yourPuffWasLoggedCould": "O puff foi salvo. Não foi possível guardar o gatilho.",
+  "yourPuffIsSavedTry": "O puff está salvo. Tente o gatilho novamente ou pule.",
+  "whatTriggeredItThisTime": "O que mais pesou agora?",
+  "yourCravingEased": "Sua vontade diminuiu.",
+  "couldNotSaveTryAgain": "Não foi possível salvar. Tente novamente.",
+  "howDoYouFeelNow": "E agora?",
+  "breakComplete": "Pausa concluída",
+  "trySavingTheBreakAgain": "Tentar salvar pausa novamente",
+  "balanceArgCoinsPlusArg": "Saldo de {arg1} moedas. Mais {arg2} moedas.",
+  "@balanceArgCoinsPlusArg": {
+    "placeholders": {
+      "arg1": {
+        "type": "Object"
+      },
+      "arg2": {
+        "type": "Object"
+      }
+    }
+  },
+  "balanceArgCoins": "Saldo de {arg1} moedas",
+  "@balanceArgCoins": {
+    "placeholders": {
+      "arg1": {
+        "type": "Object"
+      }
+    }
+  },
+  "customizeYourPenguin": "Personalizar pinguim",
+  "dailyMissions": "Missões diárias",
+  "loadingMissions": "Carregando missões",
+  "refreshMissions": "Atualizar missões",
+  "solveAPuzzle": "Resolver um puzzle",
+  "completeABreak": "Completar uma pausa",
+  "doBothActivities": "Fazer as duas atividades",
+  "showingTheLastConfirmedProgress": "Exibindo o último progresso confirmado.",
+  "complete": "Concluída",
+  "myPenguin": "Meu pinguim",
+  "signInToOpenThe": "Entre na sua conta para acessar a loja e o guarda-roupa.",
+  "head": "Cabeça",
+  "face": "Rosto",
+  "neck": "Pescoço",
+  "beard": "Barba",
+  "buyArg": "Comprar {arg1}?",
+  "@buyArg": {
+    "placeholders": {
+      "arg1": {
+        "type": "Object"
+      }
+    }
+  },
+  "thisCostsArgCoinsThe": "Serão usadas {arg1} moedas. A peça ficará no seu guarda-roupa.",
+  "@thisCostsArgCoinsThe": {
+    "placeholders": {
+      "arg1": {
+        "type": "Object"
+      }
+    }
+  },
+  "confirmPurchase": "Confirmar compra",
+  "itemAddedToYourWardrobe": "Peça adicionada ao guarda-roupa.",
+  "couldNotFinishRefreshBefore": "Não foi possível concluir. Atualize antes de tentar de novo.",
+  "itemRemoved": "Peça removida.",
+  "itemEquipped": "Peça equipada.",
+  "shop": "Loja",
+  "wardrobe": "Guarda-roupa",
+  "refreshingAccessories": "Atualizando acessórios",
+  "sessionUnavailableCheckThatYou": "Sessão indisponível. Confira se sua conta está conectada.",
+  "connectionUnavailableRefreshToBuy": "Conexão indisponível. Atualize para comprar ou equipar.",
+  "couldNotRefreshYourItems": "Não foi possível atualizar suas peças.",
+  "theShopHasNoAccessories": "A loja ainda está sem acessórios.",
+  "yourWardrobeIsEmptyTry": "Seu guarda-roupa está vazio. Experimente uma peça na loja.",
+  "youDoNotHaveEnough": "Saldo insuficiente para esta peça.",
+  "thePriceChangedCheckThe": "O preço mudou. Confira o valor atualizado.",
+  "thisItemIsNoLonger": "Esta peça saiu da loja.",
+  "thisItemIsAlreadyIn": "Esta peça já está no seu guarda-roupa.",
+  "yourPenguinIsAlreadyWearing": "Seu pinguim já está com essa combinação.",
+  "yourSessionChangedCheckYour": "Sua sessão mudou. Confira sua conta.",
+  "noConnectionToConfirmRefresh": "Sem conexão para confirmar. Atualize para verificar.",
+  "couldNotFinishRefreshAnd": "Não foi possível concluir. Atualize e tente novamente.",
+  "balanceUnavailable": "Saldo indisponível",
+  "tapAnItemToTry": "Toque em uma peça para experimentar",
+  "equipped": "Equipado",
+  "updateTheApp": "Atualize o aplicativo",
+  "inWardrobe": "No guarda-roupa",
+  "coinShort": "Falta 1 moeda",
+  "argCoinsShort": "Faltam {arg1} moedas",
+  "@argCoinsShort": {
+    "placeholders": {
+      "arg1": {
+        "type": "Object"
+      }
+    }
+  },
+  "remove": "Remover",
+  "equip": "Equipar",
+  "buy": "Comprar",
+  "closeSelection": "Fechar seleção",
+  "owned": "Adquirido",
+  "refresh": "Atualizar",
+  "syncingYourJourney": "Sincronizando jornada…",
+  "syncNow": "Sincronizar agora",
+  "restoreAndSyncYourJourney": "Restaurar e sincronizar jornada",
+  "turnOnJourneySync": "Ativar sincronização da jornada",
+  "syncYourJourney": "Sincronizar sua jornada?",
+  "yourSupabaseAccountWillStore": "Sua conta no Supabase guardará metas, estimativas de gasto, consumo e horários, abstinência, atividades e resultados, aparência, avatar e som. Motivos, gatilhos e intensidades ficam neste aparelho.\n\nRegistros de aparelhos diferentes serão somados. Vale a primeira meta salva na conta. Ao pausar, os dados já enviados continuam na conta e as mudanças locais aguardam a retomada.",
+  "turnOn": "Ativar",
+  "syncPendingYourLocalData": "Sincronização pendente. Seus dados locais estão disponíveis. Vamos tentar de novo.",
+  "couldNotTurnOnSync": "Não foi possível ativar a sincronização. Tente novamente.",
+  "noJourneyWasFoundYou": "Nenhuma jornada encontrada. Você pode começar abaixo.",
+  "journeySynced": "Jornada sincronizada.",
+  "pauseOnThisDevice": "Pausar neste aparelho",
+  "puzzle": "Puzzle",
+  "breathing": "Respiração",
+  "duringTheGuidedBreakThe": "Na pausa guiada, o círculo ajuda a acompanhar a respiração. Experimente no seu ritmo.",
+  "atYourOwnPace": "No seu ritmo",
+  "wellDone": "Muito bem",
+  "breatheIn240": "Inspire",
+  "breatheOut241": "Solte o ar",
+  "replayPreview": "Repetir prévia",
+  "pathCompleteInYourJourney": "Caminho completo! Na jornada, você pode seguir para outro desafio quando quiser.",
+  "turnTheMiddlePieceTo": "Gire a peça do meio para ligar as setas. Na jornada, há sempre uma nova fase, sem limite de tempo.",
+  "optionalPreviewItDoesNot": "Prévia opcional. Não registra atividade nem dá moedas.",
+  "solvingAPuzzleEarnsArg": "Resolver um puzzle vale {arg1} moedas na missão do dia.",
+  "@solvingAPuzzleEarnsArg": {
+    "placeholders": {
+      "arg1": {
+        "type": "Object"
+      }
+    }
+  },
+  "solvePuzzlesAndTakeBreaks": "Resolva puzzles e faça pausas para ganhar moedas e trocar por acessórios.",
+  "feelFreeToTryThings": "Você pode experimentar à vontade nesta prévia.",
+  "yourDailyTarget": "Sua meta diária",
+  "yourVapeFreeTime": "Seu tempo sem vape",
+  "aimForArgFewerPuffs": "Meta de {arg1} a menos por dia.",
+  "@aimForArgFewerPuffs": {
+    "placeholders": {
+      "arg1": {
+        "type": "Object"
+      }
+    }
+  },
+  "adjustThePuffLimitBelow": "Ajuste o limite de puffs abaixo.",
+  "whenYouFinish": "Ao concluir",
+  "yourTimerStartsWhenYou": "Seu contador começa ao concluir a configuração. Seu histórico fica salvo, mesmo se você recomeçar.",
+  "noticingWhenYouVapeIs": "Perceber quando você usa o vape é um passo para retomar suas escolhas.",
+  "ifYouWantToTrack": "Se quiser acompanhar seus gastos, volte à etapa de consumo e informe o valor de uma compra.",
+  "seeHowMuchVapingCosts": "Veja quanto o vape representa no seu orçamento a cada mês.",
+  "whenACravingHitsThink": "Quando bater a vontade, lembre de quem você quer ter por perto.",
+  "setAsideAMomentIn": "Reserve um momento do seu dia para cuidar de você.",
+  "useTodaySEstimateAs": "Use a estimativa de hoje como referência para acompanhar seu progresso.",
+  "logWhenYouVapeTo": "Registre quando usar o vape para perceber em quais momentos ele entra na rotina.",
+  "trackYourEstimatedSpendingIn": "Acompanhe a estimativa de gastos na aba Progresso.",
+  "useYourEntriesToSee": "Use seus registros para perceber como o consumo muda ao longo do tempo.",
+  "spendYourBreakDoingSomething": "Passe a pausa fazendo algo com alguém que você quer ter por perto.",
+  "takeABreakDuringThe": "Separe uma pausa do dia para observar como você se sente.",
+  "useYourEntriesToFollow": "Use seus registros para acompanhar pequenas mudanças ao longo dos dias.",
+  "takeItOneStepAt": "Um passo de cada vez para reduzir ou deixar o vape, com apoio nos momentos de vontade.",
+  "letSAdjustYourTracking": "Vamos ajustar o acompanhamento ao que você quer fazer agora.",
+  "aPenguinOfYourOwn": "Um pinguim pra chamar de seu",
+  "tryAccessoriesOnYourJourney": "Experimente os acessórios do seu companheiro de jornada.",
+  "argThisHelpsSetYour": "{arg1} Isso ajuda a definir seu ponto de partida.",
+  "@argThisHelpsSetYour": {
+    "placeholders": {
+      "arg1": {
+        "type": "Object"
+      }
+    }
+  },
+  "whatMotivatesYouMost": "O que mais te motiva?",
+  "chooseTheReasonYouWant": "Escolha o motivo que você quer levar para o seu plano.",
+  "havingMoreFreedom": "Ter mais liberdade",
+  "takingCareOfMyWell": "Cuidar do meu bem-estar",
+  "spendingLess": "Gastar menos",
+  "beingThereForThePeople": "Estar presente para quem amo",
+  "optionalYourAnswerStaysOn": "Resposta opcional, guardada neste aparelho até você concluir.",
+  "whatHelpsWhenACraving": "O que ajuda na hora da vontade?",
+  "tryBothOptionsAndLeave": "Experimente as duas opções e deixe aberta a que quer tentar primeiro.",
+  "yourCurrentEstimatedSpendingOver": "Seu gasto atual estimado em 30 dias é de {arg1}.",
+  "@yourCurrentEstimatedSpendingOver": {
+    "placeholders": {
+      "arg1": {
+        "type": "Object"
+      }
+    }
+  },
+  "yourPlanToCutDown": "Seu plano para reduzir",
+  "yourPlanToQuitVaping": "Seu plano para deixar o vape",
+  "argPuffsPerDay": "{arg1} puffs por dia",
+  "@argPuffsPerDay": {
+    "placeholders": {
+      "arg1": {
+        "type": "Object"
+      }
+    }
+  },
+  "timerStartsToday": "Contador a partir de hoje",
+  "logPuffsInTodayAnd": "Registre em Hoje e acompanhe o consumo em relação à sua meta.",
+  "trackYourVapeFreeTime": "Acompanhe seu tempo sem vape e seus registros na aba Progresso.",
+  "optionalCommunity": "Comunidade opcional",
+  "xpRankingsForPeopleAged": "Ranking de XP para maiores de 18 anos. Você escolhe participar e pode usar um nome neutro. Seus registros ficam privados.",
+  "stepArgOfArg": "Etapa {arg1} de {arg2}",
+  "@stepArgOfArg": {
+    "placeholders": {
+      "arg1": {
+        "type": "Object"
+      },
+      "arg2": {
+        "type": "Object"
+      }
+    }
+  },
+  "couldNotSaveThisStep": "Não foi possível guardar esta etapa no aparelho.",
+  "checkPricesAndTermsBefore": "Confira os valores e as condições antes de decidir. Salvar o plano não gera cobrança.",
+  "saveMyPlanAndSee": "Salvar meu plano e ver assinatura",
+  "skipQuestion": "Pular pergunta",
+  "breathingForYourFirstBreak": "Respiração para a primeira pausa",
+  "pathsForYourFirstBreak": "Caminhos para a primeira pausa",
+  "openTheGuidedBreakIn": "Abra a pausa guiada em Hoje. Se preferir mudar de foco, os puzzles ficam no mesmo lugar.",
+  "openPathsInTodayYou": "Abra Caminhos em Hoje. Você pode jogar novos desafios quando quiser.",
+  "missionsThatEarnAccessories": "Missões que viram acessórios",
+  "earnCoinsFromPuzzlesAnd": "Ganhe moedas com puzzles e pausas. Escolha novas peças para o seu pinguim.",
+  "fullAccess": "Acesso completo",
+  "planCurrentlyUnavailable": "Plano indisponível no momento",
+  "theStoreHasNotConfirmed": "A loja ainda não confirmou acesso ativo. Aguarde a confirmação ou tente restaurar suas compras.",
+  "purchaseCanceledNothingChanged": "Compra cancelada. Nenhuma alteração foi feita.",
+  "couldNotCompleteThePurchase": "Não foi possível concluir a compra. Tente novamente.",
+  "startArg": "Começar {arg1}",
+  "@startArg": {
+    "placeholders": {
+      "arg1": {
+        "type": "Object"
+      }
+    }
+  },
+  "subscribe": "Assinar",
+  "subscriptionsUnavailable": "Assinaturas indisponíveis",
+  "yourSubscriptionRenewsAutomaticallyCancel": "A assinatura será renovada automaticamente. Cancele quando quiser nos ajustes da loja.",
+  "privacy": "Privacidade",
+  "termsOfUse": "Termos de uso",
+  "couldNotLoadPlansTry": "Não foi possível carregar os planos. Tentar novamente",
+  "settings": "Configurações",
+  "shopAndWardrobe": "Loja e guarda-roupa",
+  "myJourney": "Minha jornada",
+  "monthlyRecaps": "Retrospectivas",
+  "yourMonthOneStepAt": "Seu mês, um passo de cada vez",
+  "yourHabitsDays": "SEU RITMO · 7 DIAS",
+  "howWeCalculateYourHabits": "Como seu ritmo é calculado",
+  "aLookAtYourJourney": "Uma leitura da sua jornada",
+  "weUseTheLastFull": "Usamos os últimos 7 dias completos, sem incluir hoje. No modo reduzir, 70% considera o avanço da estimativa inicial até a meta do dia; 30%, os dias dentro da meta. No modo parar, 70% considera o tempo registrado sem vape; 30%, os dias completos da sequência.\n\nSão necessários 3 dias com dados. Dias desconhecidos não viram zero. As fases refletem o ritmo recente e podem mudar; não apagam conquistas. Não é uma avaliação de saúde.",
+  "gotIt": "Entendi",
+  "eachDayHelpsRevealYour": "Cada dia ajuda a revelar seu ritmo.",
+  "oneStepAtATime": "Um passo de cada vez. Continue no seu ritmo.",
+  "yourJourneyContinuesOneDay": "Seu caminho continua. Um dia de cada vez.",
+  "recentHabitsArg": "Ritmo recente: {arg1}",
+  "@recentHabitsArg": {
+    "placeholders": {
+      "arg1": {
+        "type": "Object"
+      }
+    }
+  },
+  "waitingForThreeFullDays": "Aguardando três dias completos com dados",
+  "argOfDaysWithData": "{arg1} de 7 dias com dados{arg2}",
+  "@argOfDaysWithData": {
+    "placeholders": {
+      "arg1": {
+        "type": "Object"
+      },
+      "arg2": {
+        "type": "Object"
+      }
+    }
+  },
+  "argOfDaysToReveal": "{arg1} de 3 dias para revelar seu ritmo",
+  "@argOfDaysToReveal": {
+    "placeholders": {
+      "arg1": {
+        "type": "Object"
+      }
+    }
+  },
+  "waitAMomentAndTry": "Aguarde um instante e tente novamente.",
+  "logged": "Registrado",
+  "couldNotLogThisEntry": "Não foi possível registrar. Tente novamente.",
+  "logPuff": "Registrar puff",
+  "logAPuffNow": "Registrar um puff agora?",
+  "thisEntryWillBeAdded": "O registro entra na sua jornada de hoje.",
+  "yourMonthIsUnderway": "Seu mês está acontecendo",
+  "yourFirstRecapAppearsAt": "Sua primeira retrospectiva aparece quando um mês com registros terminar.",
+  "reviewMyMonth": "Rever meu mês",
+  "yourArgOnDesvape": "Seu {arg1} no DesVape",
+  "@yourArgOnDesvape": {
+    "placeholders": {
+      "arg1": {
+        "type": "Object"
+      }
+    }
+  },
+  "oneStepAtATime375": "Um passo\nde cada vez",
+  "aStoryToldThroughYour": "Uma história feita com seus registros.",
+  "puffsLogged": "Puffs registrados",
+  "argArgDaysWithoutData": "{arg1} {arg2}. Dias sem dados não contam como zero.",
+  "@argArgDaysWithoutData": {
+    "placeholders": {
+      "arg1": {
+        "type": "Object"
+      },
+      "arg2": {
+        "type": "Object"
+      }
+    }
+  },
+  "loggedDailyAverage": "Média diária registrada",
+  "comparedWithThePreviousMonth": "Em relação ao mês anterior, com todos os dias registrados nos dois meses.",
+  "breaksYouConfirmed": "Pausas que você confirmou.",
+  "bestStreakThisMonth": "Melhor sequência no mês",
+  "timeWithinThisMonthAll": "Tempo dentro deste mês. Acumulado: {arg1}.",
+  "@timeWithinThisMonthAll": {
+    "placeholders": {
+      "arg1": {
+        "type": "Object"
+      }
+    }
+  },
+  "consistencyThisMonth": "Consistência no mês",
+  "yourLongestStreakOfLogged": "Sua maior sequência de dias registrados dentro da meta.",
+  "timeWithTheMostEntries": "Período com mais registros",
+  "aTimeToNoticeWithout": "Um horário para observar com cuidado, sem cobrança.",
+  "argStartsHere": "{arg1} começa daqui.",
+  "@argStartsHere": {
+    "placeholders": {
+      "arg1": {
+        "type": "Object"
+      }
+    }
+  },
+  "oneStepAtATime394": "Um passo\nde cada vez.",
+  "whatYouWentThroughIs": "O que você viveu faz parte da sua jornada.",
+  "shareMyMonth": "Compartilhar meu mês",
+  "previewSocialSharingIsNot": "Prévia • envio para redes sociais ainda não disponível",
+  "myArg": "Meu {arg1}",
+  "@myArg": {
+    "placeholders": {
+      "arg1": {
+        "type": "Object"
+      }
+    }
+  },
+  "argMyBestStreak": "{arg1}\nMinha melhor sequência",
+  "@argMyBestStreak": {
+    "placeholders": {
+      "arg1": {
+        "type": "Object"
+      }
+    }
+  },
+  "argArgOfConsistency": "{arg1} {arg2} de consistência",
+  "@argArgOfConsistency": {
+    "placeholders": {
+      "arg1": {
+        "type": "Object"
+      },
+      "arg2": {
+        "type": "Object"
+      }
+    }
+  },
+  "oneStepAtATime401": "Um passo de cada vez.",
+  "off": "Desligadas",
+  "argPerDay": "{arg1} por dia",
+  "@argPerDay": {
+    "placeholders": {
+      "arg1": {
+        "type": "Object"
+      }
+    }
+  },
+  "remindersAtAmPmAnd": "Lembretes às 9h, 15h e/ou 20h, conforme a frequência. Sem cobrança.",
+  "notificationsWereNotAuthorizedYou": "As notificações não foram autorizadas. Você pode permitir nos Ajustes do sistema.",
+  "openSettingsDesvapeNotifications": "Abra Ajustes → DesVape → Notificações.",
+  "openSettings": "Abrir Ajustes",
+  "account": "Conta",
+  "signInMethodArg": "Acesso: {arg1}",
+  "@signInMethodArg": {
+    "placeholders": {
+      "arg1": {
+        "type": "Object"
+      }
+    }
+  },
+  "changePassword": "Alterar senha",
+  "weSentYouALink": "Enviamos um link para definir uma nova senha.",
+  "couldNotSend": "Não foi possível enviar",
+  "notifications": "Notificações",
+  "mascotAndExperience": "Mascote e experiência",
+  "subscription": "Assinatura",
+  "desvapeAccessActive": "DesVape • acesso ativo",
+  "subscriptionNotYetVerified": "Assinatura ainda não verificada",
+  "seePlans": "Ver planos",
+  "yourSubscriptionIsActive": "Sua assinatura está ativa.",
+  "noActiveSubscriptionWasFound": "Nenhuma assinatura ativa foi encontrada para esta conta.",
+  "couldNotVerifyYourPurchases": "Não foi possível verificar suas compras. Confira sua conexão e tente novamente. Nenhuma compra foi alterada.",
+  "manageSubscriptionInTheStore": "Gerenciar assinatura na loja",
+  "privacyAndData": "Privacidade e dados",
+  "whereIsMyDataStored": "Onde meus dados ficam?",
+  "yourData": "Seus dados",
+  "yourJourneyIsKeptSeparate": "Sua jornada fica separada por conta. Se ativar a sincronização, metas, gastos estimados, consumo e horários, abstinência, atividades, resultados, aparência, avatar e som são guardados no Supabase. Motivos, gatilhos e intensidades ficam neste aparelho. O Supabase gerencia e-mail, sessão, nome e foto privada.",
+  "privacyPolicy": "Política de privacidade",
+  "exportData": "Exportar dados",
+  "comingInAFutureUpdate": "Disponível em uma próxima etapa",
+  "about": "Sobre",
+  "support": "Suporte",
+  "language": "Idioma",
+  "alcohol": "Álcool",
+  "coinCount": "{count, plural, =1{1 moeda} other{{count} moedas}}",
+  "@coinCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "participantCount": "{count, plural, =1{1 participante} other{{count} participantes}}",
+  "@participantCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "penguinAlias": "Pinguim {code}",
+  "@penguinAlias": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "progressFirstSteps": "Primeiros passos",
+  "progressFindingPace": "Encontrando ritmo",
+  "progressConsistency": "Ganhando constância",
+  "progressSteady": "Ritmo firme",
+  "progressGettingStarted": "Sua jornada está começando",
+  "progressNextStage": " · Próximo: {stage}",
+  "@progressNextStage": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "billingMonth": "mês",
+  "billingThreeMonths": "3 meses",
+  "freeWeeks": "{count, plural, =1{1 semana grátis} other{{count} semanas grátis}}",
+  "@freeWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "freeMonths": "{count, plural, =1{1 mês grátis} other{{count} meses grátis}}",
+  "@freeMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "freeYears": "{count, plural, =1{1 ano grátis} other{{count} anos grátis}}",
+  "@freeYears": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "recapDayCount": "{count, plural, =1{1 dia com registro} other{{count} dias com registro}}",
+  "@recapDayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "recapConsistency": "{count, plural, =1{1 dia de consistência} other{{count} dias de consistência}}",
+  "@recapConsistency": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "reminderChannel": "Lembretes de pausa",
+  "reminderMorning1": "Um novo dia, no seu ritmo. Qual será sua primeira pausa?",
+  "reminderMorning2": "Seu motivo continua com você. Reserve um instante para lembrá-lo.",
+  "reminderMorning3": "Que tal começar com uma pausa antes do próximo puff?",
+  "reminderMorning4": "Não precisa resolver o dia inteiro. Cuide do próximo passo.",
+  "reminderMorning5": "Deixe uma atividade à mão para quando a vontade aparecer.",
+  "reminderAfternoon1": "Uma pausa cabe no meio do dia. Quer respirar por um minuto?",
+  "reminderAfternoon2": "Se a vontade chegou, uma atividade curta pode ocupar sua atenção.",
+  "reminderAfternoon3": "Como está sua tarde? Registre seu ritmo, sem cobrança.",
+  "reminderAfternoon4": "Seu próximo passo pode ser pequeno. Escolha o que ajuda agora.",
+  "reminderAfternoon5": "Quer mudar o foco? Há uma partida curta esperando por você.",
+  "reminderEvening1": "Antes de encerrar o dia, reconheça uma pausa que fez diferença.",
+  "reminderEvening2": "Se hoje foi difícil, seu caminho continua. Um passo de cada vez.",
+  "reminderEvening3": "A vontade apareceu? Você pode abrir seus motivos e fazer uma pausa.",
+  "reminderEvening4": "Reserve um momento tranquilo para olhar seu progresso de hoje.",
+  "reminderEvening5": "Não precisa fazer tudo agora. Escolha uma pequena pausa para esta noite.",
+  "accessoryPinkBeanie": "Gorro rosa",
+  "accessorySunglasses": "Óculos escuros",
+  "accessoryScarf": "Cachecol",
+  "accessoryLilacBeanie": "Gorro lilás",
+  "accessoryBlueCap": "Boné azul",
+  "accessoryDuckHat": "Chapéu de patinho",
+  "accessoryPinkBow": "Laço rosa",
+  "accessoryGoldCrown": "Coroa dourada",
+  "accessoryHeartGlasses": "Óculos de coração",
+  "accessoryRoundGlasses": "Óculos redondos",
+  "accessoryPinkScarf": "Cachecol rosa",
+  "accessoryLilacScarf": "Cachecol lilás",
+  "accessoryBowTie": "Gravata borboleta",
+  "accessoryHeartNecklace": "Colar de coração",
+  "accessoryRainbowScarf": "Cachecol arco-íris",
+  "accessoryMirroredGlasses": "Óculos esportivos espelhados estilo Juliet",
+  "accessorySportGlasses": "Óculos esportivos",
+  "accessoryGoldChain": "Corrente dourada",
+  "accessorySilverChain": "Corrente prateada",
+  "accessoryBlackFlatCap": "Boné preto de aba reta",
+  "accessoryRedBackwardCap": "Boné vermelho para trás",
+  "accessoryBrazilBucketHat": "Chapéu bucket verde e amarelo",
+  "accessoryBlackBeanie": "Gorro preto",
+  "accessoryDarkPlaidScarf": "Cachecol xadrez escuro",
+  "accessorySantaHat": "Gorro de Papai Noel",
+  "accessoryReindeerAntlers": "Chifres de rena",
+  "accessorySantaBeard": "Barba de Papai Noel",
+  "recapRecordedSummary": "{count, plural, =1{1 dia com registro} other{{count} dias com registro}}. Dias sem dados não contam como zero.",
+  "@recapRecordedSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "missionProgress": "{steps} de {target}",
+  "@missionProgress": {
+    "placeholders": {
+      "steps": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "target": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "recapLower": "menor",
+  "recapHigher": "maior",
+  "authenticatedAccount": "conta autenticada",
+  "addedCoins": "+{count, plural, =1{1 moeda} other{{count} moedas}}",
+  "@addedCoins": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "previewPuffCount": "{count, plural, =1{1 puff} other{{count} puffs}}",
+  "@previewPuffCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "signInSeparator": "ou"
 }

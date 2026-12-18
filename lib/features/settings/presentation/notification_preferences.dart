@@ -1,3 +1,5 @@
+import '../../../core/l10n/localized_context.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -49,7 +51,7 @@ class _NotificationPreferencesState
       if (mounted) setState(() => _denied = !granted);
     } catch (_) {
       if (mounted) {
-        setState(() => _error = 'Não foi possível salvar. Tente novamente.');
+        setState(() => _error = context.l10n.couldNotSaveTryAgain);
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -63,7 +65,7 @@ class _NotificationPreferencesState
         loading: () => const LinearProgressIndicator(),
         error: (_, _) => TextButton(
           onPressed: () => ref.invalidate(notificationFrequencyProvider),
-          child: const Text('Tentar novamente'),
+          child: Text(context.l10n.activityRetry),
         ),
         data: (value) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -75,8 +77,8 @@ class _NotificationPreferencesState
                   ChoiceChip(
                     label: Text(
                       option.index == 0
-                          ? 'Desligadas'
-                          : '${option.index} por dia',
+                          ? context.l10n.off
+                          : context.l10n.argPerDay(option.index),
                     ),
                     selected: value == option,
                     onSelected: _busy ? null : (_) => _select(option),
@@ -84,15 +86,11 @@ class _NotificationPreferencesState
               ],
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Lembretes às 9h, 15h e/ou 20h, conforme a frequência. Sem cobrança.',
-            ),
+            Text(context.l10n.remindersAtAmPmAnd),
             if (_busy) const LinearProgressIndicator(),
             if (_error != null) Text(_error!),
             if (_denied) ...[
-              const Text(
-                'As notificações não foram autorizadas. Você pode permitir nos Ajustes do sistema.',
-              ),
+              Text(context.l10n.notificationsWereNotAuthorizedYou),
               TextButton(
                 onPressed: () async {
                   try {
@@ -101,16 +99,16 @@ class _NotificationPreferencesState
                   } catch (_) {
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
+                        SnackBar(
                           content: Text(
-                            'Abra Ajustes → DesVape → Notificações.',
+                            context.l10n.openSettingsDesvapeNotifications,
                           ),
                         ),
                       );
                     }
                   }
                 },
-                child: const Text('Abrir Ajustes'),
+                child: Text(context.l10n.openSettings),
               ),
             ],
           ],

@@ -95,7 +95,7 @@ class ProgressPage extends StatelessWidget {
               ),
               icon: const Icon(Icons.info_outline_rounded, size: 16),
               label: Text(
-                '${s.estimatedAvoided}: ${moneyText(ProgressCalculator.estimatedAvoided(data, now))}',
+                '${s.estimatedAvoided}: ${moneyText(ProgressCalculator.estimatedAvoided(data, now), s.localeName)}',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ),

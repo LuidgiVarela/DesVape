@@ -1,3 +1,6 @@
+import '../../../core/l10n/catalog_labels.dart';
+import '../../../core/l10n/localized_context.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,11 +36,14 @@ class _ToolsPreviewState extends State<ToolsPreview> {
       children: [
         SegmentedButton<IntroTool>(
           showSelectedIcon: false,
-          segments: const [
-            ButtonSegment(value: IntroTool.puzzle, label: Text('Puzzle')),
+          segments: [
+            ButtonSegment(
+              value: IntroTool.puzzle,
+              label: Text(context.l10n.puzzle),
+            ),
             ButtonSegment(
               value: IntroTool.breathing,
-              label: Text('Respiração'),
+              label: Text(context.l10n.breathing),
             ),
           ],
           selected: {widget.tool},
@@ -48,9 +54,7 @@ class _ToolsPreviewState extends State<ToolsPreview> {
         ),
         const SizedBox(height: 18),
         if (breathing) ...[
-          const Text(
-            'Na pausa guiada, o círculo ajuda a acompanhar a respiração. Experimente no seu ritmo.',
-          ),
+          Text(context.l10n.duringTheGuidedBreakThe),
           const SizedBox(height: 16),
           Center(
             child: TweenAnimationBuilder<double>(
@@ -79,12 +83,12 @@ class _ToolsPreviewState extends State<ToolsPreview> {
                         padding: const EdgeInsets.symmetric(horizontal: 41),
                         child: Text(
                           reduced
-                              ? 'No seu ritmo'
+                              ? context.l10n.atYourOwnPace
                               : t == 1
-                              ? 'Muito bem'
+                              ? context.l10n.wellDone
                               : t < .5
-                              ? 'Inspire'
-                              : 'Solte o ar',
+                              ? context.l10n.breatheIn240
+                              : context.l10n.breatheOut241,
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: c.onPrimary,
@@ -102,13 +106,13 @@ class _ToolsPreviewState extends State<ToolsPreview> {
             TextButton.icon(
               icon: const Icon(Icons.replay_rounded),
               onPressed: () => setState(() => cycle++),
-              label: const Text('Repetir prévia'),
+              label: Text(context.l10n.replayPreview),
             ),
         ] else ...[
           Text(
             solved
-                ? 'Caminho completo! Na jornada, você pode seguir para outro desafio quando quiser.'
-                : 'Gire a peça do meio para ligar as setas. Na jornada, há sempre uma nova fase, sem limite de tempo.',
+                ? context.l10n.pathCompleteInYourJourney
+                : context.l10n.turnTheMiddlePieceTo,
           ),
           const SizedBox(height: 16),
           Center(
@@ -123,7 +127,7 @@ class _ToolsPreviewState extends State<ToolsPreview> {
         ],
         const SizedBox(height: 12),
         Text(
-          'Prévia opcional. Não registra atividade nem dá moedas.',
+          context.l10n.optionalPreviewItDoesNot,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodySmall
               ?.copyWith(color: c.onSurfaceVariant),
@@ -170,7 +174,7 @@ class _RewardPreviewState extends ConsumerState<RewardPreview> {
             for (final item in IntroCosmetic.values)
               Semantics(
                 button: true,
-                label: item.label,
+                label: accessoryLabel(context.l10n, item.id, item.label),
                 selected: equipment[item.slot] == item.id,
                 child: InkWell(
                   borderRadius: BorderRadius.circular(19),
@@ -240,13 +244,13 @@ class _RewardPreviewState extends ConsumerState<RewardPreview> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Missões diárias',
+                      context.l10n.dailyMissions,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     Text(
                       puzzle != null && puzzle.dailySteps == 1
-                          ? 'Resolver um puzzle vale ${puzzle.coins} moedas na missão do dia.'
-                          : 'Resolva puzzles e faça pausas para ganhar moedas e trocar por acessórios.',
+                          ? context.l10n.solvingAPuzzleEarnsArg(puzzle.coins)
+                          : context.l10n.solvePuzzlesAndTakeBreaks,
                     ),
                   ],
                 ),
@@ -256,7 +260,7 @@ class _RewardPreviewState extends ConsumerState<RewardPreview> {
         ),
         const SizedBox(height: 10),
         Text(
-          'Você pode experimentar à vontade nesta prévia.',
+          context.l10n.feelFreeToTryThings,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodySmall
               ?.copyWith(color: c.onSurfaceVariant),
@@ -299,7 +303,9 @@ class PlanPreview extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  reduce ? 'Sua meta diária' : 'Seu tempo sem vape',
+                  reduce
+                      ? context.l10n.yourDailyTarget
+                      : context.l10n.yourVapeFreeTime,
                   style: text.titleMedium?.copyWith(color: AppColors.onHero),
                 ),
               ),
@@ -330,18 +336,20 @@ class PlanPreview extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               draft.validTarget && delta > 0
-                  ? 'Meta de ${delta == 1 ? '1 puff' : '$delta puffs'} a menos por dia.'
-                  : 'Ajuste o limite de puffs abaixo.',
+                  ? context.l10n.aimForArgFewerPuffs(
+                      context.l10n.previewPuffCount(delta),
+                    )
+                  : context.l10n.adjustThePuffLimitBelow,
               style: const TextStyle(color: AppColors.onHeroMuted),
             ),
           ] else ...[
             Text(
-              'Ao concluir',
+              context.l10n.whenYouFinish,
               style: text.headlineMedium?.copyWith(color: AppColors.onHero),
             ),
             const SizedBox(height: 10),
             Text(
-              'Seu contador começa ao concluir a configuração. Seu histórico fica salvo, mesmo se você recomeçar.',
+              context.l10n.yourTimerStartsWhenYou,
               style: text.bodyMedium?.copyWith(color: AppColors.onHero),
             ),
           ],

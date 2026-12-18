@@ -1,3 +1,7 @@
+import 'package:flutter/widgets.dart' show Locale;
+
+import '../../../core/l10n/generated/app_localizations.dart';
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -28,7 +32,8 @@ class RevenueCatConfig {
 
 /// One coordinator for the process-wide native SDK, not one SDK per account.
 class RevenueCatBilling {
-  RevenueCatBilling(this.config);
+  RevenueCatBilling(this.config, {this.locale});
+  final Locale Function()? locale;
   final RevenueCatConfig config;
   final scope = BillingScope();
   final updates = StreamController<void>.broadcast();
@@ -176,16 +181,22 @@ class RevenueCatSource
         /* Unknown eligibility is never advertised as a trial. */
       }
     }
+    final s = lookupAppLocalizations(
+      billing.locale?.call() ?? const Locale("pt", "BR"),
+    );
     return [
       for (final entry in _packages.entries)
         StoreOffer(
           plan: entry.key,
           price: entry.value.storeProduct.priceString,
-          period: entry.key == SubscriptionPlan.monthly ? 'mês' : '3 meses',
+          period: entry.key == SubscriptionPlan.monthly
+              ? s.billingMonth
+              : s.billingThreeMonths,
           eligibleTrialLabel: billing.config.ios
               ? appleTrialLabel(
                   entry.value.storeProduct,
                   eligibility[entry.value.storeProduct.identifier]?.status,
+                  strings: s,
                 )
               : null, // Android eligibility is confirmed by Play's purchase sheet.
         ),
@@ -213,8 +224,9 @@ Entitlement revenueCatEntitlement(rc.CustomerInfo info, String id) {
 
 String? appleTrialLabel(
   rc.StoreProduct product,
-  rc.IntroEligibilityStatus? status,
-) {
+  rc.IntroEligibilityStatus? status, {
+  AppLocalizations? strings,
+}) {
   final intro = product.introductoryPrice;
   if (status != rc.IntroEligibilityStatus.introEligibilityStatusEligible ||
       intro == null ||
@@ -223,12 +235,12 @@ String? appleTrialLabel(
   }
   final count = intro.periodNumberOfUnits * intro.cycles;
   if (count <= 0) return null;
-  final unit = switch (intro.periodUnit) {
-    rc.PeriodUnit.day => count == 1 ? 'dia' : 'dias',
-    rc.PeriodUnit.week => count == 1 ? 'semana' : 'semanas',
-    rc.PeriodUnit.month => count == 1 ? 'mês' : 'meses',
-    rc.PeriodUnit.year => count == 1 ? 'ano' : 'anos',
+  final s = strings ?? lookupAppLocalizations(const Locale('pt', 'BR'));
+  return switch (intro.periodUnit) {
+    rc.PeriodUnit.day => s.trialPreview(count),
+    rc.PeriodUnit.week => s.freeWeeks(count),
+    rc.PeriodUnit.month => s.freeMonths(count),
+    rc.PeriodUnit.year => s.freeYears(count),
     _ => null,
   };
-  return unit == null ? null : '$count $unit grátis';
 }

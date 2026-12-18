@@ -1,3 +1,5 @@
+import '../../../core/l10n/localized_context.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -182,7 +184,7 @@ class _CravingPageState extends ConsumerState<CravingPage>
                         puzzle
                             ? (_solved ? s.memoryFinished : s.memoryTimeUp)
                             : breathing
-                            ? 'Pausa concluída'
+                            ? context.l10n.breakComplete
                             : s.blockEnd,
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.titleLarge,
@@ -212,7 +214,7 @@ class _CravingPageState extends ConsumerState<CravingPage>
           if (_ready && _contextId == null)
             TextButton(
               onPressed: _prepareContext,
-              child: const Text('Tentar salvar pausa novamente'),
+              child: Text(context.l10n.trySavingTheBreakAgain),
             ),
           if (_ready && !breathing && !puzzle && !_showAlternatives)
             TextButton(

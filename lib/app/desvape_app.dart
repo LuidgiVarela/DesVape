@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/design/app_theme.dart';
 import '../core/l10n/generated/app_localizations.dart';
+import '../core/l10n/app_language.dart';
 import 'app_router.dart';
 import '../features/quick_access/presentation/quick_access_coordinator.dart';
 import '../core/notifications/notification_maintenance.dart';
@@ -28,6 +29,11 @@ class _DesVapeAppState extends ConsumerState<DesVapeApp>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeLocales(List<Locale>? locales) {
+    ref.read(deviceLocalesProvider.notifier).update(locales);
   }
 
   @override
@@ -68,7 +74,7 @@ class _DesVapeAppState extends ConsumerState<DesVapeApp>
         AppAppearance.dark => ThemeMode.dark,
         _ => ThemeMode.system,
       },
-      locale: const Locale('pt', 'BR'),
+      locale: ref.watch(appLocaleProvider),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: ref.watch(appRouterProvider),

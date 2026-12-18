@@ -1,3 +1,5 @@
+import '../../../core/l10n/localized_context.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -30,18 +32,18 @@ class _QuickPuffPageState extends ConsumerState<QuickPuffPage> {
       final saved = await ref.read(journeyProvider.notifier).recordPuff();
       if (!mounted) return;
       if (!saved) {
-        setState(() => _error = 'Aguarde um instante e tente novamente.');
+        setState(() => _error = context.l10n.waitAMomentAndTry);
         return;
       }
       // Mark before optional context; closing a sheet must never repeat a write.
       setState(() => _saved = true);
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Registrado')));
+          .showSnackBar(SnackBar(content: Text(context.l10n.logged)));
       await askPuffTrigger(context, ref);
       if (mounted) context.go('/hoje');
     } catch (_) {
       if (mounted) {
-        setState(() => _error = 'Não foi possível registrar. Tente novamente.');
+        setState(() => _error = context.l10n.couldNotLogThisEntry);
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -57,9 +59,9 @@ class _QuickPuffPageState extends ConsumerState<QuickPuffPage> {
     final started = start != null && !start.isAfter(ref.read(clockProvider)());
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Registrar puff'),
+        title: Text(context.l10n.logPuff),
         leading: IconButton(
-          tooltip: 'Voltar',
+          tooltip: context.l10n.backButton,
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: _saving ? null : () => context.go('/hoje'),
         ),
@@ -69,14 +71,14 @@ class _QuickPuffPageState extends ConsumerState<QuickPuffPage> {
           padding: const EdgeInsets.all(24),
           children: [
             Text(
-              quit ? s.relapseTitle : 'Registrar um puff agora?',
+              quit ? s.relapseTitle : context.l10n.logAPuffNow,
               style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: 12),
             Text(
               quit
                   ? (started ? s.relapseBody : s.beforeStartUse)
-                  : 'O registro entra na sua jornada de hoje.',
+                  : context.l10n.thisEntryWillBeAdded,
             ),
             const SizedBox(height: 24),
             if (_error != null) ...[
@@ -94,7 +96,7 @@ class _QuickPuffPageState extends ConsumerState<QuickPuffPage> {
                     )
                   : Text(
                       _saved
-                          ? 'Registrado'
+                          ? context.l10n.logged
                           : quit && started
                           ? s.relapseConfirm
                           : s.recordPuff,
@@ -102,7 +104,7 @@ class _QuickPuffPageState extends ConsumerState<QuickPuffPage> {
             ),
             TextButton(
               onPressed: _saving ? null : () => context.go('/hoje'),
-              child: Text(_saved ? 'Voltar' : s.cancelButton),
+              child: Text(_saved ? context.l10n.backButton : s.cancelButton),
             ),
           ],
         ),

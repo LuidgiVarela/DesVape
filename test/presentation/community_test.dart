@@ -1,3 +1,5 @@
+import 'package:desvape/core/l10n/generated/app_localizations.dart';
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -45,6 +47,9 @@ Future<void> show(
         hasAppAccessProvider.overrideWithValue(access),
       ],
       child: MaterialApp(
+        locale: const Locale('pt', 'BR'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: TickerMode(enabled: enabled, child: const CommunityPage()),
         ),
@@ -284,7 +289,12 @@ void main() {
         communityRepositoryProvider.overrideWithValue(r),
         hasAppAccessProvider.overrideWithValue(true),
       ],
-      child: const MaterialApp(home: Scaffold(body: CommunityPage())),
+      child: const MaterialApp(
+        locale: Locale('pt', 'BR'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: CommunityPage()),
+      ),
     );
     await tester.pumpWidget(root(old));
     await tester.pump();

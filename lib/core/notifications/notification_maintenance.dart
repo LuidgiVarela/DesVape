@@ -4,11 +4,13 @@ import '../../features/account/presentation/account_controller.dart';
 import '../../features/settings/presentation/notification_preferences.dart';
 import '../observability/product_events.dart';
 import 'local_notifications.dart';
+import '../l10n/app_language.dart';
 
 /// No permission prompt on launch/resume. Only an explicit settings action
 /// requests authorization. Refreshes a finite horizon using saved consent.
 final notificationMaintenanceProvider = FutureProvider<void>((ref) async {
   final scope = ref.watch(accountProvider).localScope;
+  ref.watch(appLocaleProvider);
   final scheduler = ref.watch(localNotificationsProvider);
   if (scope == 'locked') {
     try {

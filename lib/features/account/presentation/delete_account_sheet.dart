@@ -1,3 +1,6 @@
+import '../../../core/l10n/generated/app_localizations.dart';
+import '../../../core/l10n/localized_context.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -80,23 +83,19 @@ class _DeleteSheetState extends State<_DeleteSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Excluir conta',
+            context.l10n.deleteAccount,
             style: Theme.of(context).textTheme.headlineSmall,
           ),
           const SizedBox(height: 16),
-          const Text(
-            'Sua conta, perfil, foto e jornada sincronizada serão excluídos. A jornada, motivos e registros desta conta neste aparelho serão apagados. Isso não pode ser desfeito. Dados locais em outros aparelhos precisam ser apagados lá.',
-          ),
+          Text(context.l10n.yourAccountProfilePhotoAnd),
           const SizedBox(height: 12),
-          const Text(
-            'Excluir a conta não cancela uma assinatura da loja. Cancele-a nos ajustes de assinaturas antes de continuar.',
-          ),
+          Text(context.l10n.deletingYourAccountDoesNot),
           CheckboxListTile(
             value: _confirmed,
             onChanged: _busy
                 ? null
                 : (v) => setState(() => _confirmed = v ?? false),
-            title: const Text('Entendo e quero excluir permanentemente'),
+            title: Text(context.l10n.iUnderstandAndWantTo),
           ),
           if (_error != null) Semantics(liveRegion: true, child: Text(_error!)),
           FilledButton(
@@ -114,6 +113,7 @@ class _DeleteSheetState extends State<_DeleteSheet> {
                       if (mounted) {
                         setState(
                           () => _error = deletionFeedback(
+                            context.l10n,
                             error,
                             remoteDeleted: widget.operation.remoteDeleted,
                             apple: widget.apple,
@@ -126,17 +126,17 @@ class _DeleteSheetState extends State<_DeleteSheet> {
                   },
             child: Text(
               _busy
-                  ? 'Excluindo…'
+                  ? context.l10n.deleting
                   : widget.operation.remoteDeleted
-                  ? 'Concluir limpeza neste aparelho'
-                  : 'Excluir permanentemente',
+                  ? context.l10n.finishCleanupOnThisDevice
+                  : context.l10n.deletePermanently,
             ),
           ),
           TextButton(
             onPressed: _busy || widget.operation.remoteDeleted
                 ? null
                 : () => Navigator.pop(context),
-            child: const Text('Cancelar'),
+            child: Text(context.l10n.cancelButton),
           ),
         ],
       ),
@@ -145,23 +145,24 @@ class _DeleteSheetState extends State<_DeleteSheet> {
 }
 
 String deletionFeedback(
+  AppLocalizations s,
   Object error, {
   required bool remoteDeleted,
   required bool apple,
 }) {
   if (remoteDeleted) {
-    return 'Sua conta foi excluída no servidor, mas falta concluir a limpeza deste aparelho ou encerrar a sessão. Toque em concluir para tentar novamente.';
+    return s.yourAccountWasDeletedFrom;
   }
   final details = error is FunctionException ? error.details : null;
   final code = details is Map ? details['code'] : null;
   if (code == 'apple_revocation_required' || apple) {
-    return 'A exclusão de contas Apple ainda depende da revogação da autorização no servidor. Nada foi excluído por esta solicitação.';
+    return s.deletingAnAppleLinkedAccount;
   }
   if (code == 'avatar_cleanup_failed' || code == 'account_delete_failed') {
-    return 'A exclusão não foi concluída. Sua foto pode já ter sido removida, mas a conta e os registros locais foram preservados. Tente novamente.';
+    return s.deletionDidNotFinishYour;
   }
   if (code == 'unauthorized') {
-    return 'Não foi possível confirmar a exclusão com esta sessão. Seus dados locais não foram apagados. Entre novamente ou procure o suporte.';
+    return s.couldNotConfirmDeletionWith;
   }
-  return 'Não foi possível confirmar a exclusão. Seus dados locais foram preservados. Verifique sua conexão e tente novamente.';
+  return s.couldNotConfirmDeletionYour;
 }

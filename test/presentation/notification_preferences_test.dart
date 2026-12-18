@@ -1,3 +1,4 @@
+import 'package:desvape/core/l10n/generated/app_localizations.dart';
 import 'package:desvape/core/database/app_database.dart';
 import 'package:desvape/core/notifications/local_notifications.dart';
 import 'package:desvape/core/notifications/notification_plan.dart';
@@ -40,6 +41,9 @@ void main() {
             localNotificationsProvider.overrideWithValue(permission),
           ],
           child: const MaterialApp(
+            locale: Locale('pt', 'BR'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(body: NotificationPreferences()),
           ),
         ),

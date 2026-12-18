@@ -1,3 +1,5 @@
+import '../../../core/l10n/localized_context.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -8,6 +10,7 @@ import 'package:intl/intl.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/design/app_tokens.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
+import '../../../core/l10n/language_menu.dart';
 import '../../../core/observability/product_events.dart';
 import '../../../shared/widgets/app_sheet.dart';
 import '../../../shared/widgets/async_action_button.dart';
@@ -189,18 +192,14 @@ class _JourneySetupState extends ConsumerState<_JourneySetup> {
   };
 
   String get _reason => switch (draft.motivation) {
-    Motivation.freedom =>
-      'Perceber quando você usa o vape é um passo para retomar suas escolhas.',
+    Motivation.freedom => context.l10n.noticingWhenYouVapeIs,
     Motivation.money =>
       draft.spendCents == 0
-          ? 'Se quiser acompanhar seus gastos, volte à etapa de consumo e informe o valor de uma compra.'
-          : 'Veja quanto o vape representa no seu orçamento a cada mês.',
-    Motivation.people =>
-      'Quando bater a vontade, lembre de quem você quer ter por perto.',
-    Motivation.wellbeing =>
-      'Reserve um momento do seu dia para cuidar de você.',
-    null =>
-      'Use a estimativa de hoje como referência para acompanhar seu progresso.',
+          ? context.l10n.ifYouWantToTrack
+          : context.l10n.seeHowMuchVapingCosts,
+    Motivation.people => context.l10n.whenACravingHitsThink,
+    Motivation.wellbeing => context.l10n.setAsideAMomentIn,
+    null => context.l10n.useTodaySEstimateAs,
   };
 
   void _tryAccessory(IntroCosmetic item) {
@@ -214,17 +213,14 @@ class _JourneySetupState extends ConsumerState<_JourneySetup> {
   }
 
   String get _motivationAction => switch (draft.motivation) {
-    Motivation.freedom => 'Registre quando usar o vape para perceber em quais momentos ele entra na rotina.',
+    Motivation.freedom => context.l10n.logWhenYouVapeTo,
     Motivation.money =>
       (draft.spendCents ?? 0) > 0
-          ? 'Acompanhe a estimativa de gastos na aba Progresso.'
-          : 'Use seus registros para perceber como o consumo muda ao longo do tempo.',
-    Motivation.people =>
-      'Passe a pausa fazendo algo com alguém que você quer ter por perto.',
-    Motivation.wellbeing =>
-      'Separe uma pausa do dia para observar como você se sente.',
-    null =>
-      'Use seus registros para acompanhar pequenas mudanças ao longo dos dias.',
+          ? context.l10n.trackYourEstimatedSpendingIn
+          : context.l10n.useYourEntriesToSee,
+    Motivation.people => context.l10n.spendYourBreakDoingSomething,
+    Motivation.wellbeing => context.l10n.takeABreakDuringThe,
+    null => context.l10n.useYourEntriesToFollow,
   };
 
   List<Widget> _choices<T>(
@@ -263,7 +259,8 @@ class _JourneySetupState extends ConsumerState<_JourneySetup> {
     final colors = Theme.of(context).colorScheme;
     final reduce = draft.goal == GoalType.reduce;
     final amount = NumberFormat.currency(
-      locale: 'pt_BR',
+      locale: s.localeName,
+      name: 'BRL',
       symbol: 'R\$',
     ).format((draft.spendCents ?? 0) / 100 * 30 / draft.period.days);
     return switch (draft.step) {
@@ -278,10 +275,7 @@ class _JourneySetupState extends ConsumerState<_JourneySetup> {
           ),
         ),
         const SizedBox(height: 12),
-        Text(
-          'Um passo de cada vez para reduzir ou deixar o vape, com apoio nos momentos de vontade.',
-          style: text.bodyLarge,
-        ),
+        Text(context.l10n.takeItOneStepAt, style: text.bodyLarge),
         const SizedBox(height: 20),
         Text(
           '${s.adultNotice} ${s.productNotice}',
@@ -291,7 +285,7 @@ class _JourneySetupState extends ConsumerState<_JourneySetup> {
       IntroStep.goal => [
         _Heading(
           s.goalQuestion,
-          'Vamos ajustar o acompanhamento ao que você quer fazer agora.',
+          context.l10n.letSAdjustYourTracking,
           withCompanion: true,
         ),
         ..._choices(draft.goal, (v) => draft.goal = v, [
@@ -305,9 +299,9 @@ class _JourneySetupState extends ConsumerState<_JourneySetup> {
         ]),
       ],
       IntroStep.rewards => [
-        const _Heading(
-          'Um pinguim pra chamar de seu',
-          'Experimente os acessórios do seu companheiro de jornada.',
+        _Heading(
+          context.l10n.aPenguinOfYourOwn,
+          context.l10n.tryAccessoriesOnYourJourney,
         ),
         RewardPreview(draft: draft, onTryAccessory: _tryAccessory),
       ],
@@ -315,7 +309,7 @@ class _JourneySetupState extends ConsumerState<_JourneySetup> {
         const _Emblem(Icons.insights_rounded),
         _Heading(
           s.consumptionQuestion,
-          '${s.estimateHint} Isso ajuda a definir seu ponto de partida.',
+          context.l10n.argThisHelpsSetYour(s.estimateHint),
         ),
 
         _OnboardingField(
@@ -385,41 +379,46 @@ class _JourneySetupState extends ConsumerState<_JourneySetup> {
       ],
 
       IntroStep.motivation => [
-        const _Heading(
-          'O que mais te motiva?',
-          'Escolha o motivo que você quer levar para o seu plano.',
+        _Heading(
+          context.l10n.whatMotivatesYouMost,
+          context.l10n.chooseTheReasonYouWant,
           withCompanion: true,
         ),
         ..._choices(draft.motivation, (v) => draft.motivation = v, [
           (
             Motivation.freedom,
             Icons.explore_outlined,
-            'Ter mais liberdade',
+            context.l10n.havingMoreFreedom,
             null,
           ),
           (
             Motivation.wellbeing,
             Icons.favorite_border_rounded,
-            'Cuidar do meu bem-estar',
+            context.l10n.takingCareOfMyWell,
             null,
           ),
-          (Motivation.money, Icons.savings_outlined, 'Gastar menos', null),
+          (
+            Motivation.money,
+            Icons.savings_outlined,
+            context.l10n.spendingLess,
+            null,
+          ),
           (
             Motivation.people,
             Icons.people_outline_rounded,
-            'Estar presente para quem amo',
+            context.l10n.beingThereForThePeople,
             null,
           ),
         ]),
         Text(
-          'Resposta opcional, guardada neste aparelho até você concluir.',
+          context.l10n.optionalYourAnswerStaysOn,
           style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
         ),
       ],
       IntroStep.tools => [
-        const _Heading(
-          'O que ajuda na hora da vontade?',
-          'Experimente as duas opções e deixe aberta a que quer tentar primeiro.',
+        _Heading(
+          context.l10n.whatHelpsWhenACraving,
+          context.l10n.tryBothOptionsAndLeave,
           withCompanion: true,
         ),
         ToolsPreview(
@@ -453,32 +452,34 @@ class _JourneySetupState extends ConsumerState<_JourneySetup> {
         if ((draft.spendCents ?? 0) > 0) ...[
           const SizedBox(height: 14),
           Text(
-            'Seu gasto atual estimado em 30 dias é de $amount.',
+            context.l10n.yourCurrentEstimatedSpendingOver(amount),
             style: text.bodyLarge,
           ),
         ],
       ],
       IntroStep.summary => [
         _Heading(
-          reduce ? 'Seu plano para reduzir' : 'Seu plano para deixar o vape',
+          reduce
+              ? context.l10n.yourPlanToCutDown
+              : context.l10n.yourPlanToQuitVaping,
           _motivationAction,
         ),
         CompanionLandscape(compact: true, equipment: draft.equipment),
         const SizedBox(height: 16),
         _NextSteps(
           goal: reduce
-              ? '${draft.limit} puffs por dia'
-              : 'Contador a partir de hoje',
+              ? context.l10n.argPuffsPerDay(draft.limit)
+              : context.l10n.timerStartsToday,
           tracking: reduce
-              ? 'Registre em Hoje e acompanhe o consumo em relação à sua meta.'
-              : 'Acompanhe seu tempo sem vape e seus registros na aba Progresso.',
+              ? context.l10n.logPuffsInTodayAnd
+              : context.l10n.trackYourVapeFreeTime,
           tool: draft.preferredTool,
         ),
         const SizedBox(height: 16),
-        const _BenefitRow(
+        _BenefitRow(
           icon: Icons.groups_outlined,
-          title: 'Comunidade opcional',
-          detail: 'Ranking de XP para maiores de 18 anos. Você escolhe participar e pode usar um nome neutro. Seus registros ficam privados.',
+          title: context.l10n.optionalCommunity,
+          detail: context.l10n.xpRankingsForPeopleAged,
         ),
       ],
     };
@@ -566,9 +567,12 @@ class _JourneySetupState extends ConsumerState<_JourneySetup> {
                         Text(
                           '${step.index + 1}/${IntroStep.values.length}',
                           style: Theme.of(context).textTheme.labelLarge,
-                          semanticsLabel:
-                              'Etapa ${step.index + 1} de ${IntroStep.values.length}',
+                          semanticsLabel: context.l10n.stepArgOfArg(
+                            step.index + 1,
+                            IntroStep.values.length,
+                          ),
                         ),
+                        if (first) const LanguageMenu(compact: true),
                       ],
                     ),
                   ),
@@ -612,14 +616,14 @@ class _JourneySetupState extends ConsumerState<_JourneySetup> {
                       children: [
                         if (_saveError)
                           Text(
-                            'Não foi possível guardar esta etapa no aparelho.',
+                            context.l10n.couldNotSaveThisStep,
                             style: TextStyle(color: colors.error),
                           ),
                         if (last && !hasAccess)
                           Padding(
                             padding: const EdgeInsets.only(bottom: 8),
                             child: Text(
-                              'Confira os valores e as condições antes de decidir. Salvar o plano não gera cobrança.',
+                              context.l10n.checkPricesAndTermsBefore,
                               style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(color: colors.onSurfaceVariant),
                               textAlign: TextAlign.center,
@@ -630,7 +634,7 @@ class _JourneySetupState extends ConsumerState<_JourneySetup> {
                             key: const Key('finishOnboarding'),
                             label: hasAccess
                                 ? s.startJourney
-                                : 'Salvar meu plano e ver assinatura',
+                                : context.l10n.saveMyPlanAndSee,
                             action: _finish,
                           )
                         else
@@ -644,7 +648,7 @@ class _JourneySetupState extends ConsumerState<_JourneySetup> {
                               first
                                   ? s.startButton
                                   : optional
-                                  ? 'Pular pergunta'
+                                  ? context.l10n.skipQuestion
                                   : s.continueButton,
                             ),
                           ),
@@ -868,17 +872,17 @@ class _NextSteps extends StatelessWidget {
           _BenefitRow(
             icon: breathing ? Icons.air_rounded : Icons.extension_outlined,
             title: breathing
-                ? 'Respiração para a primeira pausa'
-                : 'Caminhos para a primeira pausa',
+                ? context.l10n.breathingForYourFirstBreak
+                : context.l10n.pathsForYourFirstBreak,
             detail: breathing
-                ? 'Abra a pausa guiada em Hoje. Se preferir mudar de foco, os puzzles ficam no mesmo lugar.'
-                : 'Abra Caminhos em Hoje. Você pode jogar novos desafios quando quiser.',
+                ? context.l10n.openTheGuidedBreakIn
+                : context.l10n.openPathsInTodayYou,
           ),
           const Divider(height: 22),
-          const _BenefitRow(
+          _BenefitRow(
             icon: Icons.monetization_on_outlined,
-            title: 'Missões que viram acessórios',
-            detail: 'Ganhe moedas com puzzles e pausas. Escolha novas peças para o seu pinguim.',
+            title: context.l10n.missionsThatEarnAccessories,
+            detail: context.l10n.earnCoinsFromPuzzlesAnd,
           ),
         ],
       ),

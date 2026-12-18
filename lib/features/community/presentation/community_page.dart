@@ -1,3 +1,6 @@
+import '../../../core/l10n/generated/app_localizations.dart';
+import '../../../core/l10n/localized_context.dart';
+
 import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -26,8 +29,8 @@ class CommunityPage extends ConsumerWidget {
     if (!TickerMode.valuesOf(context).enabled) return const SizedBox.shrink();
     final repo = ref.watch(communityRepositoryProvider);
     if (repo == null) {
-      return const _Notice(
-        'Entre na sua conta para participar da comunidade.',
+      return _Notice(
+        context.l10n.signInToJoinThe,
         icon: Icons.lock_outline_rounded,
       );
     }
@@ -36,30 +39,32 @@ class CommunityPage extends ConsumerWidget {
   }
 }
 
-String _message(Object error) {
+String _message(Object error, AppLocalizations s) {
   if (error is GamificationException ||
       error is PostgrestException && error.code == '42501') {
-    return 'Sua sessão expirou. Entre novamente.';
+    return s.yourSessionHasExpiredSign;
   }
   if (error is PostgrestException) {
     return switch (error.message) {
-      'community_rate_limit' =>
-        'Muitas tentativas. Aguarde um pouco e tente novamente.',
-      'member_unavailable' ||
-      'join_required' => 'Este perfil não está mais disponível.',
-      'suspended' => 'Participação suspensa.',
-      'rules_required' => 'Aceite as regras para participar da comunidade.',
-      'invalid_rules_version' =>
-        'Atualize o aplicativo para ler e aceitar as regras atuais.',
-      'invalid_display_name' => 'O nome do seu perfil não está disponível para uso na comunidade. Escolha a identificação gerada ou ajuste o nome no Perfil.',
-      _ => 'A comunidade está indisponível no momento.',
+      'community_rate_limit' => s.tooManyAttemptsWaitA,
+      'member_unavailable' || 'join_required' => s.thisProfileIsNoLonger,
+      'suspended' => s.participationSuspended,
+      'rules_required' => s.acceptTheRulesToJoin,
+      'invalid_rules_version' => s.updateTheAppToRead,
+      'invalid_display_name' => s.yourDisplayNameCannotBe,
+      _ => s.theCommunityIsCurrentlyUnavailable,
     };
   }
-  return 'Não foi possível conectar. Confira sua internet e tente novamente.';
+  return s.authNetworkError;
 }
 
-String _count(int value) =>
-    value == 1 ? '1 participante' : '$value participantes';
+String communityName(AppLocalizations s, String handle, String name) {
+  final code = handle.replaceAll('-', '').toUpperCase();
+  if (code.length >= 8 && name == 'Pinguim ${code.substring(0, 8)}') {
+    return s.penguinAlias(code.substring(0, 8));
+  }
+  return name;
+}
 
 class _Space extends StatefulWidget {
   const _Space(this.repo, this.access, {super.key});
@@ -130,7 +135,9 @@ class _SpaceState extends State<_Space> with WidgetsBindingObserver {
         await _load();
       }
     } catch (error) {
-      if (mounted && id == _request) setState(() => _error = _message(error));
+      if (mounted && id == _request) {
+        setState(() => _error = _message(error, context.l10n));
+      }
     }
   }
 
@@ -180,7 +187,7 @@ class _SpaceState extends State<_Space> with WidgetsBindingObserver {
     } catch (error) {
       if (mounted && id == _request) {
         setState(() {
-          _error = _message(error);
+          _error = _message(error, context.l10n);
           _more = false;
         });
       }
@@ -191,9 +198,9 @@ class _SpaceState extends State<_Space> with WidgetsBindingObserver {
     if (_busy) return;
     final confirmed = await _confirm(
       context,
-      'Sair da comunidade?',
-      'Seu perfil sai do ranking e a foto compartilhada é apagada. Suas moedas e seu XP continuam com você.',
-      'Sair',
+      context.l10n.leaveTheCommunity75,
+      context.l10n.yourProfileWillBeRemoved,
+      context.l10n.leave,
     );
     if (!mounted || !confirmed) return;
     ++_request;
@@ -205,7 +212,11 @@ class _SpaceState extends State<_Space> with WidgetsBindingObserver {
       await _load();
     } catch (error) {
       if (mounted) {
-        setState(() => _error = 'Saída não confirmada. ${_message(error)}');
+        setState(
+          () => _error = context.l10n.couldNotConfirmThatYou(
+            _message(error, context.l10n),
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -231,29 +242,29 @@ class _SpaceState extends State<_Space> with WidgetsBindingObserver {
         icon: Icons.cloud_off_rounded,
         action: FilledButton(
           onPressed: _load,
-          child: const Text('Tentar novamente'),
+          child: Text(context.l10n.activityRetry),
         ),
         extra: member?.joined != true
             ? null
             : TextButton(
                 onPressed: _busy ? null : _leave,
-                child: const Text('Sair da comunidade'),
+                child: Text(context.l10n.leaveTheCommunity),
               ),
       );
     }
     if (member == null) return const _Loading();
     if (member.suspended) {
-      return const _Notice('Participação suspensa pela moderação.');
+      return _Notice(context.l10n.yourParticipationWasSuspendedBy);
     }
     if (!widget.access) {
       return _Notice(
-        'Comunidade',
+        context.l10n.communityTab,
         action: member.joined
             ? FilledButton(
                 onPressed: _busy ? null : _leave,
-                child: const Text('Sair da comunidade'),
+                child: Text(context.l10n.leaveTheCommunity),
               )
-            : const Text('Você não participa da comunidade.'),
+            : Text(context.l10n.youAreNotAMember),
       );
     }
     if (!member.joined || member.rulesRequired) {
@@ -270,23 +281,23 @@ class _SpaceState extends State<_Space> with WidgetsBindingObserver {
         children: [
           Expanded(
             child: Text(
-              'Comunidade',
+              context.l10n.communityTab,
               style: Theme.of(context).textTheme.headlineSmall,
             ),
           ),
           IconButton(
-            tooltip: 'Sair da comunidade',
+            tooltip: context.l10n.leaveTheCommunity,
             onPressed: _busy ? null : _leave,
             icon: const Icon(Icons.logout_rounded),
           ),
         ],
       ),
-      Text(_count(board?.count ?? member.count)),
+      Text(context.l10n.participantCount(board?.count ?? member.count)),
       const SizedBox(height: 20),
       SegmentedButton<bool>(
-        segments: const [
-          ButtonSegment(value: true, label: Text('Semanal')),
-          ButtonSegment(value: false, label: Text('Geral')),
+        segments: [
+          ButtonSegment(value: true, label: Text(context.l10n.weekly82)),
+          ButtonSegment(value: false, label: Text(context.l10n.allTime)),
         ],
         selected: {_weekly},
         showSelectedIcon: false,
@@ -296,14 +307,15 @@ class _SpaceState extends State<_Space> with WidgetsBindingObserver {
       if (board != null) ...[
         _MyPosition(board.me, _weekly),
         const SizedBox(height: 22),
-        Text('Ranking', style: Theme.of(context).textTheme.titleLarge),
+        Text(
+          context.l10n.rankings,
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
         const SizedBox(height: 10),
         if (board.count == 1)
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(bottom: 16),
-            child: Text(
-              'Você chegou primeiro. Novos participantes aparecerão aqui.',
-            ),
+            child: Text(context.l10n.youGotHereFirstNew),
           ),
       ] else
         const Padding(
@@ -331,7 +343,7 @@ class _SpaceState extends State<_Space> with WidgetsBindingObserver {
                       ? const Center(child: CircularProgressIndicator())
                       : OutlinedButton(
                           onPressed: () => _load(more: true),
-                          child: const Text('Ver mais'),
+                          child: Text(context.l10n.showMore),
                         );
                 }
                 final person = board!.rows[i - children.length];
@@ -386,7 +398,7 @@ class _Row extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    person.name,
+                    communityName(context.l10n, person.handle, person.name),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleSmall,
@@ -413,8 +425,8 @@ class _MyPosition extends StatelessWidget {
     Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Sua posição',
+        Text(
+          context.l10n.yourRank,
           style: TextStyle(color: AppColors.onHeroMuted),
         ),
         const SizedBox(height: 4),
@@ -443,8 +455,8 @@ class _MyPosition extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           weekly
-              ? 'Reinicia na segunda-feira, às 00h UTC.'
-              : 'Todo o XP acumulado. Compras não descontam XP.',
+              ? context.l10n.resetsOnMondayAtUtc
+              : context.l10n.allXpEarnedSoFar,
           style: const TextStyle(color: AppColors.onHeroMuted, fontSize: 13),
         ),
       ],
@@ -538,7 +550,7 @@ Future<bool> _confirm(
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
+            child: Text(context.l10n.cancelButton),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
