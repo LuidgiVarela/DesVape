@@ -3026,6 +3026,22 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get signInSeparator => 'ou';
+
+  @override
+  String communityRank(int position) {
+    final intl.NumberFormat positionNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String positionString = positionNumberFormat.format(position);
+
+    return '$positionStringº';
+  }
+
+  @override
+  String communityXp(int xp) {
+    final intl.NumberFormat xpNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String xpString = xpNumberFormat.format(xp);
+
+    return '$xpString XP';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -6050,4 +6066,20 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get signInSeparator => 'ou';
+
+  @override
+  String communityRank(int position) {
+    final intl.NumberFormat positionNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String positionString = positionNumberFormat.format(position);
+
+    return '$positionStringº';
+  }
+
+  @override
+  String communityXp(int xp) {
+    final intl.NumberFormat xpNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String xpString = xpNumberFormat.format(xp);
+
+    return '$xpString XP';
+  }
 }

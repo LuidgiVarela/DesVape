@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/generated/app_localizations.dart';
+import '../../../core/observability/product_events.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/journey_visuals.dart';
 import '../domain/account_repository.dart';
@@ -30,7 +31,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
   bool _busy = false;
   bool _visible = false;
   bool _emailSent = false;
-  String? _message;
+  Object? _error;
   @override
   void initState() {
     super.initState();
@@ -40,6 +41,12 @@ class _AuthPageState extends ConsumerState<AuthPage> {
   }
 
   void _refresh() => setState(() {});
+
+  void _showError(Object error) {
+    if (!mounted) return;
+    productTelemetry.failure(FailureArea.auth);
+    setState(() => _error = error);
+  }
 
   bool get _valid =>
       (widget.mode == AuthFormMode.password ||
@@ -67,9 +74,8 @@ class _AuthPageState extends ConsumerState<AuthPage> {
     }
     setState(() {
       _busy = true;
-      _message = null;
+      _error = null;
     });
-    final s = AppLocalizations.of(context);
     try {
       final controller = ref.read(accountProvider.notifier);
       switch (widget.mode) {
@@ -91,7 +97,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
         _confirmation.clear();
       }
     } catch (error) {
-      if (mounted) setState(() => _message = authFeedback(error, s));
+      _showError(error);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -123,7 +129,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
       TextButton(
         onPressed: () => setState(() {
           _emailSent = false;
-          _message = null;
+          _error = null;
         }),
         child: Text(s.authBackToForm),
       ),
@@ -133,6 +139,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
   @override
   Widget build(BuildContext context) {
     final s = AppLocalizations.of(context);
+    final error = _error;
     final mode = widget.mode;
     final configured = ref.watch(accountRepositoryProvider) != null;
     final title = switch (mode) {
@@ -159,9 +166,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                     try {
                       await ref.read(accountProvider.notifier).signOut();
                     } catch (error) {
-                      if (mounted) {
-                        setState(() => _message = authFeedback(error, s));
-                      }
+                      _showError(error);
                     } finally {
                       if (mounted) setState(() => _busy = false);
                     }
@@ -280,13 +285,17 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                           ),
                           const SizedBox(height: 16),
                         ],
-                        if (_message != null ||
+                        if (error != null ||
                             ref.watch(accountProvider).linkError)
                           Padding(
                             padding: const EdgeInsets.only(bottom: 16),
                             child: Semantics(
                               liveRegion: true,
-                              child: Text(_message ?? s.authExpiredLink),
+                              child: Text(
+                                error == null
+                                    ? s.authExpiredLink
+                                    : authFeedback(error, s),
+                              ),
                             ),
                           ),
                         FilledButton(
@@ -375,11 +384,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                                   .read(accountProvider.notifier)
                                   .signOut();
                             } catch (error) {
-                              if (mounted) {
-                                setState(
-                                  () => _message = authFeedback(error, s),
-                                );
-                              }
+                              _showError(error);
                             } finally {
                               if (mounted) setState(() => _busy = false);
                             }

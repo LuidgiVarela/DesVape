@@ -359,7 +359,7 @@ class _ProfileStats extends StatelessWidget {
       ),
       (
         Icons.emoji_events_outlined,
-        '${person.position}º',
+        context.l10n.communityRank(person.position),
         weekly ? context.l10n.thisWeek : context.l10n.allTime112,
       ),
       (

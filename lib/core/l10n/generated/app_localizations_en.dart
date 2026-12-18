@@ -2614,7 +2614,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get remindersAtAmPmAnd => 'Reminders at 9 am, 3 pm, and/or 8 pm, depending on frequency. No charge.';
+  String get remindersAtAmPmAnd => 'Reminders at 9 am, 3 pm, and/or 8 pm, depending on frequency. No pressure.';
 
   @override
   String get notificationsWereNotAuthorizedYou => 'Notifications were not authorized. You can enable them in system settings.';
@@ -3026,4 +3026,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signInSeparator => 'or';
+
+  @override
+  String communityRank(int position) {
+    final intl.NumberFormat positionNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String positionString = positionNumberFormat.format(position);
+
+    return '#$positionString';
+  }
+
+  @override
+  String communityXp(int xp) {
+    final intl.NumberFormat xpNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String xpString = xpNumberFormat.format(xp);
+
+    return '$xpString XP';
+  }
 }

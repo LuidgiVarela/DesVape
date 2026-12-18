@@ -5201,6 +5201,18 @@ abstract class AppLocalizations {
   /// In pt_BR, this message translates to:
   /// **'ou'**
   String get signInSeparator;
+
+  /// No description provided for @communityRank.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'{position}º'**
+  String communityRank(int position);
+
+  /// No description provided for @communityXp.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'{xp} XP'**
+  String communityXp(int xp);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

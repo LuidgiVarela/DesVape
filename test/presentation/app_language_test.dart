@@ -2,6 +2,7 @@ import 'package:desvape/core/l10n/app_language.dart';
 import 'package:desvape/core/l10n/generated/app_localizations.dart';
 import 'package:desvape/core/notifications/notification_plan.dart';
 import 'package:desvape/core/notifications/notification_schedule.dart';
+import 'package:desvape/features/account/domain/account_repository.dart';
 import 'package:desvape/features/account/presentation/account_controller.dart';
 import 'package:desvape/features/journey/presentation/journey_format.dart';
 import 'package:flutter/material.dart';
@@ -83,4 +84,72 @@ void main() {
       expect(find.text('Continue with email'), findsOneWidget);
     },
   );
+
+  testWidgets('English sign-up, recovery, password change and sign-in', (
+    tester,
+  ) async {
+    final repo = FakeAccountRepository();
+    addTearDown(repo.events.close);
+    final harness = await startApp(
+      tester,
+      guest: false,
+      accountRepository: repo,
+      deviceLocales: const [Locale('en')],
+    );
+    const password = 'fixture-password-123';
+    final email = find.byKey(const Key('authEmail'));
+    final secret = find.byKey(const Key('authPassword'));
+    final confirmation = find.byKey(const Key('authConfirmation'));
+    final submit = find.byKey(const Key('authSubmit'));
+    await tapVisible(tester, find.text('Continue with email'));
+    await tester.enterText(email, 'qa@example.test');
+    await tester.enterText(secret, password);
+    await tester.enterText(confirmation, password);
+    await tapVisible(tester, submit);
+    expect(find.text('We sent confirmation instructions to:'), findsOneWidget);
+
+    await tapVisible(tester, find.text('Sign in'));
+    await tapVisible(tester, find.text('Forgot my password'));
+    await tester.enterText(email, 'qa@example.test');
+    await tapVisible(tester, submit);
+    expect(
+      find.textContaining('we will send a password reset'),
+      findsOneWidget,
+    );
+
+    repo.session = const AccountSession(id: 'owner-a', recovery: true);
+    repo.events.add(repo.session);
+    await tester.pumpAndSettle();
+    expect(find.text('New password').hitTestable(), findsWidgets);
+    expect(email, findsNothing);
+    await tester.enterText(secret, password);
+    await tester.enterText(confirmation, password);
+    await tapVisible(tester, submit);
+    expect(repo.current.recovery, isFalse);
+    await harness.container.read(accountProvider.notifier).signOut();
+    await tester.pumpAndSettle();
+
+    await tapVisible(tester, find.text('Already have an account? Sign in'));
+    await tester.enterText(email, 'qa@example.test');
+    await tester.enterText(secret, password);
+    repo.fail = true;
+    await tapVisible(tester, submit);
+    final en = lookupAppLocalizations(const Locale('en'));
+    final pt = lookupAppLocalizations(const Locale('pt', 'BR'));
+    expect(find.text(en.authError), findsOneWidget);
+    await harness.container
+        .read(appLanguageProvider.notifier)
+        .select(AppLanguage.brazilianPortuguese);
+    await tester.pumpAndSettle();
+    expect(find.text(pt.authError), findsOneWidget);
+    expect(find.text(en.authError), findsNothing);
+    await harness.container
+        .read(appLanguageProvider.notifier)
+        .select(AppLanguage.english);
+    await tester.pumpAndSettle();
+    repo.fail = false;
+    await tapVisible(tester, submit);
+    expect(repo.calls, ['signup', 'recovery', 'password', 'signout', 'signin']);
+    expect(repo.current.signedIn, isTrue);
+  });
 }

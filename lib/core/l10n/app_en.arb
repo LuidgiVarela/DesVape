@@ -754,7 +754,7 @@
   "oneStepAtATime401": "One step at a time.",
   "off": "Off",
   "argPerDay": "{arg1} per day",
-  "remindersAtAmPmAnd": "Reminders at 9 am, 3 pm, and/or 8 pm, depending on frequency. No charge.",
+  "remindersAtAmPmAnd": "Reminders at 9 am, 3 pm, and/or 8 pm, depending on frequency. No pressure.",
   "notificationsWereNotAuthorizedYou": "Notifications were not authorized. You can enable them in system settings.",
   "openSettingsDesvapeNotifications": "Open Settings → DesVape → Notifications.",
   "openSettings": "Open settings",
@@ -850,5 +850,7 @@
   "authenticatedAccount": "authenticated account",
   "addedCoins": "+{count, plural, =1{1 coin} other{{count} coins}}",
   "previewPuffCount": "{count, plural, =1{1 puff} other{{count} puffs}}",
-  "signInSeparator": "or"
+  "signInSeparator": "or",
+  "communityRank": "#{position}",
+  "communityXp": "{xp} XP"
 }

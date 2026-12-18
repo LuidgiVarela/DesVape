@@ -1501,5 +1501,17 @@
       }
     }
   },
-  "signInSeparator": "ou"
+  "signInSeparator": "ou",
+  "communityRank": "{position}º",
+  "@communityRank": {
+    "placeholders": {
+      "position": {"type": "int", "format": "decimalPattern"}
+    }
+  },
+  "communityXp": "{xp} XP",
+  "@communityXp": {
+    "placeholders": {
+      "xp": {"type": "int", "format": "decimalPattern"}
+    }
+  }
 }

@@ -386,7 +386,10 @@ class _Row extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
             child: Row(
               children: [
-                Text('${person.position}º', style: theme.textTheme.titleSmall),
+                Text(
+                  context.l10n.communityRank(person.position),
+                  style: theme.textTheme.titleSmall,
+                ),
                 const SizedBox(width: 10),
                 CircleAvatar(
                   radius: 19,
@@ -405,7 +408,10 @@ class _Row extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 6),
-                Text('${person.xp} XP', style: theme.textTheme.labelLarge),
+                Text(
+                  context.l10n.communityXp(person.xp),
+                  style: theme.textTheme.labelLarge,
+                ),
                 const Icon(Icons.chevron_right_rounded, size: 18),
               ],
             ),
@@ -435,7 +441,7 @@ class _MyPosition extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(
-              '${me.position}º',
+              context.l10n.communityRank(me.position),
               style: const TextStyle(
                 color: AppColors.onHero,
                 fontSize: 38,
@@ -443,7 +449,7 @@ class _MyPosition extends StatelessWidget {
               ),
             ),
             Text(
-              '${me.xp} XP',
+              context.l10n.communityXp(me.xp),
               style: const TextStyle(
                 color: AppColors.lime,
                 fontSize: 24,

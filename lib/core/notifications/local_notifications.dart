@@ -21,6 +21,7 @@ final localNotificationsProvider = Provider<LocalNotifications>((ref) {
 class LocalNotifications {
   LocalNotifications(this._plugin, {this.locale});
 
+  static const _reminderChannelId = 'gentle_reminders';
   final FlutterLocalNotificationsPlugin _plugin;
   final Locale Function()? locale;
   Future<bool?>? _initialization;
@@ -35,6 +36,13 @@ class LocalNotifications {
       for (var id = 4100; id < 4142; id++) {
         await _plugin.cancel(id: id);
       }
+      final strings = lookupAppLocalizations(
+        locale?.call() ?? const Locale('pt', 'BR'),
+      );
+      await _updateAndroidChannel(
+        strings.reminderChannel,
+        enabled: frequency != NotificationFrequency.off,
+      );
       if (frequency == NotificationFrequency.off) return;
       zones.initializeTimeZones();
       final name = await const MethodChannel('desvape/app_settings')
@@ -42,9 +50,6 @@ class LocalNotifications {
       if (name == null) throw StateError('Timezone unavailable');
       final location = tz.getLocation(name);
       final now = tz.TZDateTime.now(location);
-      final strings = lookupAppLocalizations(
-        locale?.call() ?? const Locale('pt', 'BR'),
-      );
       try {
         for (final reminder in notificationSchedule(
           now,
@@ -66,7 +71,7 @@ class LocalNotifications {
             notificationDetails: NotificationDetails(
               iOS: const DarwinNotificationDetails(),
               android: AndroidNotificationDetails(
-                'gentle_reminders',
+                _reminderChannelId,
                 strings.reminderChannel,
                 importance: Importance.defaultImportance,
                 priority: Priority.defaultPriority,
@@ -84,6 +89,28 @@ class LocalNotifications {
     });
     _queue = next;
     return next;
+  }
+
+  Future<void> _updateAndroidChannel(
+    String name, {
+    required bool enabled,
+  }) async {
+    final android = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+    if (android == null) return;
+    if (!enabled) {
+      final channels = await android.getNotificationChannels();
+      if (channels == null ||
+          !channels.any((channel) => channel.id == _reminderChannelId)) {
+        return;
+      }
+    }
+    // Registering the same ID updates its name and keeps the user's settings.
+    await android.createNotificationChannel(
+      AndroidNotificationChannel(_reminderChannelId, name),
+    );
   }
 
   /// Called only after an explicit enable action, never during page load.

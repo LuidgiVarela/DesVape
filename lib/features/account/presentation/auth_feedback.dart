@@ -4,10 +4,8 @@ import 'dart:io';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/l10n/generated/app_localizations.dart';
-import '../../../core/observability/product_events.dart';
 
 String authFeedback(Object error, AppLocalizations s) {
-  productTelemetry.failure(FailureArea.auth);
   if (error is SocketException ||
       error is TimeoutException ||
       error is AuthRetryableFetchException) {
