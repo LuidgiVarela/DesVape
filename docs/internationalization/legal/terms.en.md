@@ -52,7 +52,7 @@ The following are prohibited.
 
 ## 7. Community and photos
 
-The community is optional. Joining requires an account with a confirmed email address, a declaration that you are at least 18, and consent. The leaderboard shows the chosen profile information and scores from eligible activities, including those from before you joined. You can leave at any time.
+The community is optional. Joining requires an account with a confirmed email address, a declaration that you are at least 18, consent to sharing, and explicit acceptance of the [Community Rules](community-rules.en.md). The leaderboard shows the chosen profile information and scores from eligible activities, including those from before you joined. You can leave at any time, including before accepting the rules if you joined earlier.
 
 Use only a name and photo you have the right to share. By submitting a community photo, you authorize its storage, its review, and, if it is approved, its display to participants for as long as you keep sharing it. Do not post offensive, discriminatory, sexual, violent, or illegal content, disclose other people's personal information, impersonate anyone, or manipulate the leaderboard.
 
@@ -64,7 +64,7 @@ Some features depend on internet access, the platform, or external services and 
 
 ## 9. Account deletion
 
-Go to **Settings → Delete account** or [request deletion through web support](https://desvape.app.br/support.html#exclusao-de-conta). Deleting your account removes your linked data from the service and ends your access to it, including your coin wallet and accessories. Cancel subscription renewal separately through the store. The [Privacy Policy](privacy.en.md#7-account-deletion-and-retention) explains what happens to local data, backups, and purchase records.
+Go to **Settings → Delete account** or [request deletion through web support](https://desvape.app.br/support.html#exclusao-de-conta). Support verifies account ownership before deleting the account remotely. If the account is linked to Sign in with Apple, Apple authorization must be revoked before deletion. Deleting your account removes your linked data from the service and ends your access to it, including your coin wallet and accessories. Cancel subscription renewal separately through the store. The [Privacy Policy](privacy.en.md#7-account-deletion-and-retention) explains what happens to local data, backups, and purchase records.
 
 ## 10. Intellectual property
 

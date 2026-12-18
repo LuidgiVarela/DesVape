@@ -22,7 +22,7 @@ Supabase records mission progress, eligible activities, reward receipts, virtual
 
 ## 4. Optional community and shared photo
 
-Community participation is off by default. To join, you must confirm your email address, declare that you are at least 18, and consent to sharing. Other participants can see your neutral display identity or, if you choose, your display name. They can also see your penguin with its equipped accessories, your XP and ranks, and your approved photo, if you share one. Your detailed vaping records and personal notes stay outside your community profile.
+Community participation is off by default. To join, you must confirm your email address, declare that you are at least 18, consent to sharing, and explicitly accept the [Community Rules](community-rules.en.md). We record the rules version and the time you accepted it separately from your consent to share. If you joined before rules acceptance was required, your profile is hidden from other participants until you accept the rules. You can also leave without accepting. Other participants can see your neutral display identity or, if you choose, your display name. They can also see your penguin with its equipped accessories, your XP and ranks, and your approved photo, if you share one. Your detailed vaping records and personal notes stay outside your community profile.
 
 If you choose to share a photo, the app sends a 96 × 96 pixel copy without metadata for human review. Participants can only see it after approval. Changing your private avatar does not update your shared photo by itself. The name you choose is filtered. You can report or block profiles. Reports record a category, time, and identifiers so authorized moderators can review them. Blocking hides each account's profile from the other account.
 
@@ -38,7 +38,9 @@ If you turn on reminders, they are scheduled on your device. You can turn them o
 
 ## 7. Account deletion and retention
 
-To start deletion, go to **Settings → Delete account**. You can also [request deletion through web support](https://desvape.app.br/support.html#exclusao-de-conta). Once complete, deletion removes your account, profile, and private avatar, your synced journey, and linked gamification and community data. After the server confirms deletion, the app clears account data on the device used to delete the account. Local copies on other devices need to be removed on those devices.
+To start deletion, go to **Settings → Delete account**. You can also [request deletion through web support](https://desvape.app.br/support.html#exclusao-de-conta). Support verifies account ownership before deleting it remotely. Once complete, deletion removes your account, profile, and private avatar, your synced journey, and linked gamification and community data. In the app, cleanup of account data on the device begins after the server confirms deletion. If cleanup is interrupted, contact support for help confirming deletion and completing cleanup. A web request does not clear account data stored on your devices. Local copies on other devices need to be removed on those devices.
+
+If your account is linked to Sign in with Apple, Apple authorization must be revoked before deletion. The current app cannot complete deletion for a linked account. Contact support for guidance.
 
 Deleting your account does not cancel your subscription. Cancel renewal in the store where you purchased it. The app's deletion process does not automatically delete historical backups or purchase records held by the store and RevenueCat.
 
