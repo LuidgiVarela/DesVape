@@ -2961,6 +2961,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accessoryReindeerAntlers => 'Reindeer antlers';
 
   @override
+  String get accessoryCowboyHat => 'Cowboy hat';
+
+  @override
+  String get accessoryGamerHeadset => 'Gaming headset';
+
+  @override
+  String get accessoryFuturisticVisor => 'Futuristic visor';
+
+  @override
+  String get accessoryWizardHat => 'Wizard hat';
+
+  @override
+  String get accessoryIcedChain => 'Gem-set chain';
+
+  @override
+  String get accessorySpaceHelmet => 'Space helmet';
+
+  @override
   String get accessorySantaBeard => 'Santa beard';
 
   @override

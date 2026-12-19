@@ -1457,6 +1457,12 @@
   "accessoryDarkPlaidScarf": "Cachecol xadrez escuro",
   "accessorySantaHat": "Gorro de Papai Noel",
   "accessoryReindeerAntlers": "Chifres de rena",
+  "accessoryCowboyHat": "Chapéu de cowboy",
+  "accessoryGamerHeadset": "Fone gamer",
+  "accessoryFuturisticVisor": "Visor futurista",
+  "accessoryWizardHat": "Chapéu de mago",
+  "accessoryIcedChain": "Corrente cravejada",
+  "accessorySpaceHelmet": "Capacete espacial",
   "accessorySantaBeard": "Barba de Papai Noel",
   "recapRecordedSummary": "{count, plural, =1{1 dia com registro} other{{count} dias com registro}}. Dias sem dados não contam como zero.",
   "@recapRecordedSummary": {

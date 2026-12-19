@@ -1,6 +1,20 @@
 import 'generated/app_localizations.dart';
 
 String accessoryLabel(AppLocalizations s, String id, String fallback) {
+  switch (id) {
+    case 'cowboy_hat':
+      return s.accessoryCowboyHat;
+    case 'gamer_headset':
+      return s.accessoryGamerHeadset;
+    case 'futuristic_visor':
+      return s.accessoryFuturisticVisor;
+    case 'wizard_hat':
+      return s.accessoryWizardHat;
+    case 'iced_chain':
+      return s.accessoryIcedChain;
+    case 'space_helmet':
+      return s.accessorySpaceHelmet;
+  }
   if (s.localeName.startsWith('pt')) return fallback;
   return switch (id) {
     'pink_beanie' => s.accessoryPinkBeanie,

@@ -37,7 +37,8 @@ assert.equal(scarf.parent, null);
 const shop = await readFile(new URL(
   '../../lib/features/gamification/presentation/mascot_shop_page.dart', import.meta.url), 'utf8');
 const slots = {head:[],face:[],neck:[],beard:[]};
-for (const migration of ['202612130003_gamification_cosmetics','202612130005_gamification_accessories','202612150002_gamification_catalog_expansion']) {
+for (const migration of ['202612130003_gamification_cosmetics','202612130005_gamification_accessories',
+  '202612150002_gamification_catalog_expansion','202612190001_gamification_new_accessories']) {
   const sql = await readFile(new URL('../../supabase/migrations/' + migration + '.sql', import.meta.url),'utf8');
   for (const [,id,category] of sql.matchAll(/\('([a-z_]+)', '(head|face|neck|beard)'/g)) {
     slots[category].push(id);
@@ -46,7 +47,8 @@ for (const migration of ['202612130003_gamification_cosmetics','202612130005_gam
     assert.equal(image.readUInt32BE(0),0x89504e47,id);
   }
 }
-assert.equal(new Set(Object.values(slots).flat()).size,27);
+const catalogSize = new Set(Object.values(slots).flat()).size;
+assert.equal(catalogSize,33);
 const mixer = new T.AnimationMixer(scene);
 const point = new T.Vector3();
 const camera = new T.PerspectiveCamera(32, 1, .01, 100);
@@ -70,6 +72,12 @@ assert.equal(equip({beard:'santa_beard'}),false);
 outfits.push({beard:'santa_beard'}, {
   head:'santa_hat', beard:'santa_beard', face:'round_glasses', neck:'dark_plaid_scarf',
 });
+for (const head of ['cowboy_hat','gamer_headset','wizard_hat','space_helmet']) {
+  outfits.push({head,face:'futuristic_visor',neck:'iced_chain'});
+}
+const budgets = Object.fromEntries([
+  'cowboy_hat','gamer_headset','futuristic_visor','wizard_hat','iced_chain','space_helmet',
+].map(id => [id,0]));
 for (const outfit of outfits) {
   frameMascot(camera,height,equip(outfit));
   camera.updateMatrixWorld();
@@ -78,13 +86,19 @@ for (const outfit of outfits) {
   for (const [slot, id] of Object.entries(outfit)) {
     const item = node(id);
     assert.equal(item?.parent, node(slot === 'neck' ? 'Body' : 'Head'),id);
+    let itemTriangles = 0;
     item.traverse(part => {
       if (!part.isMesh) return;
       const geo = part.geometry;
       assert.ok(geo.attributes.position.array.every(Number.isFinite));
       assert.ok(geo.attributes.normal.array.every(Number.isFinite));
-      triangles += (geo.index?.count ?? geo.attributes.position.count) / 3;
+      itemTriangles += (geo.index?.count ?? geo.attributes.position.count) / 3;
     });
+    triangles += itemTriangles;
+    if (Object.hasOwn(budgets,id)) {
+      budgets[id] = itemTriangles;
+      assert.ok(itemTriangles <= 5000, id + ' exceeds geometry budget');
+    }
   }
   maxTriangles = Math.max(maxTriangles, triangles);
   assert.ok(triangles < 20000);
@@ -116,4 +130,4 @@ for (const outfit of outfits) {
 equip({});
 frame.remove(scene);
 assert.ok(original.equals(new T.Box3().setFromObject(scene)));
-console.log({maxTriangles, peak, clips:animations.length, items:27, checks:'passed'});
+console.log({maxTriangles, peak, clips:animations.length, items:catalogSize, budgets, checks:'passed'});

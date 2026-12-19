@@ -2961,6 +2961,24 @@ class AppLocalizationsPt extends AppLocalizations {
   String get accessoryReindeerAntlers => 'Chifres de rena';
 
   @override
+  String get accessoryCowboyHat => 'Chapéu de cowboy';
+
+  @override
+  String get accessoryGamerHeadset => 'Fone gamer';
+
+  @override
+  String get accessoryFuturisticVisor => 'Visor futurista';
+
+  @override
+  String get accessoryWizardHat => 'Chapéu de mago';
+
+  @override
+  String get accessoryIcedChain => 'Corrente cravejada';
+
+  @override
+  String get accessorySpaceHelmet => 'Capacete espacial';
+
+  @override
   String get accessorySantaBeard => 'Barba de Papai Noel';
 
   @override
@@ -5999,6 +6017,24 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get accessoryReindeerAntlers => 'Chifres de rena';
+
+  @override
+  String get accessoryCowboyHat => 'Chapéu de cowboy';
+
+  @override
+  String get accessoryGamerHeadset => 'Fone gamer';
+
+  @override
+  String get accessoryFuturisticVisor => 'Visor futurista';
+
+  @override
+  String get accessoryWizardHat => 'Chapéu de mago';
+
+  @override
+  String get accessoryIcedChain => 'Corrente cravejada';
+
+  @override
+  String get accessorySpaceHelmet => 'Capacete espacial';
 
   @override
   String get accessorySantaBeard => 'Barba de Papai Noel';

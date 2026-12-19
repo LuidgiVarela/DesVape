@@ -351,9 +351,10 @@ function bucket(group) {
     [.345,.5,.418],[.355,.495,.414]],0,.018);
 }
 
-function chain(group, color) {
+function chain(group, color, studded = false) {
   const metal = new T.MeshStandardMaterial({color,metalness:.72,roughness:.27});
-  const count = 38, link = new T.TorusGeometry(.042,.011,6,12);
+  const count = studded ? 34 : 38;
+  const link = new T.TorusGeometry(studded ? .048 : .042,.011,6,12);
   const geometry = [];
   const tangent = new T.Vector3();
   const up = new T.Vector3(0,1,0);
@@ -373,6 +374,116 @@ function chain(group, color) {
     geometry.push(link.clone().applyMatrix4(transform));
   }
   mesh(group,mergeGeometries(geometry),metal);
+  link.dispose();
+  for (const segment of geometry) segment.dispose();
+  if (studded) {
+    const ice = fabric(0xbbefff), pale = fabric(0xf2fcff);
+    for (let i = -6; i <= 6; i++) {
+      const p = position(i * 2 * Math.PI / count);
+      const stone = mesh(group,new T.OctahedronGeometry(.027),
+        i % 2 ? ice : pale,p.x,p.y+.009,p.z+.043);
+      stone.scale.set(1,.83,.57);
+      stone.rotation.z = i * .23;
+    }
+  }
+}
+
+function cowboyHat(group) {
+  const felt = fabric(0xa2603b), edge = fabric(0x713b29), band = fabric(0x452929);
+  const brim = knit(group,edge,[[.247,.42,.355],[.21,.69,.51],
+    [.235,.73,.55],[.269,.71,.54],[.273,.50,.404]],0,.025);
+  const positions = brim.geometry.attributes.position;
+  for (let i = 0; i < positions.count; i++) {
+    positions.setY(i,positions.getY(i)+.15*(positions.getX(i)/.73)**4);
+  }
+  brim.geometry.computeVertexNormals();
+  knit(group,felt,[[.252,.49,.402],[.32,.476,.388],[.465,.424,.342,.012],
+    [.557,.355,.286,.014],[.575,.24,.214,.018],[.53,0,0,.03]]);
+  knit(group,band,[[.284,.487,.405],[.31,.484,.401],[.341,.473,.39]]);
+  mesh(group,new T.BoxGeometry(.083,.051,.025),fabric(0xddac65),0,.317,.406);
+}
+
+function gamerHeadset(group) {
+  const graphite = fabric(0x25243a), padding = fabric(0x443c5e);
+  const violet = fabric(0x8c60e7), mint = fabric(0x68ebcd);
+  tube(group,graphite,.048,[[-.55,.04,-.02],[-.51,.42,-.023],
+    [-.34,.63,-.025],[0,.70,-.026],[.34,.63,-.025],[.51,.42,-.023],[.55,.04,-.02]]);
+  tube(group,violet,.024,[[-.46,.43,-.049],[-.31,.63,-.056],
+    [0,.722,-.057],[.31,.63,-.056],[.46,.43,-.049]]);
+  for (const side of [-1,1]) {
+    oval(group,padding,[side*.524,.008,-.015],[.065,.169,.149]);
+    oval(group,graphite,[side*.579,.008,-.015],[.079,.179,.146]);
+    oval(group,violet,[side*.629,.013,-.019],[.039,.119,.096]);
+    oval(group,mint,[side*.654,.022,-.017],[.014,.064,.048]);
+  }
+  tube(group,graphite,.021,[[-.593,-.09,.046],[-.56,-.183,.241],[-.36,-.224,.465]]);
+  oval(group,mint,[-.35,-.224,.472],[.064,.034,.034]);
+}
+
+function futuristicVisor(group) {
+  const frame = fabric(0x242750), cyan = fabric(0x63eadc);
+  const optic = new T.MeshStandardMaterial({color:0x4f7fcb,metalness:.26,roughness:.32});
+  const shape = new T.Shape();
+  shape.moveTo(-.49,.135);
+  shape.lineTo(-.39,.229); shape.lineTo(.39,.229); shape.lineTo(.49,.135);
+  shape.lineTo(.386,-.035); shape.lineTo(.119,-.073); shape.lineTo(0,-.028);
+  shape.lineTo(-.119,-.073); shape.lineTo(-.386,-.035); shape.closePath();
+  const shell = new T.ExtrudeGeometry(shape,{depth:.026,bevelEnabled:false});
+  const bow = part => {
+    const points = part.attributes.position;
+    for (let i = 0; i < points.count; i++) points.setZ(i,points.getZ(i)-.43*points.getX(i)**2);
+    part.computeVertexNormals();
+    return part;
+  };
+  mesh(group,bow(shell.clone()),frame,0,0,.519);
+  const lens = shell.scale(.91,.77,.5).translate(0,.018,.024);
+  mesh(group,bow(lens),optic,0,0,.529);
+  for (const side of [-1,1]) {
+    tube(group,frame,.027,[[side*.46,.14,.47],[side*.51,.127,.239],[side*.5,.089,.105]]);
+  }
+  tube(group,cyan,.011,[[-.37,.129,.511],[-.245,.153,.55],[0,.163,.57],
+    [.245,.153,.55],[.37,.129,.511]]);
+}
+
+function wizardHat(group) {
+  const cloth = fabric(0x443176), underside = fabric(0x302456), gold = fabric(0xffd185);
+  knit(group,underside,[[.251,.44,.359],[.222,.64,.508],[.251,.645,.512],
+    [.281,.55,.439],[.286,.469,.383]],0,.055);
+  knit(group,cloth,[[.252,.49,.409],[.355,.451,.371],[.485,.367,.301,0,-.025],
+    [.633,.267,.222,-.01,-.071],[.749,.171,.148,-.014,-.139],
+    [.808,.088,.083,0,-.23],[.796,.037,.039,.029,-.326],[.763,0,0,.045,-.382]]);
+  knit(group,fabric(0x7050a4),[[.292,.481,.399],[.319,.477,.393],[.365,.446,.37]]);
+  const star = new T.Shape();
+  for (let i = 0; i < 10; i++) {
+    const a = Math.PI/2 + i*Math.PI/5;
+    const r = i % 2 ? .037 : .082;
+    if (i === 0) star.moveTo(r*Math.cos(a),r*Math.sin(a));
+    else star.lineTo(r*Math.cos(a),r*Math.sin(a));
+  }
+  star.closePath();
+  const badge = mesh(group,new T.ExtrudeGeometry(star,{depth:.009,bevelEnabled:false}),
+    gold,.103,.406,.381);
+  badge.rotation.set(-.45,.20,-.15);
+}
+
+function spaceHelmet(group) {
+  const ceramic = fabric(0xe3e9e8), gasket = fabric(0x273b55);
+  const orange = fabric(0xf49d56), teal = fabric(0x4bccb7);
+  // Leave the face open so the beak, expressions and face slot stay visible.
+  const opening = .96;
+  const shell = new T.SphereGeometry(1,32,18,0,Math.PI*2,opening,Math.PI-opening);
+  shell.rotateX(Math.PI/2).scale(.659,.603,.643);
+  mesh(group,shell,ceramic,0,.047,.025);
+  const rim = mesh(group,new T.TorusGeometry(1,.06,6,32),gasket,
+    0,.047,.025+.643*Math.cos(opening));
+  rim.scale.set(.659*Math.sin(opening),.603*Math.sin(opening),.46);
+  const trim = mesh(group,new T.TorusGeometry(1,.025,6,32),orange,0,.047,.399);
+  trim.scale.set(.563,.518,.40);
+  for (const side of [-1,1]) {
+    oval(group,gasket,[side*.626,.025,.033],[.077,.155,.16]);
+    oval(group,ceramic,[side*.677,.025,.033],[.045,.118,.119]);
+    oval(group,teal,[side*.709,.025,.062],[.018,.055,.053]);
+  }
 }
 
 function santaHat(group) {
@@ -450,6 +561,12 @@ const items = new Map([
   ['santa_hat', {slot:'head', build:santaHat}],
   ['reindeer_antlers', {slot:'head', build:antlers}],
   ['santa_beard', {slot:'beard', build:beard}],
+  ['cowboy_hat', {slot:'head', build:cowboyHat}],
+  ['gamer_headset', {slot:'head', build:gamerHeadset}],
+  ['futuristic_visor', {slot:'face', build:futuristicVisor}],
+  ['wizard_hat', {slot:'head', build:wizardHat}],
+  ['iced_chain', {slot:'neck', build:g => chain(g,0xb9d2e7,true)}],
+  ['space_helmet', {slot:'head', build:spaceHelmet}],
 ]);
 
 // The undecorated model defines the baseline. Leave room for the pom even

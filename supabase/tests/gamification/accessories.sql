@@ -37,7 +37,13 @@ begin
     ('dark_plaid_scarf', 'neck', 60),
     ('santa_hat', 'head', 45),
     ('reindeer_antlers', 'head', 75),
-    ('santa_beard', 'beard', 60)
+    ('santa_beard', 'beard', 60),
+    ('cowboy_hat', 'head', 90),
+    ('gamer_headset', 'head', 150),
+    ('futuristic_visor', 'face', 225),
+    ('wizard_hat', 'head', 300),
+    ('iced_chain', 'neck', 450),
+    ('space_helmet', 'head', 450)
   ) as expected(id, category, price) loop
     perform public.gamification_purchase(gen_random_uuid(), item.id, item.price);
     perform public.gamification_equip(gen_random_uuid(), item.category, item.id);
@@ -48,8 +54,8 @@ begin
       raise exception 'Unexpected purchase or equipment for %', item.id;
     end if;
   end loop;
-  if jsonb_array_length(snapshot->'inventory') <> 27 or
-     jsonb_array_length(snapshot->'catalog') <> 27 then
+  if jsonb_array_length(snapshot->'inventory') <> 33 or
+     jsonb_array_length(snapshot->'catalog') <> 33 then
     raise exception 'Inventory or catalog count';
   end if;
   perform public.gamification_equip(gen_random_uuid(), 'head', 'santa_hat');

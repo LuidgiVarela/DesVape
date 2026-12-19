@@ -5148,6 +5148,42 @@ abstract class AppLocalizations {
   /// **'Chifres de rena'**
   String get accessoryReindeerAntlers;
 
+  /// No description provided for @accessoryCowboyHat.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Chapéu de cowboy'**
+  String get accessoryCowboyHat;
+
+  /// No description provided for @accessoryGamerHeadset.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Fone gamer'**
+  String get accessoryGamerHeadset;
+
+  /// No description provided for @accessoryFuturisticVisor.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Visor futurista'**
+  String get accessoryFuturisticVisor;
+
+  /// No description provided for @accessoryWizardHat.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Chapéu de mago'**
+  String get accessoryWizardHat;
+
+  /// No description provided for @accessoryIcedChain.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Corrente cravejada'**
+  String get accessoryIcedChain;
+
+  /// No description provided for @accessorySpaceHelmet.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Capacete espacial'**
+  String get accessorySpaceHelmet;
+
   /// No description provided for @accessorySantaBeard.
   ///
   /// In pt_BR, this message translates to:

@@ -93,6 +93,12 @@ class PreviewShopRpc {
     Cosmetic('dark_plaid_scarf', 'neck', 'Cachecol xadrez escuro', 60, true),
     Cosmetic('santa_hat', 'head', 'Gorro de Papai Noel', 45, true),
     Cosmetic('reindeer_antlers', 'head', 'Chifres de rena', 75, true),
+    Cosmetic('cowboy_hat', 'head', 'Chapéu de cowboy', 90, true),
+    Cosmetic('gamer_headset', 'head', 'Fone gamer', 150, true),
+    Cosmetic('futuristic_visor', 'face', 'Visor futurista', 225, true),
+    Cosmetic('wizard_hat', 'head', 'Chapéu de mago', 300, true),
+    Cosmetic('iced_chain', 'neck', 'Corrente cravejada', 450, true),
+    Cosmetic('space_helmet', 'head', 'Capacete espacial', 450, true),
     Cosmetic('santa_beard', 'beard', 'Barba de Papai Noel', 60, true),
   ];
   final inventory = {

@@ -47,6 +47,7 @@ try {
     Invoke-GamificationSql (Join-Path $tests '../active_sessions.sql')
     Invoke-GamificationSql (Join-Path $migrations '202612150004_private_avatar_reads.sql')
     Invoke-GamificationSql (Join-Path $tests '../private_avatar_reads.sql')
+    Invoke-GamificationSql (Join-Path $migrations '202612190001_gamification_new_accessories.sql')
     Invoke-GamificationSql (Join-Path $tests 'accessories.sql')
     Invoke-GamificationSql (Join-Path $tests '../journey_sync.sql')
     Invoke-GamificationSql (Join-Path $tests '../community.sql')

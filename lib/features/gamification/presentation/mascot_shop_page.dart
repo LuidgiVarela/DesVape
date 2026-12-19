@@ -40,6 +40,12 @@ const _accessorySlots = {
   'dark_plaid_scarf': 'neck',
   'santa_hat': 'head',
   'reindeer_antlers': 'head',
+  'cowboy_hat': 'head',
+  'gamer_headset': 'head',
+  'futuristic_visor': 'face',
+  'wizard_hat': 'head',
+  'iced_chain': 'neck',
+  'space_helmet': 'head',
   'santa_beard': 'beard',
 };
 
