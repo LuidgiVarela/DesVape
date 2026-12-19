@@ -43,19 +43,6 @@ class MainActivity : FlutterActivity() {
                     result.success(null)
                 } catch (_: Exception) { result.error("unavailable", null, null) }
             }
-        val audio = SoundPool.Builder().setMaxStreams(1).setAudioAttributes(
-            AudioAttributes.Builder().setLegacyStreamType(AudioManager.STREAM_SYSTEM).build()
-        ).build()
-        pool = audio
-        audio.setOnLoadCompleteListener { _, id, status -> if (status == 0) loaded.add(id) }
-        val loader = FlutterInjector.instance().flutterLoader()
-        for (name in listOf("happy1", "happy2", "curious", "calm", "attention", "celebrate")) {
-            try {
-                assets.openFd(loader.getLookupKeyForAsset("assets/mascot3d/sounds/$name.wav")).use {
-                    sounds[name] = audio.load(it, 1)
-                }
-            } catch (_: Exception) { /* Optional feedback never blocks the app. */ }
-        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "desvape/mascot_sound")
             .setMethodCallHandler { call, result ->
                 if (call.method != "play") { result.notImplemented(); return@setMethodCallHandler }
@@ -70,6 +57,29 @@ class MainActivity : FlutterActivity() {
                 }
                 result.success(null)
             }
+    }
+
+    override fun onFlutterUiDisplayed() {
+        super.onFlutterUiDisplayed()
+        window.decorView.post {
+            if (!isDestroyed && pool == null) prepareMascotSounds()
+        }
+    }
+
+    private fun prepareMascotSounds() {
+        val audio = SoundPool.Builder().setMaxStreams(1).setAudioAttributes(
+            AudioAttributes.Builder().setLegacyStreamType(AudioManager.STREAM_SYSTEM).build()
+        ).build()
+        pool = audio
+        audio.setOnLoadCompleteListener { _, id, status -> if (status == 0) loaded.add(id) }
+        val loader = FlutterInjector.instance().flutterLoader()
+        for (name in listOf("happy1", "happy2", "curious", "calm", "attention", "celebrate")) {
+            try {
+                assets.openFd(loader.getLookupKeyForAsset("assets/mascot3d/sounds/$name.wav")).use {
+                    sounds[name] = audio.load(it, 1)
+                }
+            } catch (_: Exception) { /* Optional feedback never blocks the app. */ }
+        }
     }
     private fun applyMascotRefreshRate() {
         // API 34+ resolves a rate preference independently of the display mode.

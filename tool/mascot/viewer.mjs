@@ -62,7 +62,7 @@ function returnToMood(immediate = false) {
   }
 }
 let yaw = 0, targetYaw = 0;
-const frameInterval = 1000 / 60;
+let frameInterval = 1000 / 60;
 let active = false, motion = false, visible = !document.hidden, ready = false;
 let last = 0, previousRender = 0, presented = false;
 const notify = type => window.MascotBridge?.postMessage(type);
@@ -115,6 +115,12 @@ function rotate(value) {
   }
 }
 function control(state) {
+  // Leave composition time for the moving shop while keeping the pose animated.
+  const nextInterval = 1000 / (state.scrolling ? 30 : 60);
+  if (nextInterval !== frameInterval) {
+    frameInterval = nextInterval;
+    previousRender = last;
+  }
   if (equip && state.active && state.equipment) {
     const hat = equip(state.equipment);
     if (hat !== wearingHat) {

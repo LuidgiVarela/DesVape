@@ -416,6 +416,7 @@ class _Stage extends StatelessWidget {
                   size: 258,
                   interactive: true,
                   matchDisplayToAnimation: true,
+                  limitFrameRateWhileScrolling: true,
                   soundEnabled: false,
                   mood: MascotMood.bright,
                   milestones: reactions,

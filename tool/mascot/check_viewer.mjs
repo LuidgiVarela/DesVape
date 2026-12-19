@@ -71,6 +71,12 @@ for(const hz of [59.94,60,120]) {
  vm.runInContext(`stop();for(let i=1;i<=${Math.floor(hz)};i++)loop(i*1000/${hz});`,context);
  assert.ok(context.renderCount>=58&&context.renderCount<=61);
 }
+for (const [scrolling, expected] of [[true, 30], [false, 60]]) {
+  control({active:true,motion:true,event:5,scrolling});
+  context.renderCount=0;
+  vm.runInContext('{ const start=last; for(let i=1;i<=60;i++)loop(start+i*1000/60); }',context);
+  assert.equal(context.renderCount, expected, 'scroll cadence preserves the running animation');
+}
 context.window.desvapeMascot.rotate(50);
 assert.equal(vm.runInContext('targetYaw',context),.65);
 vm.runInContext('loop(last+17)',context);
@@ -83,4 +89,4 @@ context.window.desvapeMascot.rotate(-.3);
 assert.equal(vm.runInContext('turntable.rotation.y',context),-.3);
 assert.equal(scheduled,callbacks.length);
 assert.equal(callbacks.filter(fn=>fn.name!=='loop').length,1,'first draw reported once');
-console.log('PASS: moods, event/audio deduplication, contextual return, reduced motion, pause, 60 FPS pacing and rotation.');
+console.log('PASS: moods, event/audio deduplication, contextual return, reduced motion, pause, 60/30 FPS pacing and rotation.');

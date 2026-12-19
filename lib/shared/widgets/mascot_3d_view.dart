@@ -20,6 +20,7 @@ class Mascot3dView extends StatefulWidget {
     this.attention = 0,
     this.interactive = false,
     this.matchDisplayToAnimation = false,
+    this.limitFrameRateWhileScrolling = false,
     this.soundEnabled = true,
     this.mood = MascotMood.calm,
     this.milestones = 0,
@@ -32,6 +33,7 @@ class Mascot3dView extends StatefulWidget {
   final int attention;
   final bool interactive;
   final bool matchDisplayToAnimation;
+  final bool limitFrameRateWhileScrolling;
   final bool soundEnabled;
   final MascotMood mood;
   final int milestones;
@@ -189,13 +191,19 @@ class _Mascot3dViewState extends State<Mascot3dView>
     final position = Scrollable.maybeOf(context)?.position;
     if (position != _scroll) {
       _scroll?.removeListener(_checkVisibility);
+      _scroll?.isScrollingNotifier.removeListener(_scrollActivityChanged);
       _scroll = position;
       _scroll?.addListener(_checkVisibility);
+      _scroll?.isScrollingNotifier.addListener(_scrollActivityChanged);
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _checkVisibility();
     });
     _sync();
+  }
+
+  void _scrollActivityChanged() {
+    if (widget.limitFrameRateWhileScrolling) _sync();
   }
 
   void _checkVisibility() {
@@ -225,6 +233,8 @@ class _Mascot3dViewState extends State<Mascot3dView>
     if (_pending != null ||
         oldWidget.mood != widget.mood ||
         oldWidget.matchDisplayToAnimation != widget.matchDisplayToAnimation ||
+        oldWidget.limitFrameRateWhileScrolling !=
+            widget.limitFrameRateWhileScrolling ||
         !mapEquals(oldWidget.equipment, widget.equipment)) {
       _sync();
     }
@@ -252,6 +262,9 @@ class _Mascot3dViewState extends State<Mascot3dView>
     final json = jsonEncode({
       'active': active,
       'motion': motion,
+      if (widget.limitFrameRateWhileScrolling &&
+          defaultTargetPlatform == TargetPlatform.android)
+        'scrolling': _scroll?.isScrollingNotifier.value ?? false,
       'mood': widget.mood.name,
       'equipment': widget.equipment,
       'event': _eventId,
@@ -345,6 +358,7 @@ class _Mascot3dViewState extends State<Mascot3dView>
     _sendStop();
     _timeout?.cancel();
     _scroll?.removeListener(_checkVisibility);
+    _scroll?.isScrollingNotifier.removeListener(_scrollActivityChanged);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }

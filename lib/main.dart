@@ -7,6 +7,7 @@ import 'core/observability/product_events.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/desvape_app.dart';
+import 'app/splash_page.dart';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -16,7 +17,7 @@ import 'core/auth/secure_session_storage.dart';
 import 'core/l10n/app_language.dart';
 import 'features/account/presentation/account_controller.dart';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
   FlutterError.onError = (details) {
     productTelemetry.failure(FailureArea.unhandled);
@@ -27,17 +28,30 @@ Future<void> main() async {
     return !kDebugMode;
   };
   productTelemetry.event(ProductEvent.appOpen);
-  SharedPreferences? preferences;
+  runApp(
+    FutureBuilder<Widget>(
+      future: _initializeApp(),
+      builder: (context, snapshot) => snapshot.data ?? const StartupApp(),
+    ),
+  );
+}
+
+Future<SharedPreferences?> _loadPreferences() async {
   try {
-    preferences = await SharedPreferences.getInstance();
+    return await SharedPreferences.getInstance();
   } catch (_) {
     // Device language remains available when local preferences cannot load.
+    return null;
   }
+}
+
+Future<Widget> _initializeApp() async {
+  final preferences = _loadPreferences();
   SupabaseClient? client;
   var issue = AccountStartupIssue.configuration;
   if (AppConfig.configured) {
-    final namespace = Uri.parse(AppConfig.supabaseUrl).host;
     try {
+      final namespace = Uri.parse(AppConfig.supabaseUrl).host;
       await Supabase.initialize(
         debug: false,
         url: AppConfig.supabaseUrl,
@@ -56,14 +70,12 @@ Future<void> main() async {
       issue = AccountStartupIssue.initialization;
     }
   }
-  runApp(
-    ProviderScope(
-      overrides: [
-        appPreferencesProvider.overrideWithValue(preferences),
-        supabaseClientProvider.overrideWithValue(client),
-        accountStartupIssueProvider.overrideWithValue(issue),
-      ],
-      child: const DesVapeApp(),
-    ),
+  return ProviderScope(
+    overrides: [
+      appPreferencesProvider.overrideWithValue(await preferences),
+      supabaseClientProvider.overrideWithValue(client),
+      accountStartupIssueProvider.overrideWithValue(issue),
+    ],
+    child: const DesVapeApp(),
   );
 }

@@ -24,6 +24,7 @@ class MascotView extends StatelessWidget {
     this.attention = 0,
     this.interactive = false,
     this.matchDisplayToAnimation = false,
+    this.limitFrameRateWhileScrolling = false,
     this.soundEnabled = true,
     this.mood = MascotMood.calm,
     this.milestones = 0,
@@ -39,6 +40,7 @@ class MascotView extends StatelessWidget {
   final int attention;
   final bool interactive;
   final bool matchDisplayToAnimation;
+  final bool limitFrameRateWhileScrolling;
   final bool soundEnabled;
   final MascotMood mood;
   final int milestones;
@@ -63,6 +65,7 @@ class MascotView extends StatelessWidget {
                 attention: attention,
                 interactive: interactive,
                 matchDisplayToAnimation: matchDisplayToAnimation,
+                limitFrameRateWhileScrolling: limitFrameRateWhileScrolling,
                 soundEnabled: soundEnabled,
                 mood: mood,
                 milestones: milestones,
