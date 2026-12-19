@@ -55,7 +55,16 @@ class SubscriptionController extends Notifier<SubscriptionState> {
   Object? _generation;
   bool _refreshing = false;
   int _storeOperation = 0;
+  final _clock = Stopwatch()..start();
+  ({DateTime expiresAt, Duration at})? _deadline;
+  Timer? _promotionExpiry, _promotionRefresh;
   Future<void> refresh() async {
+    final deadline = _deadline;
+    if (state.entitlement.promotion != null &&
+        deadline != null &&
+        _clock.elapsed >= deadline.at) {
+      _expirePromotion();
+    }
     if (state.loading || _refreshing || _generation == null) return;
     await _refresh(ref.read(entitlementSourceProvider), _generation!);
   }
@@ -66,6 +75,9 @@ class SubscriptionController extends Notifier<SubscriptionState> {
     final source = ref.watch(entitlementSourceProvider);
     final generation = Object();
     _generation = generation;
+    _refreshing = false;
+    _deadline = null;
+    ref.onDispose(_cancelPromotionTimers);
     if (source is EntitlementUpdates) {
       final listener = (source as EntitlementUpdates).changes.listen(
         (_) => unawaited(refresh()),
@@ -85,11 +97,11 @@ class SubscriptionController extends Notifier<SubscriptionState> {
       if (ref.mounted &&
           identical(_generation, generation) &&
           _storeOperation == operation) {
-        state = SubscriptionState(
-          entitlement: entitlement,
+        _setEntitlement(
+          entitlement,
           developmentAccess: state.developmentAccess,
         );
-        if (entitlement.hasAccess) {
+        if (state.entitlement.hasAccess) {
           productTelemetry.event(ProductEvent.subscriptionActive);
         }
       }
@@ -98,11 +110,73 @@ class SubscriptionController extends Notifier<SubscriptionState> {
       if (ref.mounted &&
           identical(_generation, generation) &&
           _storeOperation == operation) {
+        _cancelPromotionTimers();
         state = const SubscriptionState(failed: true);
       }
     } finally {
       if (identical(_generation, generation)) _refreshing = false;
     }
+  }
+
+  void _cancelPromotionTimers() {
+    _promotionExpiry?.cancel();
+    _promotionRefresh?.cancel();
+  }
+
+  void _expirePromotion() {
+    _cancelPromotionTimers();
+    state = SubscriptionState(
+      entitlement: const Entitlement(
+        status: SubscriptionStatus.expired,
+        verified: true,
+      ),
+      loading: state.loading,
+      developmentAccess: state.developmentAccess,
+    );
+  }
+
+  void _setEntitlement(
+    Entitlement entitlement, {
+    bool developmentAccess = false,
+  }) {
+    _cancelPromotionTimers();
+    final promotion = entitlement.promotion;
+    if (promotion != null) {
+      final now = _clock.elapsed;
+      final candidate = now + promotion.remaining;
+      final previous = _deadline;
+      // Reading the same expiry again cannot extend its monotonic deadline.
+      final at =
+          previous != null &&
+              previous.expiresAt == promotion.expiresAt &&
+              previous.at < candidate
+          ? previous.at
+          : candidate;
+      _deadline = (expiresAt: promotion.expiresAt, at: at);
+      final remaining = at - now;
+      if (remaining <= Duration.zero) {
+        entitlement = const Entitlement(
+          status: SubscriptionStatus.expired,
+          verified: true,
+        );
+      } else {
+        _promotionExpiry = Timer(remaining, () {
+          _expirePromotion();
+          unawaited(refresh());
+        });
+        const refreshInterval = Duration(minutes: 5);
+        if (remaining > refreshInterval) {
+          _promotionRefresh = Timer.periodic(
+            refreshInterval,
+            (_) => unawaited(refresh()),
+          );
+        }
+      }
+    }
+    state = SubscriptionState(
+      entitlement: entitlement,
+      developmentAccess: developmentAccess,
+    );
   }
 
   void allowDevelopmentPreview() {
@@ -127,8 +201,8 @@ class SubscriptionController extends Notifier<SubscriptionState> {
     try {
       final next = await ref.read(entitlementSourceProvider).purchase(plan);
       if (ref.mounted && identical(_generation, generation)) {
-        state = SubscriptionState(entitlement: next);
-        if (next.hasAccess) {
+        _setEntitlement(next);
+        if (state.entitlement.hasAccess) {
           productTelemetry.event(ProductEvent.purchaseCompleted);
           productTelemetry.event(
             next.status == SubscriptionStatus.trial
@@ -138,7 +212,13 @@ class SubscriptionController extends Notifier<SubscriptionState> {
         }
       }
     } catch (_) {
-      if (ref.mounted && identical(_generation, generation)) state = previous;
+      if (ref.mounted && identical(_generation, generation)) {
+        state = SubscriptionState(
+          entitlement: state.entitlement,
+          developmentAccess: previous.developmentAccess,
+          failed: previous.failed,
+        );
+      }
       rethrow;
     }
   }
@@ -157,13 +237,19 @@ class SubscriptionController extends Notifier<SubscriptionState> {
       productTelemetry.event(ProductEvent.restorePurchase);
       final entitlement = await ref.read(entitlementSourceProvider).restore();
       if (ref.mounted && identical(_generation, generation)) {
-        state = SubscriptionState(
-          entitlement: entitlement,
+        _setEntitlement(
+          entitlement,
           developmentAccess: previous.developmentAccess,
         );
       }
     } catch (_) {
-      if (ref.mounted && identical(_generation, generation)) state = previous;
+      if (ref.mounted && identical(_generation, generation)) {
+        state = SubscriptionState(
+          entitlement: state.entitlement,
+          developmentAccess: previous.developmentAccess,
+          failed: previous.failed,
+        );
+      }
       rethrow;
     }
   }

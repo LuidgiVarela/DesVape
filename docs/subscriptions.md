@@ -34,6 +34,8 @@ Release/profile não oferecem bypass, mesmo com a flag verdadeira. Esta build de
 
 ## RevenueCat e validação local em 17/12/2026
 
+Para o acesso gratuito à turma de teste, consulte o [roteiro de concessão temporária](revenuecat-teste-fechado-android.md).
+
 O SDK usa o UID Supabase como App User ID. As operações de billing são serializadas e uma troca de conta invalida resultados antigos e compras enfileiradas. O app consulta o SDK ao voltar ao primeiro plano e quando recebe atualização de `CustomerInfo`. O acesso segue `isActive` do entitlement, inclusive durante um trial ativo. Cancelar a renovação e expirar são eventos distintos.
 
 Os 14 testes direcionados passaram. Com fontes simuladas foram exercitados compra que libera premium, abandono da compra, oferta ausente, erro offline, restauração, bloqueio de rotas, evento de sessão com o mesmo UID e troca de conta. Com objetos `CustomerInfo` de teste, o adaptador preservou o acesso após desligar a renovação e o bloqueou na expiração. O teste de renovação de token usa o SDK Supabase com servidor HTTP local. A regressão de concorrência reproduziu a reativação do botão por uma consulta anterior durante uma compra pendente. A correção faz compra e restauração prevalecerem sobre essas respostas.

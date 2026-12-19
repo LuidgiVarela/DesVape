@@ -39,6 +39,7 @@ class RevenueCatBilling {
   final updates = StreamController<void>.broadcast();
   bool _initialized = false, _disposed = false;
   String? _sdkOwner;
+  (String, rc.EntitlementInfo?, rc.VerificationResult)? _lastUpdate;
 
   RevenueCatSource? bind(String? owner) {
     final epoch = scope.bind(owner);
@@ -59,10 +60,18 @@ class RevenueCatBilling {
     return RevenueCatSource(this, owner, epoch);
   }
 
-  void _updated(rc.CustomerInfo _) {
-    if (!_disposed && _sdkOwner != null && _sdkOwner == scope.owner) {
-      updates.add(null);
-    }
+  void _updated(rc.CustomerInfo info) {
+    final owner = _sdkOwner;
+    if (_disposed || owner == null || owner != scope.owner) return;
+    // A new request timestamp alone must not trigger another network refresh.
+    final update = (
+      owner,
+      info.entitlements.all[config.entitlement],
+      info.entitlements.verification,
+    );
+    if (_lastUpdate == update) return;
+    _lastUpdate = update;
+    updates.add(null);
   }
 
   Future<T> run<T>(
@@ -120,11 +129,19 @@ class RevenueCatSource
   Entitlement _status(rc.CustomerInfo info) =>
       revenueCatEntitlement(info, billing.config.entitlement);
   @override
-  Future<Entitlement> load() => billing.run(
-    owner,
-    epoch,
-    () async => _status(await rc.Purchases.getCustomerInfo()),
-  );
+  Future<Entitlement> load() => billing.run(owner, epoch, () async {
+    final info = await rc.Purchases.getCustomerInfo();
+    final item = info.entitlements.all[billing.config.entitlement];
+    final current = _status(info);
+      // Keep the SDK's normal offline behavior for active store purchases.
+    // A grant or a blocked Android tester needs a fresh server lookup.
+    if (item?.store != rc.Store.promotional &&
+        (billing.config.ios || current.hasAccess)) {
+      return current;
+    }
+    await rc.Purchases.invalidateCustomerInfoCache();
+    return _status(await rc.Purchases.getCustomerInfo());
+  });
   @override
   Future<Entitlement> restore() => billing.run(
     owner,
@@ -209,6 +226,27 @@ Entitlement revenueCatEntitlement(rc.CustomerInfo info, String id) {
   if (info.entitlements.verification == rc.VerificationResult.failed ||
       value?.verification == rc.VerificationResult.failed) {
     return const Entitlement();
+  }
+  if (value != null && value.isActive && value.store == rc.Store.promotional) {
+    // A promotion is issued by RevenueCat, never by offline store verification.
+    if (value.verification != rc.VerificationResult.verified) {
+      return const Entitlement();
+    }
+    final expiration = DateTime.tryParse(value.expirationDate ?? '');
+    final requested = DateTime.tryParse(info.requestDate);
+    if (expiration == null || requested == null) return const Entitlement();
+    final remaining = expiration.difference(requested);
+    if (remaining <= Duration.zero) {
+      return const Entitlement(
+        status: SubscriptionStatus.expired,
+        verified: true,
+      );
+    }
+    return Entitlement(
+      status: SubscriptionStatus.active,
+      verified: true,
+      promotion: (expiresAt: expiration, remaining: remaining),
+    );
   }
   return Entitlement(
     verified: true,

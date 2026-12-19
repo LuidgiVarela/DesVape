@@ -8,11 +8,15 @@ class Entitlement {
   const Entitlement({
     this.status = SubscriptionStatus.unavailable,
     this.verified = false,
+    this.promotion,
   });
   final SubscriptionStatus status;
 
   /// Only the billing provider can attest entitlement. Never a device clock.
   final bool verified;
+
+  /// Server timestamps for a temporary grant, expressed as a remaining duration.
+  final ({DateTime expiresAt, Duration remaining})? promotion;
   bool get hasAccess =>
       verified &&
       (status == SubscriptionStatus.trial ||
